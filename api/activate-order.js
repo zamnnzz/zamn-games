@@ -1,6 +1,7 @@
 const {trackingUpdates}=require('./_lib/activation-tracking');
 const {CODES,BUNDLES}=require('./_lib/activation-catalog');
 const admin = require("firebase-admin");
+const {normalizeEmail,purchasePath}=require("./_lib/email-purchases");
 
 const PRODUCT_GAMES = {"1786902649":["506070"],"769912795":["1950"],"1919105503":["116677"],"1743830549":["20026"],"1190070368":["20066"],"1311241515":["19009"],"2017869223":["140004"],"932315838":["119900"],"1490828167":["191909"],"967171060":["109010"],"513710394":["203040"],"893537775":["1950","116677","191909","140004","20066","19009","119900"],"1029842905":["191909","20066","19009","20026"],"1738957153":["1950","116677"],"130244934":["1950","116677","140004","119900"],"1077969731":["224433"]};
 
@@ -84,6 +85,8 @@ module.exports = async function activateOrder(req, res) {
     source: "salla",
     activatedAt: admin.database.ServerValue.TIMESTAMP
   };
+  const email = normalizeEmail(body.email || body.customer?.email);
+  if (email) updates[purchasePath(email) + '/' + orderId] = { gameCodes };
   const subjects=[];
   for(const item of items){
     const productId=String(item?.product?.id||item?.product_id||'');

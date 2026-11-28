@@ -226,6 +226,7 @@
 
   function showLogin(){
     modal("accountModal",true);
+    if($("baynanaEmailStage")) $("baynanaEmailStage").hidden=true;
     $("loginStage").hidden=!!phone;
     $("nameStage").hidden=true;
     $("accountStage").hidden=!phone;
@@ -494,6 +495,133 @@
       renderLibrary();
       showLogin();
     });
+    const loginParams=new URLSearchParams(location.search);
+    if(loginParams.get("section")==="baynana" && loginParams.get("login")==="email"){
+      const emailStage=$("baynanaEmailStage");
+      const emailStatus=$("baynanaEmailStatus");
+      const backButton=document.querySelector('[data-close-modal="accountModal"]');
+
+      $("accountModal").classList.add("baynana-email-account");
+      modal("accountModal",true);
+      const logo=document.createElement("img");
+      logo.className="baynana-email-wordmark";
+      logo.src="/baynana/assets/baynana-wordmark-v2.webp";
+      logo.alt="بيننا تحدّي";
+      $("accountTitle").replaceChildren(logo);
+      $("loginStage").hidden=true;
+      emailStage.hidden=false;
+      $("baynanaPlayerName").focus();
+
+      if(loginParams.get("embeddedAccount")!=="1"){
+        backButton.addEventListener("click",()=>location.assign("/baynana/"),{once:true});
+      }
+      const nameInput=$("baynanaPlayerName");
+      const emailInput=$("baynanaPlayerEmail");
+      const codeInput=$("baynanaEmailCode");
+      const codeStage=$("baynanaEmailCodeStage");
+      const submit=emailStage.querySelector('[type="submit"]');
+      const resend=$("baynanaResendCode");
+      let busy=false;
+      let resendUntil=0;
+      let countdown;
+      const digitsFormat=new Intl.NumberFormat("ar-SA");
+      const boxes=[...emailStage.querySelectorAll(".baynana-email-code-boxes span")];
+      function paintCode(){
+        codeInput.value=codeInput.value.replace(/[٠-٩۰-۹]/g,(digit)=>
+          String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit)%10)).replace(/[^0-9]/g,"").slice(0,6);
+        boxes.forEach((box,index)=>{box.textContent=codeInput.value[index]||"";});
+      }
+      function showCodeStep(){
+        nameInput.readOnly=emailInput.readOnly=true;
+        $("baynanaEmailDetails").hidden=true;
+        $("baynanaEmailHeading").textContent="أدخل رمز التحقق";
+        $("baynanaEmailDestination").textContent="أرسلنا الرمز إلى "+emailInput.value.trim();
+        codeStage.hidden=false;
+        codeInput.value="";
+        paintCode();
+        codeInput.focus();
+      }
+      codeInput.addEventListener("input",paintCode);
+      codeInput.addEventListener("paste",(event)=>{
+        if(!event.clipboardData) return;
+        event.preventDefault();
+        codeInput.value=event.clipboardData.getData("text").trim();
+        paintCode();
+      });
+      function renderResend(){
+        const seconds=Math.max(0,Math.ceil((resendUntil-Date.now())/1000));
+        resend.disabled=busy||seconds>0;
+        const remaining=seconds<60 ? digitsFormat.format(seconds)+" ث"
+          : digitsFormat.format(Math.ceil(seconds/60))+" د";
+        resend.textContent=seconds?"إعادة الإرسال خلال "+remaining:"إعادة إرسال الرمز";
+        submit.disabled=busy||(codeStage.hidden&&seconds>0);
+        submit.textContent=codeStage.hidden
+          ? (seconds?"يمكن طلب الرمز خلال "+remaining:"إرسال رمز التحقق")
+          : "تحقق وسجّل الدخول";
+        if(!seconds) clearInterval(countdown);
+      }
+      function startResendTimer(seconds){
+        resendUntil=Date.now()+seconds*1000;
+        clearInterval(countdown);
+        countdown=setInterval(renderResend,250);
+        renderResend();
+      }
+      async function emailLogin(action,requestNew=false){
+        if(busy||(action==="send"&&Date.now()<resendUntil)) return;
+        const code=codeInput.value.trim().replace(/[٠-٩۰-۹]/g,(digit)=>
+          String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit)%10));
+        emailStatus.hidden=false;
+        if(action==="verify" && !/^[0-9]{6}$/.test(code)){
+          emailStatus.textContent="أدخل رمز التحقق المكوّن من ٦ أرقام.";
+          return;
+        }
+        busy=submit.disabled=true;
+        renderResend();
+        emailStatus.textContent=action==="send"?"جارٍ إرسال الرمز…":"جارٍ التحقق…";
+        try{
+          const response=await fetch("/api/baynana-email",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({action,name:nameInput.value,email:emailInput.value,code,resend:requestNew})
+          });
+          const result=await response.json();
+          if(!response.ok || !result.ok){
+            if(result.codePending && codeStage.hidden) showCodeStep();
+            if(result.retryAfter>0) startResendTimer(result.retryAfter);
+            emailStatus.textContent=result.error==="cooldown"?(result.codePending?"استخدم الرمز الموجود في بريدك.":"تقدر تطلب رمزًا جديدًا بعد انتهاء العدّاد.")
+              :result.error==="quota"?"بلغ الإرسال الحد المؤقت. حاول بعد انتهاء العدّاد."
+              :result.error==="code"?"الرمز غير صحيح أو انتهت صلاحيته."
+              :"تعذّر إكمال الطلب. تأكد من البريد وحاول مرة ثانية.";
+            return;
+          }
+          if(action==="send"){
+            showCodeStep();
+            startResendTimer(result.retryAfter ?? 30);
+            emailStatus.textContent=result.codePending?"أدخل الرمز اللي وصلك. ما أرسلنا رمزًا جديدًا.":"تم إرسال رمز التحقق إلى بريدك.";
+            return;
+          }
+          localStorage.setItem("baynanaEmailAccount",result.account);
+          localStorage.setItem("baynanaEmailPlayerName",result.name);
+          if(loginParams.get("embeddedAccount")==="1"){
+            parent.postMessage({type:"zamn-email-login"},location.origin);
+          }else{
+            location.assign("/baynana/");
+          }
+        }catch{
+          emailStatus.textContent="تعذّر الاتصال بالخادم. حاول مرة ثانية.";
+        }finally{
+          busy=false;
+          renderResend();
+        }
+      }
+      emailStage.addEventListener("submit",(event)=>{
+        event.preventDefault();
+        emailLogin(codeStage.hidden?"send":"verify");
+      });
+      resend.addEventListener("click",()=>emailLogin("send",true));
+    }else if(loginParams.get("login")==="1"){
+      renderLibrary(); showLogin();
+      const clean=new URL(location.href);clean.searchParams.delete("login");history.replaceState(null,"",clean.pathname+clean.search+clean.hash);
+    }
     $("phoneInput")?.addEventListener("input",(e)=>{
       const raw=e.target.value;
       // Keep Arabic/English numerals accepted; strip letters/symbols only.

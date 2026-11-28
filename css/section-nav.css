@@ -1,0 +1,61 @@
+/* One compact header, with a palette for each section. */
+.zamn-site-header{position:relative;z-index:45;background:#40216b;color:#fff;border-bottom:1px solid #ffffff20;font-family:inherit;direction:rtl}
+.zamn-header-inner{max-width:1240px;margin:auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:28px}
+.zamn-header-brand{display:inline-flex;align-items:center;gap:9px;flex-shrink:0;color:inherit;text-decoration:none}
+.zamn-header-brand img{width:38px;height:38px;border-radius:11px}.zamn-header-brand strong{font-size:25px;font-weight:900;line-height:1}
+.zamn-section-nav{display:flex;align-items:center;gap:5px;padding:4px;border:1px solid #ffffff22;background:#ffffff0c;border-radius:13px}
+.zamn-section-nav a{display:inline-flex;align-items:center;justify-content:center;min-width:140px;padding:10px 18px;border-radius:9px;color:#e1d2f0;font-size:14px;font-weight:700;line-height:1.4;text-decoration:none;transition:background .15s,color .15s}
+.zamn-section-nav a:hover{background:#ffffff15;color:#fff}.zamn-section-nav a.is-active{color:#40216b;background:#f4edff;box-shadow:0 2px 6px #21093e20}
+.zamn-site-header .login-float,.zamn-header-login{position:static!important;inset:auto!important;transform:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:40px;width:auto!important;margin:0!important;padding:9px 15px!important;border:1px solid #ffffff50!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-family:inherit;font-size:13px!important;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}
+.zamn-site-header .login-float>span{display:none}
+.zamn-site-header--challenge{background:#ee9b62;color:#2c1537;border-bottom-color:#2c153725}
+.zamn-site-header--challenge .zamn-section-nav{background:#2c153708;border-color:#2c153725}
+.zamn-site-header--challenge .zamn-section-nav a{color:#593640}.zamn-site-header--challenge .zamn-section-nav a:hover{background:#fff5df50;color:#2c1537}
+.zamn-site-header--challenge .zamn-section-nav a.is-active{background:#2c1537;color:#fff5df;box-shadow:0 3px 0 #2c153730}
+.zamn-site-header--challenge .zamn-header-login{border-color:#2c153750!important}
+.zamn-site-header a:focus-visible,.zamn-site-header button:focus-visible{outline:3px solid #c9a6ef;outline-offset:3px}
+body.game-mode .zamn-site-header #homeLogin{display:inline-flex!important}body.player-open>.zamn-site-header{display:none!important}
+#homeHero .hero-inner{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"copy"!important;gap:0!important;padding:48px 0!important}
+#homeHero .hero-copy{max-width:800px!important}
+@media(max-width:760px){.zamn-header-inner{padding:12px 18px;gap:12px;flex-wrap:wrap}.zamn-header-brand img{width:32px;height:32px;border-radius:9px}.zamn-header-brand strong{font-size:23px}.zamn-section-nav{order:3;flex:0 0 100%;gap:5px}.zamn-section-nav a{min-width:0;flex:1;padding:10px 8px;font-size:13px}.zamn-site-header .login-float,.zamn-header-login{min-height:36px;font-size:12px!important;padding:8px 12px!important}#homeHero .hero-inner{padding:30px 0 34px!important}}
+
+/* Header palette follows each section; challenge has its own arena treatment. */
+.zamn-site-header:not(.zamn-site-header--challenge){background:linear-gradient(110deg,#6634b6 0%,#51258f 50%,#432078 100%);border-bottom:0}
+.zamn-site-header:not(.zamn-site-header--challenge) .zamn-section-nav{background:#ffffff08;border-color:#ffffff25;border-radius:99px}
+.zamn-site-header:not(.zamn-site-header--challenge) .zamn-section-nav a{border-radius:99px;color:#eee4ff}
+.zamn-site-header:not(.zamn-site-header--challenge) .zamn-section-nav a.is-active{background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+.zamn-site-header:not(.zamn-site-header--challenge) .login-float,.zamn-site-header:not(.zamn-site-header--challenge) .zamn-header-login{background:#ffffff0c!important;border-color:#ffffff38!important;border-radius:99px!important}
+.zamn-site-header--challenge{background:#2c1537;color:#fff5df;border-bottom:3px solid #af83dd}
+.zamn-site-header--challenge .zamn-header-inner{padding-block:17px}
+.zamn-site-header--challenge .zamn-header-brand{color:#fff5df}
+.zamn-site-header--challenge .zamn-section-nav{border:0;background:none;gap:10px;padding:0;border-radius:0}
+.zamn-site-header--challenge .zamn-section-nav a{color:#c7afcb;border-radius:5px;min-width:140px;border:1px solid transparent;font-weight:900}
+.zamn-site-header--challenge .zamn-section-nav a:hover{color:#fff5df;background:#ffffff0c}
+.zamn-site-header--challenge .zamn-section-nav a.is-active{background:#ee9b62;color:#2c1537;border:1px solid #ee9b62;box-shadow:3px 3px 0 #af83dd;transform:rotate(-2deg)}
+.zamn-site-header--challenge .zamn-header-login{color:#fff5df!important;border-color:#af83dd80!important;border-radius:5px!important;background:#af83dd15!important}
+@media(max-width:760px){.zamn-site-header--challenge .zamn-header-inner{padding-block:14px}.zamn-site-header--challenge .zamn-section-nav{padding:2px 1px 4px;gap:12px}.zamn-site-header--challenge .zamn-section-nav a{min-width:0}.zamn-site-header:not(.zamn-site-header--challenge) .zamn-section-nav{padding:4px}}
+
+.zamn-site-header:not(.zamn-site-header--challenge),#homeHero{background:linear-gradient(90deg,#6b39bd 0%,#51258f 65%,#48217f 100%)!important}#homeHero{border-top:0!important}.zamn-site-header:not(.zamn-site-header--challenge){background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(90deg,#6b39bd 0%,#51258f 65%,#48217f 100%)!important;background-size:32px 32px,32px 32px,100% 100%!important}
+
+/* Challenge header blends into the orange arena. */
+.zamn-site-header--challenge{background:#ee9b62;color:#2c1537;border-bottom:0}
+.zamn-site-header--challenge .zamn-header-brand{color:#2c1537}
+.zamn-site-header--challenge .zamn-header-inner{padding-block:16px}
+.zamn-site-header--challenge .zamn-section-nav{background:#2c153708;border:1px solid #2c15371a;border-radius:99px;padding:4px;gap:5px}
+.zamn-site-header--challenge .zamn-section-nav a{color:#603848;border-radius:99px;border:0;min-width:140px;font-weight:700}
+.zamn-site-header--challenge .zamn-section-nav a:hover{background:#fff5df30;color:#2c1537}
+.zamn-site-header--challenge .zamn-section-nav a.is-active{background:#af83dd;color:#2c1537;border:0;box-shadow:none;transform:none}
+.zamn-site-header--challenge .zamn-header-login{color:#2c1537!important;border:1px solid #2c153730!important;background:#fff5df12!important;border-radius:99px!important}
+@media(max-width:760px){.zamn-site-header--challenge .zamn-header-inner{padding-block:12px}.zamn-site-header--challenge .zamn-section-nav{padding:4px;gap:5px}.zamn-site-header--challenge .zamn-section-nav a{min-width:0}}
+
+/* The section switch belongs to the two landing views. */
+.zamn-section-nav:not(.zamn-home-switch),
+body.game-mode .zamn-home-switch,
+body:has(#landing[hidden], #baynanaAccountFrame) .zamn-home-switch,
+html.challenge-auth .zamn-home-switch {
+  display: none;
+}
+
+.zamn-site-header{position:relative}
+.zamn-site-header::after{content:"";position:absolute;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:0;height:2px;border-radius:99px;background:#ffffff55;pointer-events:none}
+.zamn-site-header--challenge::after{background:#6d4a6f66}
