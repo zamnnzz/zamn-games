@@ -1,0 +1,287 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const catalog = require('./_lib/zamn-stream-catalog.json');
+const { CODES, BUNDLES } = require('./_lib/activation-catalog');
+const { sign, readSession, isCurrentSession } = require('./_lib/baynana-email-session');
+const bundles = new Map(Object.values(BUNDLES).map(bundle => [`bundle-${bundle.id}`, bundle]));
+const sharedLinks = new Map(Object.entries(catalog)
+  .filter(([, item]) => item.streamLinkId)
+  .map(([slug, item]) => [item.streamLinkId, slug]));
+const api = 'https://stream-app-service.streampay.sa/api/v2';
+const uuid = value => typeof value === 'string' && /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(value);
+const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+const reply = (body, status = 200) => Response.json(body, {
+  status, headers: { 'Cache-Control': 'no-store' }
+});
+
+function getConfig() {
+  const { ZAMN_STREAM_API_KEY: key, ZAMN_STREAM_ORIGIN: origin,
+    ZAMN_STREAM_WEBHOOK_SECRET: webhookSecret, ZAMN_STREAM_PRODUCT_IDS: mapping } = process.env;
+  if (!key || !origin || !webhookSecret) return null;
+  const url = new URL(origin);
+  if (url.protocol !== 'https:' || origin !== url.origin) return null;
+  const entries = Object.entries(JSON.parse(mapping || '{}'));
+  if (entries.some(([slug, id]) => !Object.hasOwn(catalog, slug) || !Number.isInteger(catalog[slug].halalas) || !uuid(id))) return null;
+  if (new Set(entries.map(([, id]) => id.toLowerCase())).size !== entries.length) return null;
+  return { key, origin, webhookSecret, products: new Map(entries) };
+}
+
+function priceInHalalas(value) {
+  const match = /^(\d{1,9})(?:\.(\d{1,2})0*)?$/.exec(String(value));
+  return match ? Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0')) : null;
+}
+
+async function stream(config, path, body, signal = AbortSignal.timeout(12000)) {
+  const response = await fetch(api + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'x-api-key': config.key, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+    redirect: 'error', signal
+  });
+  if (!response.ok) {
+    const error = new Error('Stream API request failed');
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
+}
+
+function checkoutUrl(value) {
+  if (typeof value !== 'string') return false;
+  const url = new URL(value);
+  return url.origin === 'https://streampay.sa' && /^\/(?:s|ds)\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname);
+}
+
+async function allowed(db, account, action) {
+  const bucket = Math.floor(Date.now() / 900000);
+  const limit = action === 'create' ? 12 : 30;
+  const result = await db.ref(`zamnStreamLimitsV1/${account}/${action}`).transaction(current => {
+    const count = current?.bucket === bucket ? current.count : 0;
+    if (count < limit) return { bucket, count: count + 1 };
+  });
+  return result.committed;
+}
+
+async function checkoutCustomer(db, config, account, signal) {
+  const auth = (await db.ref(`baynanaEmailAuth/${account}`).get()).val();
+  const player = db.ref(`baynanaEmailPlayers/${account}`);
+  const email = normalizeEmail(auth?.email || (await player.child('email').get()).val());
+  if (!email || sign('email:' + email) !== account) throw new Error('Checkout account has no verified email');
+  const name = auth?.name || (await player.child('name').get()).val() || 'لاعب زامن';
+  try {
+    const customer = await stream(config, '/consumers', {
+      name, email, preferred_language: 'AR', communication_methods: ['EMAIL']
+    }, signal);
+    if (uuid(customer.id) && normalizeEmail(customer.email) === email) return customer.id;
+    throw new Error('Stream returned an invalid customer');
+  } catch (error) {
+    // Stream can reject a duplicate consumer if this customer already paid or another checkout began first.
+    if (![400, 409, 422].includes(error.status)) throw error;
+    const query = new URLSearchParams({ search_term: email, limit: '100' });
+    const { data } = await stream(config, `/consumers?${query}`, undefined, signal);
+    const matches = data.filter(row => !row.is_deleted && uuid(row.id) && normalizeEmail(row.email) === email);
+    if (matches.length === 1) return matches[0].id;
+    throw error;
+  }
+}
+
+async function checkoutProduct(config, slug, signal) {
+  const item = catalog[slug];
+  const configured = item.streamProductId || config.products.get(slug);
+  if (configured) return configured;
+  const source = await stream(config, '/payment_links/' + item.streamLinkId, undefined, signal);
+  const product = source.items?.[0];
+  if (source.id !== item.streamLinkId || source.currency !== 'SAR' || priceInHalalas(source.amount) !== item.halalas ||
+      source.items?.length !== 1 || !uuid(product?.product_id) || Number(product.quantity) !== 1) {
+    throw new Error('Stream bundle link does not match the catalog');
+  }
+  return product.product_id;
+}
+
+function usesStream(slug, config) {
+  const item = catalog[slug];
+  return Boolean(item.streamProductId || item.streamLinkId || config?.products.has(slug));
+}
+
+async function createLink(db, config, account, slug, attemptId) {
+  if (!uuid(attemptId)) return reply({ error: 'invalid_product' }, 422);
+  const item = catalog[slug];
+  const order = db.ref(`zamnStreamOrdersV1/${attemptId}`);
+  const now = Date.now();
+  const reserved = await order.transaction(current => current ?? {
+    account, slug, halalas: item.halalas, expiresAt: now + 30 * 60 * 1000, state: 'creating'
+  });
+  const existing = reserved.snapshot.val();
+  if (existing.account !== account || existing.slug !== slug) return reply({ error: 'invalid_order' }, 404);
+  // Reserve one upstream call per order, even when the browser retries concurrently.
+  const lock = await order.child('createLock').transaction(value => value ? undefined : now);
+  if (!lock.committed) {
+    if (existing.state === 'paid') return reply({ state: 'paid' });
+    if (existing.expiresAt <= now || existing.state === 'failed') return reply({ error: 'new_attempt_required' }, 409);
+    if (existing.state === 'ready') {
+      if (!existing.consumerId) return reply({ error: 'new_attempt_required' }, 409);
+      return reply({ url: existing.url, orderId: attemptId });
+    }
+    if (now - lock.snapshot.val() > 60000) return reply({ error: 'new_attempt_required' }, 409);
+    return reply({ error: 'checkout_pending' }, 409);
+  }
+
+  if (!await allowed(db, account, 'create')) {
+    await order.update({ state: 'failed' });
+    return reply({ error: 'rate_limited' }, 429);
+  }
+
+  const callback = new URL('/checkout/', config.origin);
+  callback.search = new URLSearchParams({ product: slug, order: attemptId });
+  const success = new URL(callback);
+  success.searchParams.set('return', 'success');
+  const failure = new URL(callback);
+  failure.searchParams.set('return', 'failure');
+  try {
+    const signal = AbortSignal.timeout(15000);
+    const productId = await checkoutProduct(config, slug, signal);
+    const consumerId = await checkoutCustomer(db, config, account, signal);
+    const link = await stream(config, '/payment_links', {
+      name: `ألعاب زامن - ${item.name}`, currency: 'SAR', contact_information_type: 'EMAIL',
+      organization_consumer_id: consumerId,
+      items: [{ product_id: productId, quantity: 1, allow_custom_quantity: false }],
+      max_number_of_payments: 1, valid_until: new Date(existing.expiresAt).toISOString(),
+      payment_methods: { installment: false, bnpl: false, bank_transfer: false },
+      success_redirect_url: success.href, failure_redirect_url: failure.href,
+      custom_metadata: { zamn_order_id: attemptId }
+    }, signal);
+    if (!uuid(link.id) || link.status !== 'ACTIVE' || link.currency !== 'SAR' || link.organization_consumer_id !== consumerId ||
+        priceInHalalas(link.amount) !== item.halalas || !checkoutUrl(link.url)) {
+      throw new Error('Invalid Stream link');
+    }
+    await order.update({ state: 'ready', productId, consumerId, linkId: link.id, url: link.url });
+    return reply({ url: link.url, orderId: attemptId });
+  } catch {
+    await order.update({ state: 'failed' });
+    return reply({ error: 'checkout_unavailable' }, 503);
+  }
+}
+
+function verifiedInvoice(invoice, halalas, productId) {
+  return invoice.status === 'COMPLETED' && invoice.currency === 'SAR' &&
+    !invoice.subscription_id && !invoice.metered_subscription_id &&
+    priceInHalalas(invoice.total_amount) === halalas && priceInHalalas(invoice.paid_amount) === halalas &&
+    Array.isArray(invoice.items) && invoice.items.length === 1 && Number(invoice.items[0].quantity) === 1 &&
+    (!productId || invoice.items[0].product_id === productId);
+}
+
+function purchaseUpdates(invoiceId, account, slug, halalas) {
+  const gameCodes = (bundles.get(slug)?.games || [slug]).map(game => CODES[game]);
+  if (!gameCodes.length || gameCodes.some(code => !code)) return null;
+  const accountPath = `baynanaEmailPlayers/${account}`;
+  const updates = { [`${accountPath}/zamnStreamPurchases/${invoiceId}`]: { gameCodes, product: slug, halalas, currency: 'SAR' } };
+  for (const code of gameCodes) updates[`${accountPath}/games/${code}`] = true;
+  return updates;
+}
+
+async function settle(db, orderId, order, invoice) {
+  if (invoice.id === order.invoiceId && order.state === 'paid') return true;
+  if (order.state !== 'ready' || invoice.payment_link_id !== order.linkId ||
+      (order.consumerId && invoice.organization_consumer_id !== order.consumerId) ||
+      !verifiedInvoice(invoice, order.halalas, order.productId)) return false;
+  const updates = purchaseUpdates(invoice.id, order.account, order.slug, order.halalas);
+  if (!updates) return false;
+  // A single update and deterministic keys make browser returns and duplicate webhooks safe together.
+  updates[`zamnStreamOrdersV1/${orderId}/invoiceId`] = invoice.id;
+  updates[`zamnStreamOrdersV1/${orderId}/state`] = 'paid';
+  await db.ref().update(updates);
+  return true;
+}
+
+async function settleShared(db, config, slug, invoice) {
+  const { halalas } = catalog[slug];
+  if (!verifiedInvoice(invoice, halalas, config.products.get(slug))) return;
+  const email = invoice.organization_consumer?.email;
+  if (typeof email !== 'string' || email.length > 254 || !email.includes('@')) return;
+  const normalized = email.trim().toLowerCase();
+  const account = sign('email:' + normalized);
+  const auth = (await db.ref(`baynanaEmailAuth/${account}`).get()).val();
+  if (!auth?.verifiedAt || auth.email !== normalized) return;
+  const updates = purchaseUpdates(invoice.id, account, slug, halalas);
+  if (!updates) return;
+  // Keep a shared invoice with its first verified recipient even if the payer's contact changes later.
+  const reservation = await db.ref(`zamnStreamSharedInvoicesV1/${invoice.id}`)
+    .transaction(current => current ?? { account, slug });
+  if (reservation.snapshot.val()?.account !== account || reservation.snapshot.val()?.slug !== slug) return;
+  await db.ref().update(updates);
+}
+
+async function webhook(request, config, getDb) {
+  const header = /^t=(\d{1,15}),\s*v1=([a-f\d]{64})$/i.exec(request.headers.get('x-webhook-signature') || '');
+  if (!header) return reply({ error: 'invalid_signature' }, 401);
+  const raw = Buffer.from(await request.arrayBuffer());
+  const expected = createHmac('sha256', config.webhookSecret).update(`${header[1]}.`).update(raw).digest();
+  if (!timingSafeEqual(expected, Buffer.from(header[2], 'hex'))) return reply({ error: 'invalid_signature' }, 401);
+  const event = JSON.parse(raw.toString('utf8'));
+  if (event.event_type !== 'INVOICE_COMPLETED' || !uuid(event.entity_id)) return reply({ ok: true });
+  const invoice = await stream(config, '/invoices/' + event.entity_id);
+  if (invoice.id !== event.entity_id || !uuid(invoice.payment_link_id)) return reply({ ok: true });
+  const shared = sharedLinks.get(invoice.payment_link_id);
+  if (shared) {
+    await settleShared(getDb(), config, shared, invoice);
+    return reply({ ok: true });
+  }
+  const link = await stream(config, '/payment_links/' + invoice.payment_link_id);
+  const orderId = link.custom_metadata?.zamn_order_id;
+  if (!uuid(orderId)) return reply({ ok: true });
+  const db = getDb();
+  const order = (await db.ref('zamnStreamOrdersV1/' + orderId).get()).val();
+  if (!order || order.linkId !== invoice.payment_link_id) return reply({ ok: true });
+  return await settle(db, orderId, order, invoice) ? reply({ ok: true }) : reply({ error: 'not_verified' }, 409);
+}
+
+export default {
+  async fetch(request) {
+    try {
+      const url = new URL(request.url);
+      const savedConfig = getConfig();
+      const config = savedConfig?.origin === url.origin ? savedConfig : null;
+      if (request.method === 'GET') {
+        const products = config ? Object.keys(catalog).filter(slug => usesStream(slug, config)) : [];
+        const summaries = Object.fromEntries(Object.entries(catalog).map(([slug, item]) => [slug, {
+          name: item.name, halalas: item.halalas, games: bundles.get(slug)?.games.length,
+          provider: usesStream(slug, config) ? 'stream' : 'store'
+        }]));
+        return reply({ products, catalog: summaries });
+      }
+      if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
+      if (url.searchParams.get('webhook') === '1') {
+        if (!config) return reply({ error: 'checkout_unavailable' }, 503);
+        const { emailDatabase } = require('./_lib/baynana-email-database');
+        return await webhook(request, config, emailDatabase);
+      }
+      if (request.headers.get('origin') !== url.origin) return reply({ error: 'forbidden' }, 403);
+      const session = readSession({ headers: { cookie: request.headers.get('cookie') || '' } });
+      if (!session) return reply({ error: 'login_required' }, 401);
+      const { emailDatabase } = require('./_lib/baynana-email-database');
+      const db = emailDatabase();
+      if (!await isCurrentSession(db, session)) return reply({ error: 'login_required' }, 401);
+      const body = await request.json();
+      if (body?.action === 'create') {
+        if (typeof body.product !== 'string' || !Object.hasOwn(catalog, body.product)) return reply({ error: 'invalid_product' }, 422);
+        if (!usesStream(body.product, config)) return reply({ storeUrl: catalog[body.product].storeUrl });
+        if (!config) return reply({ error: 'checkout_unavailable' }, 503);
+        return await createLink(db, config, session.id, body.product, body.orderId);
+      }
+      if (body?.action !== 'confirm' || !uuid(body.orderId) || !uuid(body.invoiceId)) return reply({ error: 'invalid_order' }, 422);
+      if (!config) return reply({ error: 'checkout_unavailable' }, 503);
+      const order = (await db.ref('zamnStreamOrdersV1/' + body.orderId).get()).val();
+      if (!order || order.account !== session.id) return reply({ error: 'invalid_order' }, 404);
+      if (order.state === 'paid' && order.invoiceId === body.invoiceId) return reply({ state: 'paid' });
+      if (order.state !== 'ready') return reply({ state: 'pending' });
+      if (!await allowed(db, session.id, 'confirm')) return reply({ error: 'rate_limited' }, 429);
+      const invoice = await stream(config, '/invoices/' + body.invoiceId);
+      const paid = invoice.id === body.invoiceId && await settle(db, body.orderId, order, invoice);
+      return reply({ state: paid ? 'paid' : 'pending' });
+    } catch {
+      return reply({ error: 'checkout_unavailable' }, 503);
+    }
+  }
+};
