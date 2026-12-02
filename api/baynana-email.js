@@ -36,23 +36,40 @@ async function newCredential(id, password) {
 
 async function sendCode(email, code, purpose) {
   const title = purpose === 'reset' ? 'رمز إعادة تعيين كلمة المرور' : 'رمز تفعيل حسابك';
-  const response = await fetch('https://api.sendpulse.com/smtp/emails', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + process.env.SENDPULSE_API_KEY, 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(8000),
-    body: JSON.stringify({
-      email: {
-        subject: title + ' في زامن',
-        text: title + ': ' + code + '\nصلاحية الرمز عشر دقائق.',
-        html: Buffer.from('<div dir="rtl">' + title + ' في زامن <strong>' +
-          code + '</strong><p>صلاحية الرمز عشر دقائق.</p></div>').toString('base64'),
-        from: { name: 'زامن', email: sender },
-        to: [{ email }]
-      }
-    })
-  });
-  const result = await response.json();
-  if (!response.ok || result.result !== true) throw new Error('Email provider rejected the message');
+  let response;
+  let result;
+  try {
+    response = await fetch('https://api.sendpulse.com/smtp/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + process.env.SENDPULSE_API_KEY, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({
+        email: {
+          subject: title + ' في زامن',
+          text: title + ': ' + code + '\nصلاحية الرمز عشر دقائق.',
+          html: Buffer.from('<div dir="rtl">' + title + ' في زامن <strong>' +
+            code + '</strong><p>صلاحية الرمز عشر دقائق.</p></div>').toString('base64'),
+          from: { name: 'زامن', email: sender },
+          to: [{ email }]
+        }
+      })
+    });
+    result = await response.json();
+  } catch (error) {
+    console.warn('SendPulse verification request failed', {
+      status: response?.status ?? null,
+      timedOut: error?.name === 'TimeoutError'
+    });
+    throw error;
+  }
+  if (!response.ok || result?.result !== true) {
+    const providerCode = result?.error_code ?? result?.code;
+    console.warn('SendPulse rejected verification email', {
+      status: response.status,
+      providerCode: Number.isSafeInteger(providerCode) ? providerCode : null
+    });
+    throw new Error('Email provider rejected the message');
+  }
 }
 
 async function accountProfile(db, id, name) {
