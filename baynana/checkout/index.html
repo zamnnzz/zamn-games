@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7f5fa">
+  <title>الدفع | بيننا تحدّي</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/baynana/assets/baynana-tab-geometric.png?v=2">
+  <link rel="preload" href="/fonts/tajawal/Tajawal-700-arabic-v12.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/tajawal/Tajawal-900-arabic-v12.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tajawal-local.css?v=12-stable">
+  <link rel="stylesheet" href="/baynana/checkout/price.css?v=1">
+  <link rel="stylesheet" href="/baynana/checkout/checkout.css?v=3">
+  <script src="/baynana/checkout/checkout.js?v=8" defer></script>
+</head>
+<body>
+  <header class="checkout-header">
+    <a class="checkout-brand" href="/baynana/" aria-label="الصفحة الرئيسية لبيننا تحدّي">
+      <img src="/baynana/assets/baynana-wordmark-v2.webp" alt="بيننا تحدّي">
+    </a>
+    <a class="checkout-back" href="/baynana/#challengePackagesTitle">
+      <span aria-hidden="true">→</span> العودة للباقات
+    </a>
+  </header>
+
+  <main class="checkout-main" aria-labelledby="checkout-title">
+    <h1 id="checkout-title">الدفع</h1>
+    <p class="checkout-unavailable" id="checkout-unavailable" role="status" hidden>الباقة المطلوبة غير متاحة. اختر باقة من قائمة الباقات.</p>
+    <noscript><p class="checkout-unavailable">فعّل JavaScript في المتصفح لعرض تفاصيل الباقة.</p></noscript>
+
+    <div class="checkout-grid" id="checkout-details" hidden>
+      <section class="checkout-ticket" aria-labelledby="checkout-plan-name">
+        <h2 id="checkout-plan-name"></h2>
+        <div class="checkout-ticket-count" id="checkout-plan-quantity"></div>
+      </section>
+
+      <section class="checkout-summary" aria-labelledby="checkout-summary-title">
+        <h2 id="checkout-summary-title">تفاصيل الدفع</h2>
+        <dl class="checkout-amounts">
+          <div class="checkout-total">
+            <dt>المبلغ الإجمالي</dt>
+            <dd>
+              <strong class="baynana-checkout-price" dir="ltr"><span class="baynana-price-currency" role="img" aria-label="ريال سعودي"></span><bdi id="checkout-total"></bdi></strong>
+            </dd>
+          </div>
+        </dl>
+        <p class="checkout-pay-status">الدفع الإلكتروني غير متاح حاليًا لهذه الباقة.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+.baynana-checkout-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .24em;
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.baynana-price-currency {
+  flex: none;
+  width: .69em;
+  height: .77em;
+  background: currentColor;
+  -webkit-mask: url('/images/ui/saudi-riyal.svg') center / contain no-repeat;
+  mask: url('/images/ui/saudi-riyal.svg') center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  .baynana-price-currency {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .order-review-pay .baynana-price-currency { background: LinkText; }
+}

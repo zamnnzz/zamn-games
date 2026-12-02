@@ -44,7 +44,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/webp">
-<link rel="stylesheet" href="/css/mobile-nav.css?v=20261103-active-nav-line">
+
 <link rel="stylesheet" href="/css/responsive.css?v=20261106-form-keyboard">
 <script defer src="/js/responsive.js?v=20261106-form-keyboard"></script>
 <link rel="stylesheet" href="/css/admin-grants.css?v=20261106-grants">
@@ -53,8 +53,10 @@
 #homeMain .zoom-game-card .game-image-box{background:#ffecd4!important}
 #homeMain .zoom-game-card .game-content{justify-content:space-between}
 </style>
+<link rel="stylesheet" href="/css/section-nav.css?v=9b92cf54f6a4">
 </head>
 <body>
+<header class="zamn-site-header"><div class="zamn-header-inner"><a class="zamn-header-brand" href="/" aria-label="زامن"><img src="/favicon.png" alt="" width="38" height="38"><strong>زامن</strong></a><nav class="zamn-section-nav" aria-label="أقسام زامن"><a href="/" class="is-active" aria-current="true">ألعاب زامن</a><a href="/baynana/">بيننا تحدّي</a></nav><button class="login-float" id="homeLogin" type="button">تسجيل الدخول <span aria-hidden="true"><span class="z-icon z-icon-game" aria-hidden="true"></span></span></button></div></header>
 <div class="home-screen-tip" hidden="" id="homeScreenTip">
 <div aria-labelledby="homeScreenTipTitle" aria-modal="true" class="home-screen-tip-card" role="dialog">
 <button aria-label="إغلاق" class="home-screen-tip-close" id="homeScreenTipClose" type="button">×</button>
@@ -79,7 +81,7 @@
 </div>
 </div>
 
-<header class="hero" id="homeHero"><section class="zamn-news" id="zamnNews" aria-labelledby="zamnNewsTitle"><div class="zamn-news-top"><a class="zamn-news-brand" href="/" aria-label="ألعاب زامن"><img src="/favicon.png?v=10" alt="" width="46" height="46"><span><strong>زامن</strong><small>ألعاب تجمعنا</small></span></a><button class="login-float" id="homeLogin" type="button">تسجيل الدخول <span aria-hidden="true"><span class="z-icon z-icon-game" aria-hidden="true"></span></span></button></div></section>
+<header class="hero" id="homeHero">
 <div class="hero-inner">
 <div class="hero-copy">
 <h1>ألعاب جماعية عربية للجمعات والعائلة</h1>
@@ -92,7 +94,7 @@
 </div>
 <button class="hero-btn" id="browseBtn" type="button"><span class="play-dot"><span class="z-icon z-icon-play" aria-hidden="true"></span></span> استعرض الالعاب</button>
 </div>
-<section class="zamn-news-feed" aria-labelledby="zamnNewsTitle"><div class="zamn-news-heading"><span class="zamn-news-kicker">آخر الأخبار</span><h2 id="zamnNewsTitle">أخبار زامن</h2><p class="zamn-news-intro">أسئلة أكثر، تحديات تتجدد، وألعاب جديدة لجمعتكم.</p></div><div class="zamn-news-grid"><article class="zamn-news-card zamn-news-card--zoom"><div class="zamn-news-meta"><span class="zamn-news-label">لعبة جديدة</span><span class="zamn-news-index">01</span></div><div class="zamn-news-visual" aria-hidden="true"><div class="zamn-news-stat">زوم</div></div><h3>أضفنا لعبة زوم</h3></article><article class="zamn-news-card zamn-news-card--million"><div class="zamn-news-meta"><span class="zamn-news-label">لعبة جديدة</span><span class="zamn-news-index">02</span></div><div class="zamn-news-visual" aria-hidden="true"><svg class="zamn-news-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3h8v5a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 12v7m-5 2h10m-8-2h6"/></svg><div class="zamn-news-stat">المليون<span class="zamn-news-stat-label">تحدٍ جديد لجمعتكم</span></div></div><h3>أضفنا لعبة من سيربح المليون</h3><p>لعبة جديدة لجمعتكم: أسئلة، اختيارات ومساعدات، وهوست يدير التحدي من جواله. مين يوصل للمليون؟</p></article><article class="zamn-news-card zamn-news-card--horof"><div class="zamn-news-meta"><span class="zamn-news-label">محتوى أكثر</span><span class="zamn-news-index">03</span></div><div class="zamn-news-visual" aria-hidden="true"><div class="zamn-news-stat">10,000<span class="zamn-news-stat-label">سؤال في حروف</span></div></div><h3>حروف وصلت إلى 10,000 سؤال</h3><p>وسعنا محتوى لعبة حروف إلى 10,000 سؤال، عشان كل جمعة يكون فيها تحدٍ جديد.</p></article><article class="zamn-news-card zamn-news-card--family"><div class="zamn-news-meta"><span class="zamn-news-label">تحديث اللعبة</span><span class="zamn-news-index">04</span></div><div class="zamn-news-visual" aria-hidden="true"><svg class="zamn-news-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m2-7a5 5 0 0 1 6 5v2"/></svg><div class="zamn-news-stat">فاميلي فيود<span class="zamn-news-stat-label">تحديث وأسئلة جديدة</span></div></div><h3>فاميلي فيود بحماس متجدد</h3><p>حدّثنا لعبة فاميلي فيود وأضفنا أسئلة جديدة. جهزوا الفريقين وشوفوا مين يعرف الإجابات الأكثر شيوعًا.</p></article></div></section>
+
 <div class="hero-logo-wrap">
 <img alt="شعار العاب زامن" class="hero-logo" fetchpriority="high" height="288" src="https://i.postimg.cc/Y9T6ZMng/nqn.webp" width="288"/>
 </div>
@@ -503,11 +505,11 @@
 <script src="/js/games.js?v=20261106-zoom-purchase"></script>
 <script defer src="/js/product-design.js?v=20261106-zoom-v2"></script>
 <script defer src="/js/family-reviews.js?v=20261101-vector"></script>
-<script defer src="/js/app.js?v=20261106-zoom-purchase"></script>
+<script defer src="/js/app.js?v=20261202-stream-account"></script>
 <script defer src="/js/support.js?v=20261107-customer-whatsapp-v95"></script>
 <script defer src="/js/admin-stats.js?v=20261107-customer-whatsapp-v95"></script>
 <script defer src="/js/admin-grants.js?v=20261107-home-grants-v85"></script>
-<script defer="" src="/js/account.js?v=20261107-bundle-codes"></script>
+<script defer="" src="/js/account.js?v=193-shared-account"></script>
 <script>
 (function(){
   var KEY="zamn_home_screen_tip_seen";
@@ -585,11 +587,7 @@
   });
 })();
 </script>
-<script defer src="/js/news.js?v=20261106-zoom"></script><nav class="home-bottom-nav" id="homeBottomNav" aria-label="التنقل السريع في الرئيسية">
-<a href="#homeHero" aria-current="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>الرئيسية</span></a>
-<a href="#games-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10c2 0 3 1.5 3.4 3.5l1 6a2.4 2.4 0 0 1-4 2.1L14 16h-4l-3.4 2.6a2.4 2.4 0 0 1-4-2.1l1-6C4 8.5 5 7 7 7Z"/><path d="M7 10v4m-2-2h4M16 11h.01M18 13h.01"/></svg><span>الألعاب</span></a>
-<a href="#packages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 12 21 3 12V3h9l8 8a1.4 1.4 0 0 1 0 2Z"/><circle cx="7.5" cy="7.5" r="1"/><path d="m10 16 6-6m-5 1h.01M15 15h.01"/></svg><span>العروض</span></a>
-</nav>
-<script defer src="/js/mobile-nav.js?v=20261103-bottom-nav"></script>
+
+
 </body>
 </html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>بلاغات الأسئلة | بيننا تحدّي</title>
+  <link rel="stylesheet" href="../assets/lalezar.css">
+  <link rel="stylesheet" href="../reports.css?v=2">
+  <script defer src="../reports.js"></script>
+</head>
+<body class="report-admin-page">
+  <main>
+    <header class="report-admin-header">
+      <a href="../"><img src="../assets/baynana-wordmark-v2.webp" alt="بيننا تحدّي" width="94" height="72"></a>
+      <h1>بلاغات الأسئلة</h1>
+    </header>
+    <form id="reportAdminLogin">
+      <label>رقم المالك <input id="reportAdminPhone" type="tel" autocomplete="username" required></label>
+      <label>رمز الإدارة <input id="reportAdminPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+      <button type="submit">دخول</button>
+    </form>
+    <p id="reportAdminNotice" role="status"></p>
+    <section id="reportAdminInbox" aria-label="البلاغات الواردة" hidden>
+      <button id="refreshReports" type="button">تحديث البلاغات</button>
+      <button id="logoutReports" type="button">تسجيل الخروج</button>
+      <div id="reportAdminList"></div>
+    </section>
+  </main>
+</body>
+</html>
