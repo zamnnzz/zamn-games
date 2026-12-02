@@ -164,12 +164,21 @@ async function createLink(db, config, account, slug, attemptId) {
   }
 }
 
-function verifiedInvoice(invoice, halalas, productId) {
-  return invoice.status === 'COMPLETED' && invoice.currency === 'SAR' &&
-    !invoice.subscription_id && !invoice.metered_subscription_id &&
-    priceInHalalas(invoice.total_amount) === halalas && priceInHalalas(invoice.paid_amount) === halalas &&
-    Array.isArray(invoice.items) && invoice.items.length === 1 && Number(invoice.items[0].quantity) === 1 &&
-    (!productId || invoice.items[0].product_id === productId);
+function verifiedInvoiceAmount(invoice, expectedHalalas, productId) {
+  const total = priceInHalalas(invoice.total_amount);
+  if (invoice.status !== 'COMPLETED' || invoice.currency !== 'SAR' ||
+      invoice.subscription_id || invoice.metered_subscription_id ||
+      !total || total > expectedHalalas || priceInHalalas(invoice.paid_amount) !== total ||
+      !Array.isArray(invoice.items) || invoice.items.length !== 1) return null;
+
+  const [item] = invoice.items;
+  if (!item || Number(item.quantity) !== 1 || (productId && item.product_id !== productId)) return null;
+  if (total === expectedHalalas) return total;
+
+  // Stream reports the subtotal before coupons separately from the final amount charged.
+  const hasCoupon = [invoice.coupons, item.coupons].some(coupons =>
+    Array.isArray(coupons) && coupons.some(coupon => uuid(coupon?.coupon_id)));
+  return hasCoupon && priceInHalalas(invoice.original_amount) === expectedHalalas ? total : null;
 }
 
 function purchaseUpdates(invoiceId, account, slug, halalas) {
@@ -184,9 +193,10 @@ function purchaseUpdates(invoiceId, account, slug, halalas) {
 async function settle(db, orderId, order, invoice) {
   if (invoice.id === order.invoiceId && order.state === 'paid') return true;
   if (order.state !== 'ready' || invoice.payment_link_id !== order.linkId ||
-      (order.consumerId && invoice.organization_consumer_id !== order.consumerId) ||
-      !verifiedInvoice(invoice, order.halalas, order.productId)) return false;
-  const updates = purchaseUpdates(invoice.id, order.account, order.slug, order.halalas);
+      (order.consumerId && invoice.organization_consumer_id !== order.consumerId)) return false;
+  const paidHalalas = verifiedInvoiceAmount(invoice, order.halalas, order.productId);
+  if (paidHalalas === null) return false;
+  const updates = purchaseUpdates(invoice.id, order.account, order.slug, paidHalalas);
   if (!updates) return false;
   // A single update and deterministic keys make browser returns and duplicate webhooks safe together.
   updates[`zamnStreamOrdersV1/${orderId}/invoiceId`] = invoice.id;
@@ -196,15 +206,16 @@ async function settle(db, orderId, order, invoice) {
 }
 
 async function settleShared(db, config, slug, invoice) {
-  const { halalas } = catalog[slug];
-  if (!verifiedInvoice(invoice, halalas, config.products.get(slug))) return;
+  const { halalas, streamProductId } = catalog[slug];
+  const paidHalalas = verifiedInvoiceAmount(invoice, halalas, streamProductId || config.products.get(slug));
+  if (paidHalalas === null) return;
   const email = invoice.organization_consumer?.email;
   if (typeof email !== 'string' || email.length > 254 || !email.includes('@')) return;
   const normalized = email.trim().toLowerCase();
   const account = sign('email:' + normalized);
   const auth = (await db.ref(`baynanaEmailAuth/${account}`).get()).val();
   if (!auth?.verifiedAt || auth.email !== normalized) return;
-  const updates = purchaseUpdates(invoice.id, account, slug, halalas);
+  const updates = purchaseUpdates(invoice.id, account, slug, paidHalalas);
   if (!updates) return;
   // Keep a shared invoice with its first verified recipient even if the payer's contact changes later.
   const reservation = await db.ref(`zamnStreamSharedInvoicesV1/${invoice.id}`)
