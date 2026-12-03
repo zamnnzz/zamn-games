@@ -1,721 +1,120 @@
-@font-face {
-  font-family: 'Noto Sans Arabic';
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-  src: url('/fonts/noto-sans-arabic/NotoSansArabic-arabic-v33.woff2') format('woff2');
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
+
+/* Family Feud product-page preview. Gameplay and other product pages use their existing styles. */
+.family-design #gameView .retro-game-hero{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:clamp(30px,5vw,76px);padding:100px max(24px,calc((100vw - 1280px)/2)) 56px!important;border:0;border-radius:0 0 32px 32px;box-shadow:none;background:radial-gradient(ellipse at 10% 0%,#7843d8 0,transparent 65%),linear-gradient(120deg,#32105b,#56249c)}
+.family-design .pixel{display:none}
+.family-design .retro-grid-overlay{opacity:.12}
+.family-design #gameView .retro-game-content{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;grid-column:1!important;grid-row:1!important;text-align:start!important}
+.family-design .retro-home-btn{top:22px;right:max(24px,calc((100vw - 1280px)/2));left:auto!important;padding:9px 15px;min-height:40px;font-size:14px;border:1px solid #ffffff40;box-shadow:none;background:#ffffff0d;border-radius:10px}
+.family-design .retro-home-btn span{display:none}
+.family-design .family-eyebrow{color:#e6d1ff;display:block;font-weight:700;font-size:14px;letter-spacing:.3px;margin-bottom:12px}
+.family-design #detailTitle{font-size:clamp(34px,4.4vw,62px)!important;line-height:1.2;margin:0 0 16px!important;text-shadow:none!important}
+.family-design #detailSubtitle{display:none}
+.family-design .retro-info-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.family-design .retro-info-card{width:auto!important;min-width:0;min-height:0;padding:6px 11px!important;border:1px solid #ffffff30!important;border-radius:8px;background:#ffffff0d!important;color:#eee4ff!important;box-shadow:none!important;font-size:13px!important;line-height:1.5}
+.family-design #detailStatus{display:none}
+.family-design .retro-desc-box{padding:0;border:0;background:transparent;box-shadow:none}
+.family-design .retro-desc-box strong{display:none}
+.family-design #detailDesc{font-size:16px!important;line-height:1.95!important;color:#ede5f8;margin:0!important;font-weight:400}
+.family-design #gameView .game-actions-panel{display:grid;grid-template-columns:1fr 1fr!important;gap:10px;padding:0;margin:26px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.family-design .game-actions-panel .action-wide{min-height:48px;height:auto!important;padding:12px 14px;border-radius:10px;border:1px solid #ffffff40;box-shadow:none!important;font-size:15px;font-weight:700;line-height:1.5;transform:none}
+.family-design .game-actions-panel .action-play{background:#fff!important;color:#4c1d95!important;border-color:#fff}
+.family-design .game-actions-panel .action-buy{background:#b5f36c!important;color:#273e12!important;border-color:#b5f36c}
+.family-design .game-actions-panel .action-trial{grid-column:1/-1;background:transparent!important;color:#e9ddfb!important;min-height:40px;font-size:13px;border-color:#ffffff25}
+.family-design .family-hero-note{font-size:12px;color:#d7c3ed;margin:14px 0 0}
+.family-design .family-cover{position:relative;z-index:2;min-width:0;grid-column:2;grid-row:1;transform:rotate(-2deg);padding:10px;background:#ffffff0d;border:1px solid #ffffff35;border-radius:24px;box-shadow:0 24px 60px #1c072d40}
+.family-design .family-cover img{width:100%;height:auto;border-radius:15px;object-fit:contain}
+.family-design .family-cover>span{display:block;text-align:center;font-size:14px;font-weight:700;padding:16px 8px 8px;color:#eee3ff}
+.family-design .family-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 40px}
+.family-design .family-highlights article{min-width:0;padding:22px 18px;border:1px solid #e5daf0;border-radius:16px;background:#fff}
+.family-design .family-feature-icon{display:flex;align-items:center;justify-content:center;background:#f0e7fc;color:#6d28d9;width:42px;height:42px;border-radius:12px;margin-bottom:14px}
+.family-design .family-feature-icon svg{width:23px;height:23px;stroke-linecap:round;stroke-linejoin:round}
+.family-design .family-highlights h2{font-size:17px;line-height:1.5;margin:0 0 6px}
+.family-design .family-highlights p{font-size:14px;line-height:1.8;margin:0;color:#71617e}
+.family-design a:focus-visible,.family-design button:focus-visible{outline:3px solid #a78bfa;outline-offset:4px}
+@media(max-width:900px){
+ .family-design #gameView .retro-game-hero{grid-template-columns:1fr!important;padding:82px 24px 34px!important;gap:28px}
+ .family-design .family-cover{grid-column:1;grid-row:2;transform:none;max-width:560px;width:100%;margin:auto}
+ .family-design .family-highlights{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .family-design .family-cover{max-width:400px}
+ .family-design .family-highlights{gap:10px;margin-bottom:28px}
+ .family-design .family-highlights article{padding:16px 12px}
+ .family-design .family-highlights h2{font-size:15px}
+ .family-design .family-highlights p{font-size:13px}
+ .family-design #detailDesc{font-size:15px!important}
+}
+.family-design #gameView .retro-info-card{min-height:32px!important;font-weight:700!important}
+.family-design #gameView .retro-info-row{margin:0 0 18px!important}
+.family-design #gameView .retro-desc-box p{font-weight:400!important}
+.family-design #gameView .retro-grid-overlay{opacity:.04!important}
+
+/* Compact recommendations; preserve the original game-card design elsewhere. */
+.family-design #otherGamesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;gap:18px}
+.family-design #otherGamesGrid .other-game-card{width:100%;max-width:none;margin-inline:auto}
+.family-design #otherGamesGrid .other-game-image{height:128px!important;overflow:hidden}
+.family-design #otherGamesGrid .other-game-image img{width:100%;height:100%!important;object-fit:cover}
+.family-design #otherGamesGrid .other-game-card h3{font-size:16px;line-height:1.5;padding:10px;margin:0}
+@media(max-width:520px){
+ .family-design #otherGamesGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .family-design #otherGamesGrid .other-game-image{height:105px!important}
+ .family-design #otherGamesGrid .other-game-card h3{font-size:14px}
 }
 
-body.game-mode.family-design {
-  --product-paper: #f3eefb;
-  --product-ink: #291541;
-  --product-muted: #59486a;
-  --product-purple: #56259a;
-  --product-line: #ded0ee;
-  --product-prior-price: #ffa2a9;
-  --product-display-ink: #28143f;
-  --product-gutter: clamp(15px, 3.4vw, 40px);
-  --product-width: 1168px;
-  background: var(--product-paper);
-}
+@media(max-width:520px){.family-design #otherGamesGrid .other-game-image{height:auto!important;aspect-ratio:1.38/1;border-radius:12px}.family-design #otherGamesGrid .other-game-card h3{font-size:12px;padding:8px 2px}}
 
-body.game-mode.family-design > .zamn-site-header:not(.zamn-site-header--challenge) {
-  background: none !important;
-  color: var(--product-ink);
-}
-body.game-mode.family-design > .zamn-site-header::after { content: none; }
-body.game-mode.family-design .zamn-header-inner {
-  width: min(100% - 2 * var(--product-gutter), var(--product-width));
-  max-width: none;
-  padding-inline: 0;
-  justify-content: space-between;
-}
-body.game-mode.family-design > .zamn-site-header :is(#homeLogin, .zamn-header-login) {
-  min-height: 44px;
-  background: #f8f3ff !important;
-  border-color: #bfa8d6 !important;
-  color: var(--product-ink) !important;
-}
+.family-design #otherGamesGrid .other-game-image{height:auto!important;aspect-ratio:1.6/1}
 
-.family-design #gameView {
-  background: var(--product-paper);
-  color: var(--product-ink);
-}
-.family-design #gameView[data-game-slug]:not([data-game-slug="horof-bell"]) {
-  --product-font: 'Noto Sans Arabic', Tajawal, system-ui, sans-serif;
-  font-family: var(--product-font);
-}
-.family-design #gameView[data-game-slug]:not([data-game-slug="horof-bell"])
-  :is(h1, h2, h3, h4, a, button, summary, .zamn-product-original, .zamn-product-purchase-note) {
-  font-family: var(--product-font);
-}
-.family-design #gameView[data-game-slug]:not([data-game-slug="horof-bell"]) .retro-game-content h1 {
-  line-height: 1.22 !important;
-}
-.family-design #gameView [hidden] { display: none !important; }
-.family-design #gameView .retro-game-hero {
-  display: block;
-  width: min(100% - 2 * var(--product-gutter), var(--product-width));
-  margin: 0 auto;
-  padding: 2px 5px 7px 0 !important;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--product-ink);
-}
-.family-design .retro-grid-overlay,
-.family-design .pixel,
-.family-design .family-eyebrow,
-.family-design #detailStatus { display: none; }
-.family-design #gameBackBtn {
-  position: static;
-  inset: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  min-width: 0;
-  min-height: 44px;
-  margin: 0 0 14px;
-  padding: 5px 6px 5px 13px;
-  border: 1px solid #c9b2e2;
-  border-radius: 9px;
-  background: #fcf8ff;
-  color: var(--product-ink);
-  box-shadow: 0 2px 0 #d2bbe9;
-  text-decoration: none;
-  font: 800 15px/1.3 Tajawal, system-ui, sans-serif;
-}
-.family-design #gameBackBtn span {
-  display: grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  border-radius: 6px;
-  background: #e8d9f8;
-  color: var(--product-purple);
-  font: 800 22px/1 system-ui, sans-serif;
-}
-.family-design #gameBackBtn:hover { background: #f1e5fb; }
+.family-design #otherGamesGrid .other-game-image{height:auto!important;aspect-ratio:1/1!important;border-radius:16px;box-shadow:0 4px 16px #3b076410}
+.family-design #otherGamesGrid .other-game-image img{width:100%;height:100%!important;object-fit:contain!important}
+.family-design #gameSeoFaq{display:grid;grid-template-columns:1fr;gap:12px}
+.family-design #gameSeoFaq .game-seo-faq-item{border:1px solid #dfd4ea;border-radius:14px;box-shadow:none;overflow:hidden;background:#fff}
+.family-design #gameSeoFaq .game-seo-faq-question{padding:18px 20px;gap:14px}
+.family-design #gameSeoFaq .game-seo-faq-question-text{font-size:17px;line-height:1.6}
+.family-design #gameSeoFaq .game-seo-faq-answer p{font-size:15px;line-height:1.9}
+@media(max-width:520px){.family-design #gameSeoFaq .game-seo-faq-question{padding:14px}.family-design #gameSeoFaq .game-seo-faq-question-text{font-size:14px}.family-design #otherGamesGrid .other-game-image{border-radius:10px}}
 
-.zamn-product-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
-  grid-template-areas: "copy art";
-  align-items: center;
-  gap: clamp(24px, 4.4vw, 58px);
-  padding: clamp(23px, 3.8vw, 48px);
-  border: 2px solid #3b205e;
-  border-radius: 12px 24px 14px 22px;
-  background: linear-gradient(141deg, #d7bbf4 0 26%, #ede0fa 26% 65%, #f8eefc 65%);
-  box-shadow: -6px 7px 0 #3b205e;
-}
-.family-design #gameView .retro-game-content {
-  grid-area: copy !important;
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  text-align: start;
-}
-.family-design #gameView .retro-game-content h1 {
-  margin: 0 0 8px !important;
-  color: var(--product-ink);
-  font-size: clamp(37px, 4.6vw, 65px) !important;
-  line-height: 1.04 !important;
-  text-shadow: none;
-  text-wrap: balance;
-}
-.family-design #detailSubtitle {
-  margin: 0;
-  padding: 0;
-  color: #52317a;
-  font-size: clamp(17px, 1.8vw, 24px);
-  font-weight: 700;
-  line-height: 1.5;
-}
-.family-design #gameView .retro-info-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 14px 0 0;
-}
-.family-design #gameView .retro-info-card {
-  display: inline-flex;
-  justify-content: center;
-  gap: 5px;
-  min-height: 30px;
-  padding: 4px 9px;
-  border: 1px solid #bfa5d9;
-  border-radius: 7px;
-  background: #fcf7ff;
-  box-shadow: none;
-  color: #49305e;
-  font-weight: 800;
-  font-size: 13px;
-  line-height: 1.35;
-}
-.family-design #gameView #detailStatus { display: none; }
-.family-design #detailRating .z-icon { color: #895600; }
+/* Keep the hero cover at a balanced size on wide displays. */
+.family-design .family-cover{width:100%;max-width:520px;justify-self:center;align-self:center;min-height:0;height:auto}
+.family-design .family-cover img{display:block;width:100%;height:auto!important;aspect-ratio:3/2;object-fit:contain}
+@media(min-width:901px){.family-design #gameView .retro-game-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,520px)!important}}
+/* Prominent actions with distinct colors and readable labels. */
+.family-design #gameView .game-actions-panel{gap:12px;margin-top:28px}
+.family-design #gameView .game-actions-panel .action-wide{min-height:58px!important;font-size:18px!important;font-weight:900!important;border:2px solid transparent;border-radius:12px;line-height:1.5;transition:background .18s,box-shadow .18s,transform .18s}
+.family-design #gameView .game-actions-panel .action-play{background:#ffd34e!important;color:#38210a!important;border-color:#ffe795;box-shadow:0 5px 0 #be871c,0 10px 24px #16052d30!important}
+.family-design #gameView .game-actions-panel .action-buy{background:#a8ed66!important;color:#203a0c!important;border-color:#d0ffa4;box-shadow:0 5px 0 #5b9234,0 10px 24px #16052d30!important}
+.family-design #gameView .game-actions-panel .action-trial{background:#eee4ff!important;color:#4c1d95!important;border-color:#fff;min-height:52px!important;font-size:16px!important;box-shadow:0 4px 0 #a18ac7!important}
+.family-design #gameView .game-actions-panel .action-wide:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.family-design #gameView .game-actions-panel .action-wide:active{transform:translateY(2px)}
+.family-design #gameView .game-actions-panel .action-wide:focus-visible{outline:3px solid #fff;outline-offset:5px}
+@media(max-width:520px){.family-design #gameView .game-actions-panel .action-wide{font-size:16px!important;padding:13px 10px!important;min-height:56px!important}.family-design #gameView .game-actions-panel .action-trial{font-size:15px!important}}
+/* Calm actions that match the purple hero. */
+.family-design #gameView .game-actions-panel .action-wide{border-width:1px;border-radius:12px;box-shadow:none!important;min-height:54px!important;font-size:17px!important}
+.family-design #gameView .game-actions-panel .action-play{background:#fff!important;color:#4c1d95!important;border-color:#fff;box-shadow:0 4px 14px #1c082820!important}
+.family-design #gameView .game-actions-panel .action-buy{background:#d9c9ef!important;color:#422365!important;border-color:#e5d9f4;box-shadow:none!important}
+.family-design #gameView .game-actions-panel .action-trial{background:#ffffff0d!important;color:#f2eafa!important;border-color:#ffffff45;box-shadow:none!important;min-height:48px!important;font-size:15px!important}
+.family-design #gameView .game-actions-panel .action-wide:hover{filter:none;transform:translateY(-1px)}
+.family-design #gameView .game-actions-panel .action-play:hover{background:#f5efff!important}
+.family-design #gameView .game-actions-panel .action-buy:hover{background:#e5d9f4!important}
+.family-design #gameView .game-actions-panel .action-trial:hover{background:#ffffff18!important}
+@media(max-width:520px){.family-design #gameView .game-actions-panel .action-wide{font-size:15px!important}.family-design #gameView .game-actions-panel .action-trial{font-size:14px!important}}
 
-.zamn-product-cover {
-  min-width: 0;
-  grid-area: art;
-  margin: 0;
-  padding: clamp(7px, 1.2vw, 13px);
-  border: 1px solid #41266b;
-  border-radius: 15px;
-  background: #39205b;
-  box-shadow: -4px 5px 0 #5f3386;
-}
-.zamn-product-cover img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 10 / 7;
-  object-fit: cover;
-  border: 1px solid #fff4;
-  border-radius: 8px;
-  background: #e4d1f9;
-}
-.family-design #gameView .game-actions-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  max-width: 480px !important;
-  margin: 18px 0 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.zamn-product-purchase {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  padding: clamp(13px, 2vw, 18px);
-  border: 1px solid #41266b;
-  border-radius: 12px;
-  background: radial-gradient(ellipse at 8% 0, #4b2570, transparent 70%), var(--product-display-ink);
-  color: #fff9f0;
-}
-.zamn-product-offer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 7px 12px;
-}
-.zamn-product-original {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .5em;
-  margin: 0 0 4px;
-  color: var(--product-prior-price);
-  font-family: Tajawal, system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 800;
-}
-.zamn-product-original s {
-  font: 800 16px/1.15 system-ui, sans-serif;
-  text-decoration-line: line-through;
-  text-decoration-thickness: 2px;
-}
-.zamn-product-amount {
-  display: inline-flex;
-  align-items: baseline;
-  gap: .25em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.zamn-product-price {
-  margin: 0;
-  color: #fff9f0;
-  font: 850 clamp(31px, 4.1vw, 42px)/1.05 system-ui, sans-serif;
-}
-.zamn-product-amount > span {
-  width: .65em;
-  height: .75em;
-  background: currentColor;
-  mask: url('/images/ui/saudi-riyal.svg') center / contain no-repeat;
-}
-.zamn-product-savings {
-  margin: 0;
-  padding: 5px 9px;
-  border: 1px solid #fff2da5e;
-  border-radius: 7px;
-  background: #ffefcf;
-  color: #4f2e24;
-  font-size: 13px;
-  font-weight: 900;
-  line-height: 1.4;
-}
-.zamn-product-purchase-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin: 0;
-  color: #f3e7ff;
-  font-family: Tajawal, system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
-}
-.zamn-product-purchase-note .z-icon { color: #f3cc9b; }
-.zamn-product-purchase[data-owned] { gap: 12px; }
-.zamn-product-access-status {
-  display: grid;
-  place-items: center;
-  min-height: 52px;
-  margin: 0;
-  padding: 6px 10px;
-  border: 1px solid #ffffff42;
-  border-radius: 9px;
-  background: #ffffff12;
-  color: #f3e7ff;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-}
-.zamn-product-access-retry {
-  min-height: 44px;
-  border: 1px solid #ab88d1;
-  border-radius: 8px;
-  background: #fff;
-  color: var(--product-purple);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.family-design #gameView .game-actions-panel .action-wide {
-  min-height: 44px;
-  padding: 7px 9px;
-  border: 1px solid #806593;
-  border-radius: 9px;
-  background: #fcf5ff;
-  color: #482079;
-  box-shadow: none;
-  font: 900 clamp(14px, 1.5vw, 17px)/1.4 Tajawal, system-ui, sans-serif;
-  text-decoration: none;
-  transform: none;
-}
-.family-design #gameView .game-actions-panel :is(.action-buy, .action-play) {
-  min-height: 52px;
-  border-color: #efd3a3;
-  background: #ffecd1;
-  color: #382247;
-  box-shadow: 0 3px 0 #10051c;
-  font-size: 18px;
-  font-weight: 900;
-}
-.family-design #gameView .game-actions-panel :is(.action-buy, .action-play):hover { background: #ffdfa8; }
-.family-design #gameView .game-actions-panel .zamn-product-trial:hover { background: #f0e4fd; }
-.family-design #gameView :is(a, button, summary):focus-visible {
-  outline: 3px solid #632ab1;
-  outline-offset: 3px;
-}
-
-.family-design #gameView .retro-game-body {
-  width: min(100% - 2 * var(--product-gutter), var(--product-width)) !important;
-  margin-inline: auto;
-  padding: clamp(28px, 4vw, 48px) 0 56px !important;
-  background: none;
-}
-.family-design #gameView :is(#gameOverview, #gameSeoContent, #gameShots, #gameQuestions) { scroll-margin-block-start: 15px; }
-.zamn-product-overview {
-  width: min(100%, 1030px);
-  margin: 0 auto clamp(36px, 5vw, 58px);
-}
-.family-design #gameView .retro-desc-box {
-  width: min(100%, 730px);
-  margin-inline: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  text-align: start;
-}
-.family-design #gameView .retro-desc-box h2 {
-  margin: 0 0 17px;
-  font-size: clamp(25px, 3.2vw, 35px);
-  font-weight: 900;
-  text-align: center;
-}
-.family-design #gameView .retro-desc-box p {
-  color: var(--product-muted);
-  font-size: clamp(15px, 1.45vw, 17px) !important;
-  font-weight: 400;
-  line-height: 1.85;
-}
-.zamn-product-features-title {
-  margin: clamp(22px, 3.5vw, 36px) 0 14px;
-  color: var(--product-ink);
-  font-size: clamp(19px, 2vw, 24px);
-  line-height: 1.25;
-  text-align: center;
-}
-.family-design .family-highlights {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 730px);
-  margin: 0 auto;
-  padding: 7px 5px;
-  border: 1px solid #d7bceb;
-  border-block-end: 3px solid #d3b4ea;
-  border-radius: 14px;
-  background: #fcf8ff;
-}
-.family-design .family-highlights article {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 5px;
-  min-width: 0;
-  padding: 10px clamp(7px, 2vw, 20px);
-  text-align: center;
-}
-.family-design .family-highlights article:nth-child(even) { border-inline-start: 1px solid #e0cbed; }
-.family-design .family-highlights article:nth-child(n+3) { border-block-start: 1px solid #e0cbed; }
-.family-design .family-highlights h4 { margin: 0; color: var(--product-ink); font-size: 16px; line-height: 1.55; }
-.family-design .family-highlights p { margin: 0; color: var(--product-muted); font-size: 14px; line-height: 1.5; }
-.family-design .family-feature-icon {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  margin-block-end: 3px;
-  border: 1px solid #e2cbf5;
-  border-radius: 11px;
-  background: #f3e5fc;
-  color: var(--product-purple);
-}
-.family-design .family-feature-icon svg { width: 19px; height: 19px; stroke-linecap: round; stroke-linejoin: round; }
-
-.family-design #gameView .retro-section { margin-block-end: clamp(30px, 5vw, 52px); }
-.family-design #gameView .retro-section > h2 {
-  margin: 0 0 20px;
-  color: var(--product-ink);
-  text-align: center;
-  font-size: clamp(24px, 3vw, 36px);
-  font-weight: 900;
-  line-height: 1.25;
-}
-.family-design #gameView .retro-section > h2::after,
-.family-design #gameView .retro-desc-box h2::after {
-  content: '';
-  display: block;
-  width: 32px;
-  height: 3px;
-  margin: 10px auto 0;
-  border-radius: 99px;
-  background: #a56bce;
-}
-.family-design #gameView .screenshots-panel {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.family-design #gameView .retro-shots-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 12px;
-}
-.family-design #gameView .retro-shots-grid:has(.retro-shot:only-child) {
-  width: min(100%, 650px);
-  margin-inline: auto;
-  grid-template-columns: minmax(0, 1fr);
-}
-.family-design #gameView .retro-shot {
-  position: relative;
-  grid-column: auto;
-  border: 1px solid #bfa7d8;
-  border-radius: 12px;
-  background: #2d1945;
-  box-shadow: none;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-}
-.family-design #gameView .retro-shot img { display: block; height: 100% !important; object-fit: contain !important; }
-.family-design #gameView .retro-shot::after {
-  content: '↗';
-  content: '↗' / '';
-  position: absolute;
-  inset-inline-end: 8px;
-  inset-block-end: 8px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: #ffecd1;
-  color: #392351;
-  font: 700 17px/1 system-ui, sans-serif;
-}
-.family-design #gameView .zamn-product-guide {
-  padding: clamp(17px, 3.5vw, 32px);
-  border: 1px solid #49266c;
-  border-radius: 12px 19px 12px 19px;
-  background: radial-gradient(ellipse at 99% 0, #54337b, transparent 72%), #29163f;
-  box-shadow: -4px 5px 0 #bca1d8;
-}
-.family-design #gameView .zamn-product-guide > h2 { color: #fff7ed; }
-.family-design #gameView .zamn-product-guide > h2::after { background: #dab5eb; }
-.zamn-product-guide-body {
-  display: grid;
-  align-items: start;
-  gap: clamp(18px, 3vw, 30px);
-  color: #f3e9ff;
-  font-size: clamp(15px, 1.5vw, 17px);
-  line-height: 1.85;
-}
-.zamn-product-guide-body:has(.zamn-product-example:not([hidden])) {
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-}
-.zamn-product-guide-body p { margin: 0; }
-.zamn-product-guide-body .zamn-product-setup {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  margin-block-end: 11px;
-  color: #f0e2ff;
-  font-size: 14px;
-}
-.zamn-product-setup strong {
-  color: #ffdfb6;
-  font-weight: 900;
-}
-.zamn-product-steps {
-  display: grid;
-  gap: 10px;
-  margin: 0 0 15px;
-  padding: 0;
-  list-style: none;
-}
-.zamn-product-steps li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-  padding: 9px 11px;
-  border: 1px solid #ffffff38;
-  border-radius: 8px;
-  background: #ffffff12;
-}
-.zamn-product-step-number {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: #ffecd1;
-  color: #402559;
-  font-weight: 900;
-  line-height: 1;
-}
-.zamn-product-play-details { border-block-start: 1px solid #ffffff40; }
-.zamn-product-play-details summary {
-  min-height: 44px;
-  padding: 9px 0;
-  color: #fff1dc;
-  font-weight: 800;
-  cursor: pointer;
-}
-.zamn-product-play-details p { padding: 0 0 10px; color: #f1e6fc; }
-.zamn-product-example {
-  padding: clamp(14px, 2.5vw, 24px);
-  border: 1px solid #efcba1;
-  border-radius: 9px 16px 9px 15px;
-  background: #fff1dc;
-  color: #4e365e;
-}
-.zamn-product-example h3 {
-  margin: 0 0 7px;
-  color: var(--product-ink);
-  font-size: clamp(17px, 1.6vw, 21px);
-  line-height: 1.45;
-  text-align: center;
-}
-.zamn-product-text-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-block-start: 7px;
-  color: var(--product-purple);
-  font-size: 15px;
-  font-weight: 900;
-  text-underline-offset: 4px;
-}
-.zamn-product-guide .zamn-product-text-link { color: #ffdfb6; }
-.family-design #gameView .zamn-product-guide :is(a, summary):focus-visible { outline-color: #ffdfb6; }
-.zamn-product-faq {
-  width: min(100%, 790px);
-  margin-inline: auto;
-}
-.family-design #gameView #gameSeoFaq {
-  gap: 8px;
-}
-.family-design #gameView .game-seo-faq-item {
-  border: 1px solid #ddc9ed;
-  border-radius: 9px;
-  background: #fcf8ff;
-  box-shadow: none;
-  transform: none;
-}
-.family-design #gameView .game-seo-faq-question {
-  min-height: 54px;
-  padding: 8px 13px;
-  background: none;
-}
-.family-design #gameView .game-seo-faq-question:focus-visible { outline-offset: -4px; }
-.family-design #gameView .game-seo-faq-item[open] { border-color: #b891da; }
-.family-design #gameView .game-seo-faq-item[open] .game-seo-faq-question { background: #f4e8fc; }
-.family-design #gameView .game-seo-faq-question-text { color: var(--product-ink); font-size: clamp(15px, 1.5vw, 17px); }
-.family-design #gameView .game-seo-faq-icon {
-  min-width: 29px;
-  min-height: 29px;
-  width: 29px;
-  height: 29px;
-  border: 0;
-  border-radius: 7px;
-  background: #f0e3f9;
-  color: var(--product-purple);
-  box-shadow: none;
-}
-.family-design #gameView .game-seo-faq-icon::before,
-.family-design #gameView .game-seo-faq-icon::after {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: 11px;
-  height: 2px;
-  border: 0;
-  border-radius: 2px;
-  background: currentColor;
-  transform: translate(-50%, -50%);
-}
-.family-design #gameView .game-seo-faq-icon::after { content: ''; transform: translate(-50%, -50%) rotate(90deg); }
-.family-design #gameView .game-seo-faq-item[open] .game-seo-faq-icon::after { display: none; }
-.family-design #gameView .game-seo-faq-answer { border: 0; background: #f4e8fc; }
-.family-design #gameView .game-seo-faq-answer p {
-  padding: 0 14px 16px;
-  color: var(--product-muted);
-  font-size: clamp(14px, 1.5vw, 16px);
-  font-weight: 500;
-  line-height: 1.85;
-}
-
-.family-design #gameView #seoRelatedSection {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-.family-design #seoRelatedGames { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.family-design #seoRelatedGames .seo-related-card {
-  align-items: center;
-  padding: 9px;
-  border-color: var(--product-line);
-  border-radius: 10px;
-  box-shadow: none;
-  background: #fcf9ff;
-}
-.family-design #seoRelatedGames .seo-related-card img {
-  width: 54px;
-  height: 54px;
-  flex: none;
-  border-radius: 7px;
-}
-.family-design #seoRelatedGames .seo-related-card span { color: var(--product-ink); font-size: 15px; }
-
-@media (max-width: 720px) {
-  .zamn-product-card {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "art" "copy";
-    gap: 18px;
-    padding: 12px 13px 16px;
-    border-radius: 11px 18px 12px 16px;
-    background: linear-gradient(154deg, #d9bef4 0 32%, #f0e3fa 32% 70%, #f8eefc 70%);
-    box-shadow: -4px 5px 0 #3b205e;
-  }
-  .family-design #gameView .retro-game-content h1 {
-    margin-block-end: 5px !important;
-    font-size: clamp(31px, 8.7vw, 44px) !important;
-    line-height: 1.12 !important;
-  }
-  .family-design #gameView .retro-info-row { margin-block-start: 10px; }
-  .family-design #gameView .game-actions-panel { margin-block-start: 14px; max-width: none !important; }
-  .family-design #gameView .action-wide > .z-icon { width: 16px !important; height: 16px !important; }
-  .family-design #gameView .retro-game-body { padding-block-start: 23px !important; }
-  .zamn-product-guide-body:has(.zamn-product-example:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-  .family-design #gameView .retro-shots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .family-design #seoRelatedGames { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 360px) {
-  .family-design #gameView .game-actions-panel .action-wide { font-size: 14px; padding-inline: 4px; }
-  .family-design #gameView .game-actions-panel :is(.action-buy, .action-play) { font-size: 16px; }
-  .zamn-product-purchase-note { font-size: 12px; }
-  .family-design #gameView .retro-shots-grid { gap: 8px; }
-}
-
-@media (max-width: 420px) {
-  body.game-mode.family-design:not(.player-open) .support-launch {
-    display: grid;
-    place-items: center;
-    left: max(6px, env(safe-area-inset-left));
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    font-size: 0;
-  }
-  body.game-mode.family-design:not(.player-open) .support-launch::before {
-    content: '؟';
-    content: '؟' / '';
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border: 1.5px solid currentColor;
-    border-radius: 50%;
-    font: 900 16px/1 Tajawal, system-ui, sans-serif;
-  }
-}
-.family-design #retroReviewsGrid {
-  display: grid !important;
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: min(86%, 320px);
-  gap: 12px;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: #c6addb transparent;
-  padding: 2px 2px 12px;
-}
-.family-design #retroReviewsGrid:focus-visible { outline: 2px solid #8355b5; outline-offset: 3px; }
-.family-design #retroReviewsGrid article {
-  scroll-snap-align: start;
-  min-width: 0;
-  padding: 17px;
-  border: 1px solid #d8c3eb;
-  border-block-start: 3px solid #9b73c5;
-  border-radius: 10px;
-  background: #fcf8ff;
-  color: var(--product-ink);
-  box-shadow: none;
-}
+.family-design .family-review-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
+.family-design .family-review-tools a{font-size:14px;color:#76558d;margin-inline-end:auto}
+.family-design .family-review-tools button{height:34px;min-width:34px;padding:5px 10px;border:1px solid #dfd2ec;border-radius:8px;background:#fff;color:#603c83;font-weight:700}
+.family-design #retroReviewsGrid{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#cab5de transparent;padding:4px 2px 12px;direction:rtl}
+.family-design #retroReviewsGrid article{flex:0 0 calc((100% - 32px)/3);min-width:0;scroll-snap-align:start;min-height:140px;padding:18px;background:#fff;border:1px solid #e4d9ed;border-radius:14px;box-shadow:none}
+.family-design #retroReviewsGrid .review-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.family-design #retroReviewsGrid .review-head strong{font-size:15px}
+.family-design #retroReviewsGrid .review-head span{font-size:14px}
+.family-design #retroReviewsGrid p{font-size:14px;line-height:1.8;margin:12px 0 0;color:#655671}
+.family-design .family-review-date{display:block;font-size:11px;color:#95849f;margin-top:12px;direction:ltr;text-align:right}
+@media(max-width:760px){.family-design #retroReviewsGrid article{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:480px){.family-design #retroReviewsGrid article{flex-basis:85%}.family-design .family-review-tools a{font-size:12px}}
+/* Salla-style review rows in a lightweight looping track. */
+.family-design #retroReviewsGrid{display:block!important;overflow:hidden!important;padding:0!important;scroll-snap-type:none;direction:rtl}
+.family-design .family-review-track{display:flex;gap:16px;width:max-content;align-items:stretch;direction:rtl}
+.family-design #retroReviewsGrid article{flex:none;width:300px;min-height:180px;padding:20px;border:1px solid #e7e3eb;border-radius:10px;background:#fff;color:#333;box-shadow:none}
 .family-design #retroReviewsGrid .review-head{display:flex;flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:14px}
 .family-design #retroReviewsGrid .family-review-avatar{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#f1eef4;color:#817987;font-size:18px;font-weight:700}
 .family-design .family-review-user{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -724,4 +123,60 @@ body.game-mode.family-design > .zamn-site-header :is(#homeLogin, .zamn-header-lo
 .family-design #retroReviewsGrid .family-review-date{margin:0;font-size:11px;color:#999;line-height:1.5}
 .family-design #retroReviewsGrid article>span[aria-label]{display:block;color:#f1b629;font-size:20px;letter-spacing:2px;line-height:1.2;direction:ltr;text-align:right}
 .family-design #retroReviewsGrid p{margin:12px 0 0;font-size:14px;font-weight:400;color:#444;line-height:1.8}
+@media(max-width:480px){.family-design #retroReviewsGrid article{width:260px;padding:17px}}
+@media(prefers-reduced-motion:reduce){.family-design #retroReviewsGrid{overflow-x:auto!important}}
 
+.family-design .family-cover img{aspect-ratio:auto!important}
+.family-design [hidden]{display:none!important}
+
+/* Product hero without a cover image. */
+.family-design #gameView .retro-game-hero{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+.family-design #gameView .retro-game-content{max-width:960px!important;margin-inline:auto!important;text-align:center!important}
+.family-design .retro-info-row{justify-content:center}
+.family-design #gameView .game-actions-panel{max-width:700px;margin:26px auto 0!important;width:100%}
+
+/* Compact, balanced product header after removing the cover. */
+.family-design #gameView .retro-game-hero{padding:94px max(24px,calc((100vw - 1280px)/2)) 44px!important}
+.family-design #gameView .retro-game-content{max-width:860px!important}
+.family-design .family-eyebrow{font-size:13px;margin-bottom:14px;color:#dcc9ef}
+.family-design #detailTitle{font-size:clamp(34px,4vw,56px)!important;line-height:1.25;margin-bottom:20px!important}
+.family-design .retro-info-row{margin:0 0 24px;gap:10px}
+.family-design .retro-info-card{padding:7px 13px!important;border-radius:999px}
+.family-design .retro-desc-box{max-width:720px;margin-inline:auto}
+.family-design #detailDesc{font-size:17px!important;line-height:1.85!important}
+.family-design #gameView .game-actions-panel{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:800px;gap:12px;margin-top:30px!important}
+.family-design .game-actions-panel .action-wide{grid-column:auto!important;min-height:54px!important;display:flex;align-items:center;justify-content:center;font-size:14px!important;padding:12px!important}
+.family-design .family-hero-note{margin-top:18px;line-height:1.7;font-size:12px}
+@media(max-width:760px){
+ .family-design #gameView .retro-game-hero{padding:84px 22px 34px!important}
+ .family-design #detailTitle{font-size:34px!important;margin-bottom:18px!important}
+ .family-design .retro-info-row{margin-bottom:20px;gap:7px}
+ .family-design .retro-info-card{font-size:12px!important;padding:6px 10px!important}
+ .family-design #detailDesc{font-size:15px!important;line-height:1.9!important}
+ .family-design #gameView .game-actions-panel{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;margin-top:24px!important}
+ .family-design .game-actions-panel .action-trial{grid-column:1/-1!important;min-height:46px!important}
+ .family-design .family-hero-note{margin-top:14px}
+}
+
+.family-design .retro-desc-box{max-width:720px!important;margin:0 auto!important;text-align:center!important}
+.family-design #detailDesc{text-align:center!important}
+.family-design #gameView .game-actions-panel{max-width:800px!important}
+
+/* Tighten the product header rhythm. */
+.family-design #gameView .retro-game-hero{padding-top:76px!important;padding-bottom:28px!important;min-height:0!important}
+.family-design .family-eyebrow{margin-bottom:9px!important}
+.family-design #detailTitle{margin-bottom:14px!important}
+.family-design .retro-info-row{margin-bottom:16px!important}
+.family-design .retro-desc-box{padding:0!important;min-height:0!important}
+.family-design #detailDesc{line-height:1.75!important}
+.family-design #gameView .game-actions-panel{margin-top:20px!important}
+.family-design .family-hero-note{margin-top:12px!important}
+@media(max-width:760px){
+ .family-design #gameView .retro-game-hero{padding-top:72px!important;padding-bottom:24px!important}
+ .family-design #detailTitle{margin-bottom:12px!important}
+ .family-design .retro-info-row{margin-bottom:15px!important}
+ .family-design #gameView .game-actions-panel{margin-top:18px!important}
+ .family-design #detailDesc{line-height:1.8!important}
+}
+
+#gameView #gameBuyBtn[hidden]{display:none!important}
