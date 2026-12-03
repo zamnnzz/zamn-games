@@ -1,0 +1,151 @@
+import { checkoutLogin, startPayment } from '/checkout/payment-start.js?v=1';
+
+const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const quantity = new Intl.NumberFormat('ar-SA');
+const marks = '/baynana/checkout/payment-marks';
+const currency = '<span class="zamn-review-riyal" role="img" aria-label="ريال سعودي"></span>';
+let catalogRequest;
+let review;
+let styles;
+
+export function formatTotal(halalas) {
+  return amount.format(halalas / 100);
+}
+
+export async function getItem(params) {
+  const [slug] = params.getAll('product');
+  if (!slug || params.getAll('product').length !== 1) return;
+  catalogRequest ??= fetch('/api/zamn-stream', { signal: AbortSignal.timeout(6000) })
+    .then(response => {
+      if (!response.ok) throw new Error('Catalog unavailable');
+      return response.json();
+    })
+    .then(({ catalog }) => catalog)
+    .catch(error => { catalogRequest = null; throw error; });
+  const catalog = await catalogRequest;
+  if (Object.hasOwn(catalog, slug)) return catalog[slug];
+}
+
+function loadStyles() {
+  styles ??= new Promise((resolve, reject) => {
+    const sheet = document.createElement('link');
+    sheet.rel = 'stylesheet';
+    sheet.href = '/checkout/order-review.css?v=3';
+    sheet.onload = resolve;
+    sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
+    document.head.append(sheet);
+  });
+  return styles;
+}
+
+function createReview() {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'zamn-order-review';
+  dialog.dir = 'rtl';
+  dialog.setAttribute('aria-labelledby', 'zamn-review-title');
+  dialog.innerHTML = `
+    <header class="zamn-review-header">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M3 10h18M6 15h5" stroke-linecap="round"/></svg>
+      <h2 id="zamn-review-title">مراجعة طلبك</h2>
+      <button type="button" class="zamn-review-close" data-review-close aria-label="إغلاق مراجعة الطلب" autofocus>×</button>
+    </header>
+    <div class="zamn-review-body">
+      <p class="zamn-review-status" role="status" data-review-status></p>
+      <div class="zamn-review-details" data-review-details hidden>
+        <div class="zamn-review-item">
+          <div><p data-review-type></p><h3 data-review-name></h3></div>
+          <span class="zamn-review-price" dir="ltr" data-review-amount>${currency}<bdi data-review-total></bdi></span>
+        </div>
+        <div class="zamn-review-methods">
+          <p><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22s7-3 7-8V6l-7-3-7 3v8c0 5 7 8 7 8Z"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg> دفع آمن ومشفّر</p>
+          <ul data-stream-marks hidden>
+            <li><img src="${marks}/mada.svg" alt="مدى" width="62" height="36"></li>
+            <li><img src="${marks}/apple-pay.svg" alt="Apple Pay" width="62" height="36"></li>
+            <li><img src="${marks}/mastercard.svg" alt="Mastercard" width="62" height="36"></li>
+            <li><img src="${marks}/visa.svg" alt="Visa" width="62" height="36"></li>
+          </ul>
+        </div>
+        <dl class="zamn-review-amounts" data-review-amount>
+          <div><dt data-review-price-label></dt><dd><span class="zamn-review-price" dir="ltr">${currency}<bdi data-review-total></bdi></span></dd></div>
+          <div><dt>المبلغ الإجمالي</dt><dd><strong class="zamn-review-price" dir="ltr">${currency}<bdi data-review-total></bdi></strong></dd></div>
+        </dl>
+      </div>
+    </div>
+    <footer class="zamn-review-actions">
+      <button type="button" class="zamn-review-pay" data-review-pay hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+        <span data-pay-label>ادفع</span><span class="zamn-review-price" dir="ltr" data-review-amount>${currency}<bdi data-review-total></bdi></span>
+      </button>
+      <button type="button" class="zamn-review-cancel" data-review-close>إلغاء</button>
+    </footer>`;
+  dialog.querySelectorAll('[data-review-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && dialog.open) dialog.close();
+  });
+  document.body.append(dialog);
+  return dialog;
+}
+
+export async function showOrderReview(url) {
+  const itemRequest = getItem(url.searchParams).then(item => ({ item }), () => ({}));
+  await loadStyles();
+  review ??= createReview();
+  if (review.open) return;
+  const status = review.querySelector('[data-review-status]');
+  const details = review.querySelector('[data-review-details]');
+  const pay = review.querySelector('[data-review-pay]');
+  const attempt = new AbortController();
+  review.addEventListener('close', () => attempt.abort(), { once: true });
+  status.hidden = details.hidden = pay.hidden = true;
+  pay.disabled = false;
+  const show = item => {
+    if (!item) {
+      status.textContent = 'تعذّر تحميل تفاصيل الطلب. أغلق النافذة وحاول مرة ثانية.';
+      status.hidden = false;
+      return;
+    }
+    const priced = Number.isInteger(item.halalas);
+    review.querySelector('[data-review-type]').textContent = item.games
+      ? item.games === 2 ? 'لعبتان' : `${quantity.format(item.games)} ألعاب`
+      : priced ? 'لعبة من ألعاب زامن' : 'عرض ألعاب زامن';
+    review.querySelector('[data-review-name]').textContent = item.name;
+    review.querySelector('[data-review-price-label]').textContent = item.games ? 'سعر الباقة' : 'سعر اللعبة';
+    review.querySelector('[data-stream-marks]').hidden = item.provider !== 'stream';
+    review.querySelector('[data-pay-label]').textContent = priced ? 'ادفع' : 'انتقل للدفع';
+    review.querySelectorAll('[data-review-amount]').forEach(element => { element.hidden = !priced; });
+    review.querySelectorAll('[data-review-total]').forEach(element => { element.textContent = priced ? formatTotal(item.halalas) : ''; });
+    url.searchParams.set('pay', '1');
+    pay.onclick = async () => {
+      pay.disabled = true;
+      status.textContent = 'جارٍ تجهيز الدفع…';
+      status.hidden = false;
+      try {
+        const target = await startPayment(url.searchParams.get('product'));
+        if (!attempt.signal.aborted) location.assign(target);
+      } catch (error) {
+        if (attempt.signal.aborted) return;
+        if (error.status === 401) {
+          location.assign(checkoutLogin(url.pathname + url.search));
+          return;
+        }
+        status.textContent = 'تعذّر فتح الدفع الآن. حاول مرة ثانية.';
+        pay.disabled = false;
+      }
+    };
+    details.hidden = pay.hidden = false;
+  };
+  status.textContent = 'جارٍ تحميل تفاصيل الطلب…';
+  status.hidden = false;
+  review.showModal();
+  review.scrollTop = 0;
+  const { item } = await itemRequest;
+  if (attempt.signal.aborted) return;
+  status.hidden = true;
+  show(item);
+}
+
