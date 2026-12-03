@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const admin = require('firebase-admin');
 const OWNER_PHONE = '+966591216299';
 const BASE = 'supportInboxV1';
+const REPORTS = BASE + '/baynanaReports';
 const COOKIE = 'zamn_support_session';
 const NOTIFICATION_EMAIL = 'm.o.a.t1427@gmail.com';
 
@@ -97,6 +98,7 @@ function requireOwner(req, key) {
   let data;
   try { data = JSON.parse(Buffer.from(payload, 'base64url').toString()); } catch { throw Error('unauthorized'); }
   if (data.phone !== OWNER_PHONE || !Number.isFinite(data.expires) || data.expires < Date.now()) throw Error('unauthorized');
+  return data;
 }
 const ADMIN_GAMES = [{"id":1,"slug":"horof-bell","name":"لعبة حروف","path":"/hrof","code":"1950"},{"id":3,"slug":"photos-1","name":"تحدي الصور","path":"/thdi","code":"116677"},{"id":7,"slug":"fawazeer","name":"فوازير","path":"/fwzr","code":"20026"},{"id":8,"slug":"guess-link","name":"خمن الرابط","path":"/link","code":"20066"},{"id":6,"slug":"family-feud","name":"فاميلي فيود","path":"/family","code":"19009"},{"id":9,"slug":"alatrash","name":"مين الأطرش في الزفة","path":"/atrsh","code":"140004"},{"id":10,"slug":"top-ten","name":"لعبة توب تن","path":"/top10","code":"119900"},{"id":11,"slug":"mn-ana","name":"لعبة من أنا؟","path":"/mnana","code":"191909"},{"id":12,"slug":"aljawab-almajhool","name":"لعبة الجواب المجهول","path":"/aljawab","code":"109010"},{"id":13,"slug":"guess-person","name":"خمن الشخصية","path":"/guess-person","code":"203040"},{"id":14,"slug":"million","name":"من سيربح المليون","path":"/million","code":"506070"},{"id":15,"slug":"zoom","name":"لعبة زوم","path":"/zoom","code":"224433"}];
 function buildAdminStats(data, now=Date.now()) {
@@ -171,7 +173,16 @@ module.exports = async function support(req, res) {
     if (!['GET', 'POST', 'PATCH'].includes(req.method)) { res.setHeader('Allow', 'GET, POST, PATCH'); return reply(res, 405, { error: 'method_not_allowed' }); }
     const { db, key } = services();
     if (req.method === 'GET') {
-      requireOwner(req, key);
+      const session = requireOwner(req, key);
+      if (req.query?.action === 'baynana-reports') {
+        if (!session.baynanaReports || !process.env.ZAMN_SUPPORT_ADMIN_PIN) throw Error('unauthorized');
+        const snapshot = await db.ref(REPORTS).orderByKey().limitToLast(100).get();
+        const reports = Object.entries(snapshot.val() || {}).reverse().map(([id, value]) => {
+          try { return { id, ...unseal(value.sealed, key), createdAt: value.createdAt }; }
+          catch { return { id, createdAt: value.createdAt, message: 'تعذّر قراءة البلاغ.' }; }
+        });
+        return reply(res, 200, { ok: true, reports });
+      }
       if (req.query?.action === 'session') return reply(res, 200, { ok: true });
       if (req.query?.action === 'stats') return reply(res, 200, { ok: true, stats: await adminStats(db) });
       const before = String(req.query?.before || '');
@@ -195,6 +206,26 @@ module.exports = async function support(req, res) {
       const result=await manageCustomerGames(db,body);const {status,...data}=result;
       return reply(res,status,data);
     }
+    if (req.method === 'POST' && body.action === 'baynana-report') {
+      const bank = require('./_lib/baynana-questions.json');
+      const question = bank.find(entry => entry.id === body.questionId);
+      const message = typeof body.message === 'string' ? body.message.trim() : '';
+      if (!question || !message || message.length > 1000) return reply(res, 422, { error: 'invalid_report' });
+      const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+      const hash = crypto.createHmac('sha256', key).update('baynana-report:' + ip).digest('hex');
+      const now = Date.now();
+      const bucket = Math.floor(now / 600000);
+      const limit = await db.ref(BASE + '/baynanaReportLimits/' + hash).transaction(old => {
+        if (old?.bucket === bucket && old.count >= 8) return;
+        return { bucket, count: old?.bucket === bucket ? old.count + 1 : 1 };
+      });
+      if (!limit.committed) return reply(res, 429, { error: 'report_limited' });
+      await db.ref(REPORTS).push({
+        createdAt: now,
+        sealed: seal({ questionId: question.id, category: question.category, points: question.points, message }, key)
+      });
+      return reply(res, 201, { ok: true });
+    }
     if (req.method === 'POST' && body.action === 'admin-login') {
       const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
       const hash = crypto.createHmac('sha256', key).update('admin:' + ip).digest('hex');
@@ -206,9 +237,11 @@ module.exports = async function support(req, res) {
       });
       if (!attempt.committed) { res.setHeader('Retry-After', '900'); return reply(res, 429, { error: 'login_limited' }); }
       const supplied = crypto.createHash('sha256').update(digits(body.pin)).digest();
-      const expected = crypto.createHash('sha256').update(process.env.ZAMN_SUPPORT_ADMIN_PIN || '1940').digest();
+      const configuredPin = process.env.ZAMN_SUPPORT_ADMIN_PIN;
+      if (body.baynanaReports === true && !configuredPin) return reply(res, 503, { error: 'admin_pin_not_configured' });
+      const expected = crypto.createHash('sha256').update(configuredPin || '1940').digest();
       if ('+' + phone(body.phone) !== OWNER_PHONE || !crypto.timingSafeEqual(supplied, expected)) return reply(res, 401, { error: 'invalid_pin' });
-      const payload = Buffer.from(JSON.stringify({ phone: OWNER_PHONE, expires: now + 12 * 60 * 60 * 1000 })).toString('base64url');
+      const payload = Buffer.from(JSON.stringify({ phone: OWNER_PHONE, expires: now + 12 * 60 * 60 * 1000, baynanaReports: Boolean(configuredPin) })).toString('base64url');
       const signature = crypto.createHmac('sha256', key).update('session:' + payload).digest('base64url');
       res.setHeader('Set-Cookie', COOKIE + '=' + payload + '.' + signature + '; Max-Age=43200' + cookieOptions(req));
       return reply(res, 200, { ok: true });
