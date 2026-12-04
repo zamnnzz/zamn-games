@@ -135,6 +135,11 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://zamn.games/refund-policy</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://zamn.games/contact</loc>
     <lastmod>2026-11-01</lastmod>
     <priority>0.4</priority>

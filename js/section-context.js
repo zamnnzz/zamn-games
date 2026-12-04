@@ -67,7 +67,9 @@
   }
 
   function init() {
-    document.title = 'بيننا تحدّي';
+    document.title = document.body.classList.contains('zamn-info-page')
+      ? document.title.replace('العاب زامن', 'بيننا تحدّي')
+      : 'بيننا تحدّي';
     let icon = document.querySelector('link[rel="icon"]');
     if (!icon) {
       icon = document.createElement('link');
@@ -98,7 +100,7 @@
     document.querySelectorAll('a[href]').forEach(link => {
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) return;
-      if (['/about/', '/contact/', '/terms/', '/privacy/', '/blog/'].some(path => url.pathname === path || url.pathname === path.slice(0, -1))) {
+      if (['/about/', '/contact/', '/terms/', '/privacy/', '/refund-policy/', '/blog/'].some(path => url.pathname === path || url.pathname === path.slice(0, -1))) {
         url.searchParams.set('section', 'baynana');
         link.href = url.href;
       }
