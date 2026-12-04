@@ -1,5 +1,5 @@
-import { getItem, formatTotal, renderPriceBreakdown } from '/checkout/order-review.js?v=offer-breakdown';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestination, startPayment } from '/checkout/payment-start.js?v=3';
+import { getItem, formatTotal, renderPriceBreakdown } from '/checkout/order-review.js?v=checkout-reminder';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, startPayment } from '/checkout/payment-start.js?v=checkout-reminder';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -67,6 +67,11 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestinatio
   async function start() {
     try {
       if (returning && invoiceId) return prepare();
+      const resume = params.get('resume');
+      if (!returning && product && resume) {
+        location.replace(openStreamCheckout(product, resume));
+        return;
+      }
       if (!returning && product && params.getAll('product').length === 1 && params.get('pay') === '1') return prepare();
       const item = await getItem(params);
       if (!item) {

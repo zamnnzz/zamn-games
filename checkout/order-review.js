@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment } from '/checkout/payment-start.js?v=3';
+import { checkoutLogin, startPayment } from '/checkout/payment-start.js?v=checkout-reminder';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');

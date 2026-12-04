@@ -122,6 +122,16 @@
     },
     "api/zamn-stream.mjs": {
       "maxDuration": 30
+    },
+    "api/zamn-checkout-reminder.mjs": {
+      "maxDuration": 30,
+      "experimentalTriggers": [
+        {
+          "type": "queue/v2beta",
+          "topic": "zamn-checkout-reminders",
+          "retryAfterSeconds": 30
+        }
+      ]
     }
   }
 }

@@ -19,6 +19,11 @@ export function purchaseDestination(product) {
   return game ? game.path : '/baynana/account/?section=zamn';
 }
 
+export function openStreamCheckout(product, orderId) {
+  const query = new URLSearchParams({ product, open: orderId });
+  return '/api/zamn-stream?' + query;
+}
+
 function attemptKey(product) {
   return 'zamn-stream-order:' + product;
 }
@@ -61,6 +66,9 @@ export async function startPayment(product) {
   const link = new URL(result.storeUrl || result.url);
   const valid = result.storeUrl ? link.origin === 'https://zamn1.com' : isStreamCheckout(link);
   if (!valid || link.username || link.password) throw new Error('Invalid checkout URL');
-  if (result.storeUrl) clearPaymentAttempt(product);
-  return link.href;
+  if (result.storeUrl) {
+    clearPaymentAttempt(product);
+    return link.href;
+  }
+  return result.orderId ? openStreamCheckout(product, result.orderId) : link.href;
 }

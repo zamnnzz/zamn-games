@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { checkoutUrl, normalizeEmail, priceInHalalas, stream, uuid } from './_lib/zamn-stream-client.mjs';
+import { scheduleCheckoutReminder } from './_lib/zamn-checkout-reminders.mjs';
 
 const require = createRequire(import.meta.url);
 const catalog = require('./_lib/zamn-stream-catalog.json');
@@ -8,9 +10,6 @@ const { sign, readSession, isCurrentSession } = require('./_lib/baynana-email-se
 const bundles = new Map(Object.values(BUNDLES).map(bundle => [`bundle-${bundle.id}`, bundle]));
 const sharedLinks = new Map(Object.entries(catalog).flatMap(([slug, item]) =>
   [item.streamLinkId, item.previousStreamLinkId].filter(Boolean).map(id => [id, slug])));
-const api = 'https://stream-app-service.streampay.sa/api/v2';
-const uuid = value => typeof value === 'string' && /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(value);
-const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
 const reply = (body, status = 200) => Response.json(body, {
   status, headers: { 'Cache-Control': 'no-store' }
 });
@@ -27,30 +26,43 @@ function getConfig() {
   return { key, origin, webhookSecret, products: new Map(entries) };
 }
 
-function priceInHalalas(value) {
-  const match = /^(\d{1,9})(?:\.(\d{1,2})0*)?$/.exec(String(value));
-  return match ? Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0')) : null;
-}
-
-async function stream(config, path, body, signal = AbortSignal.timeout(12000)) {
-  const response = await fetch(api + path, {
-    method: body ? 'POST' : 'GET',
-    headers: { 'x-api-key': config.key, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-    redirect: 'error', signal
+function checkoutRedirect(location) {
+  return new Response(null, {
+    status: 302, headers: { Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }
   });
-  if (!response.ok) {
-    const error = new Error('Stream API request failed');
-    error.status = response.status;
-    throw error;
-  }
-  return response.json();
 }
 
-function checkoutUrl(value) {
-  if (typeof value !== 'string') return false;
-  const url = new URL(value);
-  return url.origin === 'https://streampay.sa' && /^\/(?:s|ds)\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname);
+async function openCheckout(request, url, config) {
+  const id = url.searchParams.get('open');
+  const slug = url.searchParams.get('product');
+  if (!config || !uuid(id) || !Object.hasOwn(catalog, slug)) return reply({ error: 'invalid_order' }, 404);
+  const mode = request.headers.get('sec-fetch-mode');
+  if ((mode && mode !== 'navigate') || /prefetch/i.test(
+    [request.headers.get('sec-purpose'), request.headers.get('purpose')].join(' '))) {
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }
+  const review = '/checkout/?' + new URLSearchParams({ product: slug });
+  const retry = review + '&resume=' + id;
+  const login = '/baynana/account/?' + new URLSearchParams({ section: 'zamn', checkout: retry });
+  const session = readSession({ headers: { cookie: request.headers.get('cookie') || '' } });
+  const { emailDatabase } = require('./_lib/baynana-email-database');
+  if (!session) return checkoutRedirect(login);
+  const db = emailDatabase();
+  if (!await isCurrentSession(db, session)) return checkoutRedirect(login);
+  const ref = db.ref('zamnStreamOrdersV1/' + id);
+  const order = (await ref.get()).val();
+  if (order?.account !== session.id || order.slug !== slug) return checkoutRedirect(review);
+  if (order.state === 'paid') return checkoutRedirect('/baynana/account/?section=zamn');
+  if (order.state !== 'ready' || order.expiresAt <= Date.now() || !checkoutUrl(order.url)) return checkoutRedirect(review);
+  if (process.env.VERCEL_ENV === 'production' && !order.reminderSentAt) {
+    try {
+      const { waitUntil } = await import('@vercel/functions');
+      waitUntil(scheduleCheckoutReminder(ref, id).catch(() => console.warn('Could not queue a checkout reminder.')));
+    } catch {
+      console.warn('Could not start checkout reminder scheduling.');
+    }
+  }
+  return checkoutRedirect(order.url);
 }
 
 async function allowed(db, account, action) {
@@ -258,6 +270,7 @@ export default {
       const savedConfig = getConfig();
       const config = savedConfig?.origin === url.origin ? savedConfig : null;
       if (request.method === 'GET') {
+        if (url.searchParams.has('open')) return await openCheckout(request, url, config);
         const products = config ? Object.keys(catalog).filter(slug => usesStream(slug, config)) : [];
         const summaries = Object.fromEntries(Object.entries(catalog).map(([slug, item]) => {
           const games = item.games || bundles.get(slug)?.games;
