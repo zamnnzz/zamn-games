@@ -29,7 +29,7 @@
   const onLanding = () => location.pathname === '/' && !document.body.classList.contains('player-open');
 
   async function checkVersion() {
-    if (checking || document.hidden || !onLanding() || Date.now() - checkedAt < 30000) return;
+    if (document.readyState !== 'complete' || checking || document.hidden || !onLanding() || Date.now() - checkedAt < 30000) return;
     checkedAt = Date.now();
     checking = true;
     try {
@@ -58,5 +58,4 @@
   window.addEventListener('pageshow', checkVersion);
   window.addEventListener('focus', checkVersion);
   window.setInterval(checkVersion, 120000);
-  checkVersion();
 })();

@@ -245,8 +245,48 @@ function renderOtherGames(game){
     grid.appendChild(a);
   });
 }
-function openGame(game,push=true){
-  if(!game||!gameView)return;
+const productPageStyle = document.getElementById("productPageStyle");
+let productAssetsRequest;
+let gameNavigation = 0;
+
+function loadProductAssets() {
+  if (!productAssetsRequest) {
+    const style = productPageStyle.content.firstElementChild.cloneNode();
+    const stylesheetReady = new Promise((resolve, reject) => {
+      style.onload = resolve;
+      style.onerror = reject;
+      productPageStyle.before(style);
+    });
+    productAssetsRequest = Promise.all([
+      stylesheetReady,
+      import('/js/product-design.js?v=20261203-product-sections'),
+      import('/js/family-reviews.js?v=20261203-product-sections')
+    ]).catch(error => {
+      style.remove();
+      productAssetsRequest = null;
+      throw error;
+    });
+  }
+  return productAssetsRequest;
+}
+
+function openGame(game, push = true) {
+  if (!game || !gameView) return;
+  const navigation = ++gameNavigation;
+  if (!productPageStyle) {
+    renderGame(game, push);
+    return;
+  }
+  loadProductAssets().then(() => {
+    if (navigation === gameNavigation) renderGame(game, push);
+  }, () => {
+    if (navigation !== gameNavigation) return;
+    if (push) location.assign(gamePath(game));
+    else renderGame(game, false);
+  });
+}
+
+function renderGame(game, push) {
   window.ZAMN_CURRENT_GAME = game;
   setPageIcon(game.squareImage || game.icon || game.image);
   setText("detailTitle",game.name);
@@ -345,6 +385,7 @@ function openGame(game,push=true){
 window.openGame = openGame;
 
 function closeGame(push=true, fragment=location.hash){
+  gameNavigation++;
   if(!document.getElementById("homeMain")){
     window.location.href="/"+fragment;
     return;
@@ -407,7 +448,10 @@ if(faqMoreBtn){
 
 window.addEventListener("popstate",()=>{
   const pathGame=gameByPath(location.pathname);
-  if(pathGame && pathGame.slug===window.ZAMN_CURRENT_GAME?.slug) return;
+  if(pathGame && pathGame.slug===window.ZAMN_CURRENT_GAME?.slug) {
+    gameNavigation++;
+    return;
+  }
   if(pathGame){ openGame(pathGame,false); return; }
   closeGame(false);
 });
