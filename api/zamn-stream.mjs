@@ -182,7 +182,7 @@ function verifiedInvoiceAmount(invoice, expectedHalalas, productId) {
 }
 
 function purchaseUpdates(invoiceId, account, slug, halalas) {
-  const gameCodes = (bundles.get(slug)?.games || [slug]).map(game => CODES[game]);
+  const gameCodes = (catalog[slug].games || bundles.get(slug)?.games || [slug]).map(game => CODES[game]);
   if (!gameCodes.length || gameCodes.some(code => !code)) return null;
   const accountPath = `baynanaEmailPlayers/${account}`;
   const updates = { [`${accountPath}/zamnStreamPurchases/${invoiceId}`]: { gameCodes, product: slug, halalas, currency: 'SAR' } };
@@ -257,7 +257,7 @@ export default {
       if (request.method === 'GET') {
         const products = config ? Object.keys(catalog).filter(slug => usesStream(slug, config)) : [];
         const summaries = Object.fromEntries(Object.entries(catalog).map(([slug, item]) => [slug, {
-          name: item.name, halalas: item.halalas, games: bundles.get(slug)?.games.length,
+          name: item.name, halalas: item.halalas, games: (item.games || bundles.get(slug)?.games)?.length,
           provider: usesStream(slug, config) ? 'stream' : 'store'
         }]));
         return reply({ products, catalog: summaries });

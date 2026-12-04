@@ -98,6 +98,7 @@
   "bundle-complete": {
     "name": "باقة جميع الألعاب",
     "halalas": 9900,
+    "streamProductId": "d3d456c3-4bd6-4ffc-8cc9-d9e57d01dcfa",
     "streamLinkId": "462dba28-7082-4245-bd82-0f98ecec6d01",
     "storeUrl": "https://zamn1.com/payment/p906015293",
     "previousStreamLinkId": "091578ed-85b4-4f8b-b637-8b82a39fdca8",
@@ -106,6 +107,7 @@
   "bundle-duo": {
     "name": "باقة اللعبتين",
     "halalas": 1999,
+    "streamProductId": "a9eca9e9-f23f-444f-86a9-527b099fa738",
     "streamLinkId": "1206acd1-c08c-479e-a857-f58a80973a2a",
     "storeUrl": "https://zamn1.com/-/p1738957153",
     "previousStreamLinkId": "0d12626e-7e1c-40e0-821d-aa66baa4c3c1",
@@ -114,6 +116,7 @@
   "bundle-seven": {
     "name": "باقة ٧ ألعاب",
     "halalas": 5999,
+    "streamProductId": "57eda5eb-38bd-4753-9952-cf97748063ac",
     "streamLinkId": "38f1cb99-cdba-446f-9988-bf9b5b50d584",
     "storeUrl": "https://zamn1.com/-/p893537775",
     "previousStreamLinkId": "926c5b12-1117-46c0-89c0-167adb68b3d8",
@@ -122,6 +125,7 @@
   "bundle-classic": {
     "name": "باقة ٤ ألعاب",
     "halalas": 3999,
+    "streamProductId": "45de4325-de98-4a07-b1b3-4381981ae4fb",
     "streamLinkId": "2012a8fe-bdf1-4f0a-9101-03e42a9fd5c9",
     "storeUrl": "https://zamn1.com/-/p130244934",
     "previousStreamLinkId": "dd311553-b751-4317-8118-ef97fcb9a9eb",
@@ -130,13 +134,16 @@
   "bundle-new": {
     "name": "باقة ٤ ألعاب الجديدة",
     "halalas": 3499,
+    "streamProductId": "a7639894-58cc-4eb2-936a-f8b35f02a8c0",
     "streamLinkId": "9b0ee3cf-35d6-4f5b-9e5a-7bae062fd77e",
     "storeUrl": "https://zamn1.com/-/p1029842905",
     "previousStreamLinkId": "d5db53e2-eb9b-465f-bb02-8ca66394e0d2",
     "streamUrl": "https://billing.streampay.sa/payment-link/9b0ee3cf-35d6-4f5b-9e5a-7bae062fd77e?organization_id=eae43e56-c5a7-4e1f-9332-e0b297d5756a"
   },
   "new-games-offer": {
-    "name": "عرض الألعاب الجديدة",
-    "storeUrl": "https://zamn1.com/"
+    "name": "عرض الألعاب الجديدة – ٣ ألعاب بسعر لعبتين",
+    "halalas": 2798,
+    "streamProductId": "103ec723-efce-45be-9b68-f151ccfac7b6",
+    "games": ["zoom", "million", "guess-person"]
   }
 }

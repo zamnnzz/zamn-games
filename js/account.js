@@ -382,12 +382,6 @@
     window.addEventListener("pageshow",event=>{if(event.persisted) refreshProductAccess();});
     refreshProductAccess();
     let accountReady=restoreLogin();
-    if(loginParams.get("play")==="purchase" && currentGame()){
-      const route=new URL(location.href);
-      route.searchParams.delete("play");
-      history.replaceState(history.state,"",route.pathname+route.search+route.hash);
-      requestPlay(currentGame());
-    }
     accountReady.then(wireVisitorActivity);
     window.addEventListener("storage",event=>{
       if(event.key!=="baynanaEmailAccount")return;

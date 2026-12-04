@@ -1,5 +1,8 @@
-import { getItem, formatTotal } from '/checkout/order-review.js?v=6';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestination, startPayment } from '/checkout/payment-start.js?v=1';
+import { getItem, formatTotal } from '/checkout/order-review.js?v=7';
+import {
+  checkoutLogin, checkoutRequest, clearPaymentAttempt, navigateToCheckout, purchaseDestination,
+  resumeCheckoutReturn, returnFromCheckout, startPayment
+} from '/checkout/payment-start.js?v=2';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -16,11 +19,12 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestinatio
   function finishPurchase(confirmedProduct) {
     clearPaymentAttempt(confirmedProduct);
     const destination = purchaseDestination(confirmedProduct);
-    status.textContent = 'تم الدفع. جارٍ فتح مشترياتك…';
+    const game = destination !== '/baynana/account/?section=zamn';
+    status.textContent = game ? 'تم الدفع. جارٍ الرجوع إلى صفحة اللعبة…' : 'تم الدفع. جارٍ فتح مشترياتك…';
     library.href = destination;
-    library.textContent = 'عرض المشتريات';
+    library.textContent = game ? 'العودة إلى صفحة اللعبة' : 'عرض المشتريات';
     library.hidden = false;
-    location.replace(destination);
+    returnFromCheckout(orderId, confirmedProduct);
   }
 
   async function prepare(fromReview = false) {
@@ -31,8 +35,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestinatio
     try {
       if (!returning) {
         const target = await startPayment(product);
-        if (fromReview) location.assign(target);
-        else location.replace(target);
+        navigateToCheckout(target, product, !fromReview);
         return;
       }
       const confirmPayment = () => checkoutRequest({ action: 'confirm', orderId, invoiceId });
@@ -106,5 +109,8 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestinatio
     } catch { status.textContent = 'صفحة الدفع غير متاحة حاليًا.'; }
   }
 
-  start();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) resumeCheckoutReturn();
+  });
+  if (!resumeCheckoutReturn()) start();
 })();
