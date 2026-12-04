@@ -181,116 +181,225 @@
  #homeMain #packages .bundle-card:after{width:27px!important;height:18px!important;border-top-width:5px!important;top:8px!important;right:9px!important}
 }
 
-/* The complete collection is a single featured offer above the smaller packages. */
-#homeMain #packages .complete-card{grid-column:1/-1;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;padding:30px;min-width:0;border:1px solid #d5b775;border-radius:26px;background:radial-gradient(ellipse at 100% 0%,#61407555,transparent 65%),linear-gradient(125deg,#281636,#180d24);box-shadow:0 12px 32px #2b133b1c;color:#fff5df;overflow:hidden;text-align:right}
-.complete-card:before{content:"";position:absolute;inset:5px;border:1px solid #f0d59d20;border-radius:21px;pointer-events:none;z-index:-1}
-.complete-content{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-.complete-label{display:flex;align-items:center;gap:8px;color:#f3d99e;font-size:12px;font-weight:700}
-#packages .complete-card h3{font-size:29px;line-height:1.5;margin:10px 0 2px;color:#fff5df;font-weight:900}
-.complete-intro{font-size:14px;line-height:1.8;color:#d6c6dd;margin:0 0 14px}
-.complete-pricing{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.complete-current{display:flex;align-items:center;gap:10px;color:#ffe2a4}
-.complete-current b{font-size:62px;line-height:1.15;letter-spacing:-2px;font-weight:900}
-.complete-riyal{width:27px;height:32px;background:currentColor;mask:url('/images/ui/saudi-riyal.svg') center/contain no-repeat;-webkit-mask:url('/images/ui/saudi-riyal.svg') center/contain no-repeat}
-.complete-original{display:flex;flex-direction:column;gap:1px;font-size:10px;line-height:1.5;color:#c3b2cc}
-.complete-original del{font-size:19px;text-decoration-thickness:1px;opacity:.85}
-.complete-saving{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 0;padding:9px 12px;border:1px solid #e5c58455;border-radius:10px;background:#f2d6a014;color:#f6dfa8;font-size:12px;line-height:1.5}
-.complete-saving strong{font-size:18px;font-weight:900}
-.complete-saving-divider{height:18px;width:1px;background:#eed19d55;margin-inline:4px}
-.complete-benefits{list-style:none;display:flex;gap:7px 12px;flex-wrap:wrap;margin:17px 0 20px;padding:0;color:#ded2e3;font-size:11px;line-height:1.7}
-.complete-benefits li{display:flex;align-items:center;gap:5px}
-.complete-benefits li:before{content:"✓";color:#eed3a0;font-weight:900}
-.complete-button{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:46px;margin-top:auto;padding:10px 18px;border-radius:12px;border:1px solid #ffe5ab;background:linear-gradient(145deg,#ffebbb,#dfb66b);color:#2d173b;font-weight:900;font-size:17px;line-height:1.5;box-shadow:0 3px 10px #0002;transition:filter .15s}
-.complete-button:hover{filter:brightness(1.07)}
-.complete-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.complete-collection{display:flex;flex-direction:column;justify-content:center;min-width:0;padding-inline-start:24px;border-inline-start:1px solid #e8ce9c24}
-.complete-count{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:13px;color:#f6d99e;font-size:17px;font-weight:900}
-.complete-count>span{font-size:10px;font-weight:400;color:#cdbcce}
-.complete-covers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.complete-covers img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block;border-radius:10px;border:1px solid #ebd4a433;box-shadow:0 3px 7px #0003}
-.complete-collection p{font-size:11px;line-height:1.7;color:#cdbcce;text-align:center;margin:13px 0 0}
-@media(max-width:699px){#homeMain #packages .complete-card{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 20px;border-radius:24px}.complete-collection{padding-inline-start:0;padding-top:19px;border-inline-start:0;border-top:1px solid #e8ce9c24}.complete-content{align-items:stretch}.complete-label{font-size:11px}.complete-count{font-size:16px}.complete-count>span{font-size:11px}#packages .complete-card h3{font-size:27px}.complete-pricing{gap:20px}.complete-current b{font-size:60px}.complete-saving{align-self:flex-start}.complete-covers{gap:8px}.complete-benefits{font-size:11px}.complete-intro{font-size:13px}}
-@media(max-width:360px){#homeMain #packages .complete-card{padding:22px 16px}#packages .complete-card h3{font-size:24px}.complete-saving{font-size:11px;gap:5px}.complete-saving strong{font-size:17px}.complete-saving-divider{margin-inline:2px}.complete-count>span{font-size:9px}}
-
-/* Every package shares the complete collection's visual design. */
-#homeMain #packages .complete-card{min-height:390px}
-.collection-classic .complete-covers,.collection-new .complete-covers{grid-template-columns:repeat(2,minmax(0,1fr));max-width:228px;width:100%;align-self:center;gap:12px}
-.collection-duo .complete-covers{grid-template-columns:repeat(2,minmax(0,1fr));max-width:260px;width:100%;align-self:center;gap:14px}
-@media(max-width:699px){#homeMain #packages .complete-card{min-height:0}.collection-classic .complete-covers,.collection-new .complete-covers{max-width:240px}.collection-duo .complete-covers{max-width:260px}}
-
-/* Compact collection cards, with legible pricing and covers. */
-#homeMain #packages .complete-card{min-height:0;gap:24px;padding:22px 24px;border-radius:23px}
-#packages .complete-card h3{font-size:25px;margin:7px 0 2px}
-.complete-label{font-size:11px}.complete-intro{font-size:12px;margin-bottom:9px}
-.complete-current b{font-size:48px}.complete-riyal{width:23px;height:27px}
-.complete-original del{font-size:16px}.complete-saving{margin-top:9px;padding:7px 10px;font-size:11px}.complete-saving strong{font-size:16px}
-.complete-benefits{margin:12px 0 14px;font-size:10px;gap:5px 10px}
-.complete-button{min-height:40px;padding:8px 14px;font-size:15px;border-radius:10px}
-.complete-collection{padding-inline-start:20px}.complete-count{font-size:15px;margin-bottom:10px}
-.complete-covers{gap:7px;max-width:266px;width:100%;align-self:center}.complete-covers img{border-radius:8px}
-.collection-classic .complete-covers,.collection-new .complete-covers{max-width:178px;gap:9px}
-.collection-duo .complete-covers{max-width:208px;gap:10px}
-.complete-collection p{font-size:10px;margin-top:10px}
-@media(max-width:699px){#homeMain #packages .complete-card{padding:20px 17px;gap:17px;border-radius:21px}#packages .complete-card h3{font-size:24px}.complete-current b{font-size:46px}.complete-benefits{font-size:10px}.complete-collection{padding-inline-start:0;padding-top:15px}.complete-count{font-size:15px}.complete-covers{max-width:260px}.collection-classic .complete-covers,.collection-new .complete-covers{max-width:190px}.collection-duo .complete-covers{max-width:220px}}
-
-/* Readable package typography at compact card sizes. */
-#packages .complete-card h3{font-size:27px;line-height:1.5;letter-spacing:0}
-.complete-label{font-size:13px;line-height:1.7;color:#f5dda7}
-.complete-intro{font-size:15px;line-height:1.8;color:#ebe0ef;margin-bottom:11px}
-.complete-original{font-size:12px;line-height:1.6;color:#ded1e5}.complete-original del{font-size:17px}
-.complete-saving{font-size:14px;line-height:1.6;padding:7px 11px;color:#ffe7b3}.complete-saving strong{font-size:19px}
-.complete-benefits{font-size:13px;line-height:1.8;color:#f0e6f4;gap:6px 14px;margin:13px 0 15px}
-.complete-button{font-size:17px;min-height:44px;line-height:1.5}
-.complete-count{font-size:18px;line-height:1.6}.complete-count>span{font-size:12px;line-height:1.7;color:#e5d7e9}
-.complete-collection p{font-size:13px;line-height:1.8;color:#e5d7e9;margin-top:10px}
-@media(max-width:699px){#packages .complete-card h3{font-size:26px}.complete-label{font-size:13px}.complete-intro{font-size:15px}.complete-benefits{font-size:13px;gap:6px 12px}.complete-count{font-size:18px}.complete-count>span{font-size:12px}.complete-collection p{font-size:13px}.complete-saving{font-size:14px}.complete-saving strong{font-size:19px}}
-
-/* One compressed package artwork replaces the individual covers. */
-#packages .package-artwork{align-items:center;justify-content:center;padding-inline-start:20px}
-#packages .package-cover{display:block;width:100%;max-width:286px;height:auto;aspect-ratio:1;object-fit:contain;border:1px solid #e8ce9c40;border-radius:15px;box-shadow:0 5px 18px #0003}
-@media(max-width:699px){#packages .package-artwork{padding-inline-start:0;padding-top:17px}#packages .package-cover{max-width:280px;border-radius:13px}}
-
-/* Split package card: full square artwork and a central divider. */
-#homeMain #packages .complete-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0}
-#packages .complete-content{padding:24px;justify-content:center}
-#packages .package-artwork{position:relative;padding:0;align-self:stretch;border-inline-start:1px solid #e9cd9570;background:#fff4df;overflow:hidden}
-#packages .package-cover{width:100%;max-width:none;height:auto;aspect-ratio:1;object-fit:contain;border:0;border-radius:0;box-shadow:none}
-@media(max-width:699px){#homeMain #packages .complete-card{grid-template-columns:minmax(0,1fr);padding:0;gap:0}#packages .complete-content{padding:22px 19px}#packages .package-artwork{padding:0;border-inline-start:0;border-top:1px solid #e9cd9570}#packages .package-cover{max-width:none;border-radius:0}}
-
-/* Preserve the supplied artwork's natural square proportions. */
-#packages .package-cover{flex:0 0 auto;height:auto!important;aspect-ratio:1/1;object-fit:contain!important;object-position:center;filter:none;transform:none}
-
-/* Keep the entire square artwork, without an added background or letterbox. */
-#packages .package-artwork{background:transparent;align-self:start;aspect-ratio:1;min-height:0}
-#packages .package-cover{display:block;width:100%;height:auto!important;flex:none}
-@media(min-width:700px){#packages .complete-content{padding:16px 20px}.complete-intro{margin-bottom:8px}.complete-benefits{margin:10px 0 12px}.complete-saving{margin-top:7px}}
-@media(min-width:1660px){
- #homeMain #packages{max-width:1680px!important}
- #homeMain #packages .zamn-bundles{max-width:1628px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
- #homeMain #packages .complete-card{grid-column:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Current package cards on the Zamn Games home page. */
+#homeMain #packages .zamn-bundles {
+  --package-gap: clamp(11px, 1.8vw, 18px);
+  width: 100% !important;
+  max-width: 900px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: var(--package-gap) !important;
 }
 
-/* A square image defines the desktop card height; text fits the other half. */
-@media(min-width:700px){
- #homeMain #packages .complete-card{aspect-ratio:2/1;min-height:0!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch;padding:0!important;gap:0!important}
- #packages .package-artwork{height:100%;width:100%;min-height:0;padding:0!important;aspect-ratio:auto;align-self:stretch;background:none!important;border:0;border-inline-start:1px solid #e9cd9570}
- #packages .package-cover{width:100%;height:100%!important;aspect-ratio:1;object-fit:contain!important;display:block}
- #packages .complete-content{min-height:0;padding:12px!important;gap:6px;justify-content:flex-start}
- #packages .complete-label{font-size:11px;line-height:1.6}
- #packages .complete-card h3{font-size:22px;line-height:1.35;margin:0}
- #packages .complete-intro{font-size:13px;line-height:1.6;margin:0}
- #packages .complete-pricing{gap:10px;flex-wrap:nowrap;min-height:44px}
- #packages .complete-current b{font-size:38px;line-height:1.15}
- #packages .complete-original{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px;font-size:11px;line-height:1.5}
- #packages .complete-original del{font-size:14px}
- #packages .complete-saving{margin:0;padding:5px 8px;font-size:12px;line-height:1.5;gap:5px}
- #packages .complete-saving strong{font-size:16px}
- #packages .complete-benefits{margin:0;padding:0;font-size:11px;line-height:1.6;gap:3px 9px}
- #packages .complete-button{margin-top:auto;min-height:38px;padding:6px 10px;font-size:15px;line-height:1.5}
+#packages .complete-card {
+  --package-art-size: clamp(94px, 12vw, 132px);
+  --package-pad: clamp(12px, 1.6vw, 16px);
+  --package-ink: #38205d;
+  --package-paper: #f9f0ff;
+  --package-corner: #ead7f7;
+  --package-shadow: #9579ae;
+  --package-text: #29173c;
+  --package-price: #472276;
+  --package-muted: #533668;
+  --package-saving: #f2e6fb;
+  --package-saving-text: #513369;
+  display: grid;
+  grid-template:
+    "info art" 1fr
+    "action action" auto / minmax(0, 1fr) var(--package-art-size);
+  align-items: center;
+  gap: 12px clamp(10px, 1.5vw, 16px);
+  min-width: 0;
+  padding: var(--package-pad);
+  border: 2px solid var(--package-ink);
+  border-radius: 12px 21px 13px 18px;
+  background: linear-gradient(139deg, var(--package-corner) 0 27%, var(--package-paper) 27%);
+  color: var(--package-text);
+  box-shadow: 4px 5px 0 var(--package-shadow);
 }
-@media(min-width:1240px){
- #homeMain #packages{max-width:1440px!important}
- #homeMain #packages .zamn-bundles{max-width:1388px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
- #homeMain #packages .complete-card{grid-column:auto}
+
+#packages .complete-card:first-child {
+  --package-paper: #391d60;
+  --package-corner: #512881;
+  --package-shadow: #27143e;
+  --package-text: #fff7eb;
+  --package-price: #ffdc9b;
+  --package-muted: #e9d7fa;
+  --package-saving: #62418a;
+  --package-saving-text: #fff1d5;
+  box-shadow: 4px 5px 0 var(--package-shadow), 0 0 0 2px #f3d5a4 inset;
 }
-@media(min-width:700px) and (max-width:1239px){#homeMain #packages .zamn-bundles{max-width:780px!important}#homeMain #packages .complete-card{grid-column:1/-1}}
+
+#packages .complete-card.collection-seven {
+  --package-paper: #e2c9fa;
+  --package-corner: #caa5ee;
+  --package-shadow: #67428e;
+}
+
+#packages .complete-card.collection-classic {
+  --package-paper: #f0e3fb;
+  --package-corner: #dbc1f0;
+  --package-shadow: #8561ad;
+}
+
+#packages .complete-card.collection-duo {
+  --package-paper: #fff7eb;
+  --package-corner: #f9e8cd;
+  --package-shadow: #ab91ba;
+}
+
+#packages .complete-card:last-child {
+  grid-column: 1 / -1;
+  inline-size: calc((100% - var(--package-gap)) / 2);
+  justify-self: center;
+}
+
+#packages .complete-content {
+  grid-area: info;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+#packages .complete-card h3 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+#packages .complete-count {
+  position: absolute;
+  inset-block-end: 5px;
+  inset-inline-start: 5px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--package-ink);
+  border-radius: 5px 8px 5px 7px;
+  background: #ffebd1;
+  color: var(--package-ink);
+  font-size: .82rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+#packages .complete-pricing {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+}
+
+#packages .complete-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--package-price);
+}
+
+#packages .complete-current b {
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  font-weight: 900;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+
+#packages .complete-riyal {
+  width: .9rem;
+  height: 1.05rem;
+  flex: 0 0 auto;
+  background: currentColor;
+  mask: url('/images/ui/saudi-riyal.svg') center / contain no-repeat;
+  -webkit-mask: url('/images/ui/saudi-riyal.svg') center / contain no-repeat;
+}
+
+#packages .complete-original {
+  color: var(--package-muted);
+  font-size: .83rem;
+}
+
+#packages .complete-saving {
+  display: flex;
+  align-items: baseline;
+  align-self: start;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 5px 8px 5px 7px;
+  background: var(--package-saving);
+  color: var(--package-saving-text);
+  font-size: .76rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+#packages .package-artwork {
+  grid-area: art;
+  justify-self: center;
+  position: relative;
+  width: 100%;
+  max-width: var(--package-art-size);
+  min-width: 0;
+  border: 1.5px solid var(--package-ink);
+  border-radius: 8px 13px 9px 12px;
+  background: #fff7eb;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 var(--package-shadow);
+}
+
+#packages .package-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+#packages .complete-button {
+  grid-area: action;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 46px;
+  padding: 7px 11px;
+  border: 1px solid var(--package-ink);
+  border-radius: 7px 10px 7px 9px;
+  background: #5a269f;
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--package-ink);
+  text-decoration: none;
+  font-weight: 900;
+  font-size: .95rem;
+  line-height: 1.25;
+}
+
+#packages .complete-button svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+#packages .complete-button:hover { background: #472082; }
+#packages .complete-button:focus-visible { outline: 2px solid #52278b; outline-offset: 3px; }
+#packages .complete-card:first-child .complete-button {
+  background: #fff7eb;
+  color: var(--package-ink);
+}
+#packages .complete-card:first-child .complete-button:hover { background: #ffebd1; }
+
+@media (max-width: 680px) {
+  #homeMain #packages { padding-inline: 12px !important; }
+  #packages .complete-card {
+    --package-art-size: clamp(84px, 25vw, 108px);
+    --package-pad: clamp(8px, 2.5vw, 12px);
+    grid-template: "art" var(--package-art-size) "info" 1fr "action" auto / minmax(0, 1fr);
+    gap: 9px;
+    border-radius: 9px 16px 10px 14px;
+  }
+  #packages .complete-content { justify-content: start; }
+  #packages .complete-card h3 { min-block-size: 2.5em; font-size: clamp(.95rem, 4vw, 1.13rem); }
+  #packages .complete-button { min-height: 44px; padding-inline: 8px; }
+}

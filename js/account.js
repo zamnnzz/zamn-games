@@ -255,18 +255,54 @@
 
   function currentGame(){ return window.ZAMN_CURRENT_GAME || null; }
 
+  const ownershipCards = document.querySelectorAll('#homeMain .game-card[data-game-slug]');
+  function updateOwnedCards(games){
+    const owned = new Set(games);
+    for(const card of ownershipCards){
+      const cover = card.querySelector('.game-image-box');
+      if(!cover) continue;
+      const badge = cover.querySelector('.game-owned-badge');
+      const slug = card.dataset.gameSlug;
+      if(!owned.has(slug)){
+        if(badge){
+          badge.remove();
+          card.removeAttribute('aria-describedby');
+        }
+        continue;
+      }
+      if(badge) continue;
+      const label = document.createElement('span');
+      label.className = 'game-owned-badge';
+      label.id = 'game-owned-' + slug;
+      const check = document.createElement('span');
+      check.setAttribute('aria-hidden','true');
+      check.textContent = '✓';
+      label.append(check, 'مملوكة');
+      cover.append(label);
+      card.setAttribute('aria-describedby',label.id);
+    }
+  }
+
   let productAccessRevision=0;
   async function refreshProductAccess(){
     const revision=++productAccessRevision;
     const game=currentGame();
     const update=window.setZamnProductAccess;
-    if(!game || !update || !window.ZAMN_PRODUCT_DESIGNS?.[game.slug] || game.directPlay===true) return;
-    update(game,"checking");
+    const showProduct=Boolean(game && update && window.ZAMN_PRODUCT_DESIGNS?.[game.slug] && game.directPlay!==true);
+    const showCards=!game && ownershipCards.length>0;
+    const showOwnedCards=showCards && Boolean(localStorage.getItem("baynanaEmailAccount"));
+    if(showCards && !showOwnedCards) updateOwnedCards([]);
+    if(!showProduct && !showOwnedCards) return;
+    if(showProduct) update(game,"checking");
     try{
       const games=await accessRequest();
-      if(revision===productAccessRevision) update(game,games.includes(game.slug)?"owned":"available");
+      if(revision!==productAccessRevision) return;
+      if(showProduct) update(game,games.includes(game.slug)?"owned":"available");
+      if(showOwnedCards) updateOwnedCards(games);
     }catch(error){
-      if(revision===productAccessRevision) update(game,error.status===401?"available":"unavailable");
+      if(revision!==productAccessRevision) return;
+      if(showProduct) update(game,error.status===401?"available":"unavailable");
+      if(showOwnedCards) updateOwnedCards([]);
     }
   }
 
@@ -380,13 +416,20 @@
 
     window.addEventListener("zamn-page-view",refreshProductAccess);
     window.addEventListener("pageshow",event=>{if(event.persisted) refreshProductAccess();});
+    const hadSavedAccount=Boolean(localStorage.getItem("baynanaEmailAccount"));
     refreshProductAccess();
     let accountReady=restoreLogin();
+    if(ownershipCards.length && !hadSavedAccount){
+      accountReady.then(()=>{
+        if(!currentGame() && localStorage.getItem("baynanaEmailAccount")) refreshProductAccess();
+      });
+    }
     accountReady.then(wireVisitorActivity);
     window.addEventListener("storage",event=>{
       if(event.key!=="baynanaEmailAccount")return;
       phone=playerName="";
       libraryRequest=null;
+      updateOwnedCards([]);
       refreshProductAccess();
       accountReady=restoreLogin();
     });

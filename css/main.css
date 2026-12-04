@@ -4881,17 +4881,28 @@ body:not(.game-mode) #homeMain .games-section,body:not(.game-mode) #homeMain .ga
 .player-library-image{object-fit:contain!important;padding:0!important}
 @media(max-width:600px){.owned-game-card img{width:62px!important;height:62px!important}}
 
-/* Original tilted pill, reduced and raised into the upper-left corner. */
-body:not(.game-mode) #homeMain .game-card .game-image-box .game-new-badge{
+/* Game status badges share the same tilted shape and upper-left position. */
+body:not(.game-mode) #homeMain .game-card .game-image-box :is(.game-new-badge,.game-owned-badge){
  position:absolute!important;inset:3px auto auto 3px!important;
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  width:auto!important;min-width:0!important;max-width:none!important;
  height:auto!important;min-height:0!important;padding:4px 7px!important;
  font-size:9px!important;font-weight:900!important;line-height:1.15!important;
  letter-spacing:0!important;border:1px solid #fff4d4!important;border-radius:999px!important;
- background:linear-gradient(135deg,#6d28d9,#923de5)!important;color:#fff!important;
- box-shadow:0 2px 0 #4c1d95,0 3px 6px rgba(76,29,149,.2)!important;
+ color:#fff!important;
  transform:rotate(-6deg)!important;transform-origin:center!important;z-index:7;pointer-events:none;
+}
+body:not(.game-mode) #homeMain .game-card .game-image-box .game-new-badge{
+ background:linear-gradient(135deg,#6d28d9,#923de5)!important;
+ box-shadow:0 2px 0 #4c1d95,0 3px 6px rgba(76,29,149,.2)!important;
+}
+body:not(.game-mode) #homeMain .game-card .game-image-box .game-owned-badge{
+ background:linear-gradient(135deg,#116538,#187844)!important;
+ box-shadow:0 2px 0 #0b492a,0 3px 6px rgba(11,73,42,.24)!important;
+ gap:3px;white-space:nowrap;
+}
+body:not(.game-mode) #homeMain .game-card .game-image-box:has(> .game-owned-badge) > .game-new-badge{
+ display:none!important;
 }
 body:not(.game-mode) #homeMain .game-card .game-image-box .game-new-badge::before{
  content:""!important;display:inline-block!important;width:8px!important;height:8px!important;
