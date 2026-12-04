@@ -85,8 +85,6 @@ const bank = {
   ],
 };
 
-const countFormat = new Intl.NumberFormat("ar-SA");
-
 function getQuestionPool(category, usedQuestions) {
   const questions = Object.hasOwn(bank, category) ? bank[category] : [];
   const history = Array.isArray(usedQuestions?.[category]) ? usedQuestions[category] : [];
@@ -97,7 +95,7 @@ function getQuestionPool(category, usedQuestions) {
 
 export function getRemainingQuestionLabel(category, usedQuestions) {
   const { questions, remaining } = getQuestionPool(category, usedQuestions);
-  const label = `المتبقي ${countFormat.format(remaining.length)}`;
+  const label = `المتبقي ${remaining.length}`;
   return questions.length && !remaining.length ? `${label} · تُعاد الأسئلة` : label;
 }
 

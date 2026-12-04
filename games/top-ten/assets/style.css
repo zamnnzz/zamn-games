@@ -2359,9 +2359,16 @@ body[data-theme="mint"] .qr-shell{
 /* Remaining questions in the display and host category pickers. */
 .category-question-count {
   display: block;
-  color: var(--muted);
-  font-size: .75rem;
-  font-weight: 700;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid #d69b35;
+  border-radius: 10px;
+  background: #ffdc81;
+  color: #382408;
+  font-size: .82rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
   line-height: 1.35;
   text-align: center;
 }
@@ -2370,14 +2377,17 @@ body[data-theme="mint"] .qr-shell{
 .host-redraft-category {
   min-width: 0;
   padding: 8px 5px;
+  justify-content: flex-start;
   overflow-wrap: anywhere;
 }
 
-.category > b,
-.category-question-count {
+.category > b {
   max-width: 100%;
 }
 
-.host-redraft-category .category-question-count {
-  margin-block-start: 4px;
+.host-redraft-category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
 }

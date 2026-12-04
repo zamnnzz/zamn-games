@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { drawCategoryQuestion, getRemainingQuestionLabel } from "./question-bank.js?v=20261205-counts";
+import { drawCategoryQuestion, getRemainingQuestionLabel } from "./question-bank.js?v=20261205-count-badge";
 const app=initializeApp(firebaseConfig),db=getDatabase(app),$=id=>document.getElementById(id);
 const session=new URLSearchParams(location.hash.slice(1)).get("session");
 let gameRef=null,state=null;
@@ -35,8 +35,8 @@ function renderHostRedraft(g){
 
  $("hostRedraftCategories").innerHTML=hostCategoryList.map(cat=>`
    <button class="host-redraft-category ${used.includes(cat)?"used":""}" data-cat="${cat}" ${used.includes(cat)?"disabled":""}>
-     <b>${cat}</b>
      <small class="category-question-count">${getRemainingQuestionLabel(cat, g.usedQuestions)}</small>
+     <b>${cat}</b>
    </button>
  `).join("");
 
