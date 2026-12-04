@@ -3,7 +3,8 @@ const {emailDatabase,purchaseDatabase}=require('./_lib/baynana-email-database');
 const {readSession,isCurrentSession}=require('./_lib/baynana-email-session');
 const {CODES,BUNDLES}=require("./_lib/activation-catalog");
 const {trackingUpdates}=require("./_lib/activation-tracking");
-const {normalizePurchasePhone,recoverPurchases,linkedPhone,readLibrary}=require("./_lib/zamn-library");
+const {normalizePurchasePhone,requestPhoneRecovery,recoveryRequestRef,linkedPhone,readLibrary}=require("./_lib/zamn-library");
+const {sendRecoveryNotification}=require("./_lib/zamn-notifications");
 function digits(v){return String(v||'').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\D/g,'');}
 function reply(res,status,data){res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');res.status(status).end(JSON.stringify(data));}
 module.exports=async function(req,res){
@@ -23,15 +24,17 @@ module.exports=async function(req,res){
   const db=emailDatabase();
   if(!await isCurrentSession(db,session))return reply(res,401,{ok:false,error:'login_required'});
   const emailId=session.id;
-  if(action==='recover-purchases'||action==='skip-recovery'){
-   const phone=action==='recover-purchases'?normalizePurchasePhone(body.phone):null;
-   if(action==='recover-purchases'&&!phone)return reply(res,422,{ok:false,error:'invalid_phone'});
-   const error=await recoverPurchases(db,phone?purchaseDatabase():null,emailId,phone);
-   if(error){
-    const status={no_matching_purchases:404,too_many_attempts:429,purchase_unavailable:503}[error]||409;
-    return reply(res,status,{ok:false,error});
+  if(action==='skip-recovery')return reply(res,200,{ok:true});
+  if(action==='recover-purchases'){
+   const phone=normalizePurchasePhone(body.phone);
+   if(!phone)return reply(res,422,{ok:false,error:'invalid_phone'});
+   const {error,status,request,created}=await requestPhoneRecovery(db,emailId,phone);
+   if(error)return reply(res,error==='login_required'?401:429,{ok:false,error});
+   if(created){
+    await sendRecoveryNotification(recoveryRequestRef(db,emailId),request.requestId)
+     .catch(()=>console.error('purchase recovery notification: dispatch_failed'));
    }
-   return reply(res,200,{ok:true});
+   return reply(res,created?201:200,{ok:true,recoveryStatus:status});
   }
   if(body.action==='baynana-rounds'){
    const {batchLimit,saveRounds,listRounds}=require('./_lib/baynana-rounds');

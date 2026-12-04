@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const { CODES } = require('./activation-catalog');
 
 const links = 'zamnPurchaseLinks';
+const gameCodes = new Set([...Object.values(CODES), '1850', '17007']);
 
 function emailPurchaseKey(value) {
   const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -22,58 +23,131 @@ function normalizePurchasePhone(value) {
   return /^[1-9]\d{9,14}$/.test(phone) ? phone : null;
 }
 
-async function purchaseRecoveryAvailable(db, id) {
-  const [legacy, decision] = await Promise.all([
-    linkedPhone(db, id),
-    db.ref(links + '/recoveries/' + id).get().then(snap => snap.val())
-  ]);
-  return !legacy && !decision;
+function purchasePhoneKeys(phone) {
+  const number = normalizePurchasePhone(phone);
+  const national = /^966(5\d{8})$/.exec(number)?.[1];
+  if (!national) return [phone];
+  return [...new Set([phone, number, '0' + national, national])];
 }
 
-async function recoverPurchases(db, store, id, phone) {
+async function readPhoneEntries(store, phone, field) {
+  if (!store || !phone) return [];
+  return Promise.all(purchasePhoneKeys(phone).map(key =>
+    store.ref('customers/' + key + '/' + field).get().then(snap => snap.val())
+  ));
+}
+
+function orderCodes(orders) {
+  return Object.values(orders || {}).flatMap(order => Array.isArray(order?.gameCodes) ? order.gameCodes : []);
+}
+
+function grantCodes(grants) {
+  return Object.keys(grants || {}).filter(code => grants[code] === true);
+}
+
+async function hasPhonePurchases(store, phone) {
+  const [grants, orders] = await Promise.all([
+    readPhoneEntries(store, phone, 'games'), readPhoneEntries(store, phone, 'purchases')
+  ]);
+  return [...grants.flatMap(grantCodes), ...orders.flatMap(orderCodes)].some(code => gameCodes.has(code));
+}
+
+function phoneClaimedByAnother(state, id, phone, keys) {
+  return keys.some(key => state?.phones?.[key] && state.phones[key] !== id) ||
+    Object.entries(state?.accounts || {}).some(([account, linked]) => account !== id && normalizePurchasePhone(linked) === phone);
+}
+
+function recoveryRequestRef(db, id) {
+  return db.ref(links + '/requests/' + id);
+}
+
+async function purchaseRecoveryStatus(db, id) {
+  const [phone, request] = await Promise.all([
+    linkedPhone(db, id),
+    recoveryRequestRef(db, id).get().then(snap => snap.val())
+  ]);
+  return phone ? 'approved' : request?.status || 'available';
+}
+
+async function requestPhoneRecovery(db, id, phone) {
   const credential = (await db.ref('baynanaEmailAuth/' + id).get()).val();
-  if (!credential?.offersPurchaseRecovery) return 'recovery_closed';
-  const ref = db.ref(links);
-  const previous = (await ref.child('recoveries/' + id).get()).val();
-  if (previous) return (previous.phone || null) === phone ? null : 'recovery_closed';
-  if (await linkedPhone(db, id)) return 'recovery_closed';
+  if (!credential?.credential?.hash) return {error: 'login_required'};
 
-  if (phone) {
-    if (!store) return 'purchase_unavailable';
-    const bucket = Math.floor(Date.now() / 900000);
-    const quota = await db.ref('zamnPurchaseRecoveryQuota/' + id).transaction(current => {
-      const count = current?.bucket === bucket ? current.count : 0;
-      return count < 12 ? { bucket, count: count + 1 } : undefined;
-    });
-    if (!quota.committed) return 'too_many_attempts';
-    if (!credential.purchaseKey) return 'no_matching_purchases';
-    const [byEmail, byPhone] = await Promise.all([
-      store.ref('emailPurchasesV1/' + credential.purchaseKey).get().then(snap => snap.val()),
-      store.ref('customers/' + phone + '/purchases').get().then(snap => snap.val())
-    ]);
-    // Only store-recorded orders qualify. Unrelated games on the legacy profile stay there.
-    const matched = Object.entries(byEmail || {}).some(([orderId, order]) => {
-      const phoneCodes = Object.hasOwn(byPhone || {}, orderId) && byPhone[orderId]?.gameCodes;
-      return Array.isArray(phoneCodes) && Array.isArray(order?.gameCodes) &&
-        order.gameCodes.some(code => phoneCodes.includes(code));
-    });
-    if (!matched) return 'no_matching_purchases';
-  }
-
-  const result = await ref.transaction(current => {
-    const { accounts = {}, phones = {}, recoveries = {} } = current || {};
-    if (accounts[id] || recoveries[id] || (phone && phones[phone] && phones[phone] !== id)) return;
-    const decision = phone ? { phone } : { skipped: true };
+  const now = Date.now();
+  const request = {
+    requestId: crypto.randomUUID(), phone, createdAt: now,
+    name: String(credential.name || 'لاعب').slice(0, 40),
+    email: emailPurchaseKey(credential.email) ? credential.email : '',
+    status: 'pending',
+    notification: {status: 'pending'}
+  };
+  const result = await db.ref(links).transaction(current => {
+    const state = current || {};
+    const previous = state.requests?.[id];
+    if (state.accounts?.[id] || previous?.status === 'approved' || previous?.status === 'pending') return;
+    if (previous?.reviewedAt && now - previous.reviewedAt < 15 * 60 * 1000) return;
     return {
-      ...current,
-      phones: phone ? { ...phones, [phone]: id } : phones,
-      recoveries: { ...recoveries, [id]: decision }
+      ...state,
+      requests: {...state.requests, [id]: request},
+      pendingRequests: {...state.pendingRequests, [id]: request.requestId}
     };
   });
   const state = result.snapshot.val();
-  const decision = state?.recoveries?.[id];
-  if (decision && (decision.phone || null) === phone) return null;
-  return decision || state?.accounts?.[id] ? 'recovery_closed' : 'phone_already_linked';
+  const saved = state?.requests?.[id];
+  if (state?.accounts?.[id] || saved?.status === 'approved') return {status: 'approved'};
+  if (saved?.status === 'pending') return {status: 'pending', request: saved, created: saved.requestId === request.requestId};
+  return {error: 'recovery_retry_later'};
+}
+
+async function listRecoveryRequests(db, after = '') {
+  let query = db.ref(links + '/pendingRequests').orderByKey();
+  if (after) query = query.startAt(after);
+  const snapshot = await query.limitToFirst(after ? 51 : 50).get();
+  const ids = Object.keys(snapshot.val() || {}).sort().filter(id => id !== after);
+  const entries = await Promise.all(ids.map(async id => {
+    const request = (await recoveryRequestRef(db, id).get()).val();
+    return request?.status === 'pending' ? {id, ...request} : null;
+  }));
+  return {requests: entries.filter(Boolean), nextCursor: ids.length === 50 ? ids.at(-1) : null};
+}
+
+async function reviewPhoneRecovery(db, store, id, requestId, decision) {
+  const request = (await recoveryRequestRef(db, id).get()).val();
+  if (request?.requestId !== requestId) return 'request_not_found';
+  if (request.status !== 'pending') return request.status === decision ? null : 'request_closed';
+
+  const phone = normalizePurchasePhone(request.phone);
+  if (decision === 'approved') {
+    if (!store) return 'purchase_unavailable';
+    if (!phone || !await hasPhonePurchases(store, phone)) return 'no_matching_purchases';
+    const credential = (await db.ref('baynanaEmailAuth/' + id + '/credential').get()).val();
+    if (!credential?.hash) return 'account_not_found';
+  }
+  const phoneKeys = phone ? purchasePhoneKeys(phone) : [];
+  const reviewedAt = Date.now();
+  const result = await db.ref(links).transaction(state => {
+    if (state === null) return null;
+    const saved = state.requests?.[id];
+    if (saved?.requestId !== requestId || saved.status !== 'pending') return;
+    if (decision === 'approved' && (state.accounts?.[id] || phoneClaimedByAnother(state, id, phone, phoneKeys))) return;
+    const pendingRequests = {...state.pendingRequests};
+    delete pendingRequests[id];
+    return {
+      ...state,
+      pendingRequests,
+      requests: {...state.requests, [id]: {...saved, status: decision, reviewedAt}},
+      ...(decision === 'approved' ? {
+        accounts: {...state.accounts, [id]: phone},
+        phones: {...state.phones, [phone]: id}
+      } : {})
+    };
+  });
+  const state = result.snapshot.val();
+  const saved = state?.requests?.[id];
+  if (saved?.requestId !== requestId) return 'request_not_found';
+  if (saved.status === decision) return null;
+  if (saved.status !== 'pending') return 'request_closed';
+  return 'phone_already_linked';
 }
 
 async function readLibrary(db, store, id) {
@@ -88,19 +162,13 @@ async function readLibrary(db, store, id) {
     key = emailPurchaseKey(legacyEmail);
   }
   const [oldGames, phoneOrders, emailOrders] = await Promise.all([
-    store && phone ? store.ref('customers/' + phone + '/games').get().then(snap => snap.val()) : null,
-    store && phone ? store.ref('customers/' + phone + '/purchases').get().then(snap => snap.val()) : null,
+    readPhoneEntries(store, phone, 'games'),
+    readPhoneEntries(store, phone, 'purchases'),
     store && key ? store.ref('emailPurchasesV1/' + key).get().then(snap => snap.val()) : null
   ]);
-  const codes = new Set([...Object.values(phoneOrders || {}), ...Object.values(emailOrders || {})]
-    .flatMap(order => Array.isArray(order?.gameCodes) ? order.gameCodes : []));
-  for (const grants of [direct, oldGames]) {
-    for (const [code, enabled] of Object.entries(grants || {})) {
-      if (enabled === true) codes.add(code);
-    }
-  }
+  const codes = new Set([...phoneOrders.flatMap(orderCodes), ...orderCodes(emailOrders), ...[direct, ...oldGames].flatMap(grantCodes)]);
   if (codes.has('1850') || codes.has('17007')) codes.add(CODES['photos-1']);
   return { games: Object.keys(CODES).filter(slug => codes.has(CODES[slug])), phoneLinked: Boolean(phone), storeAvailable: Boolean(store) };
 }
 
-module.exports = { emailPurchaseKey, linkedPhone, normalizePurchasePhone, purchaseRecoveryAvailable, recoverPurchases, readLibrary };
+module.exports = { emailPurchaseKey, linkedPhone, listRecoveryRequests, normalizePurchasePhone, purchaseRecoveryStatus, readLibrary, recoveryRequestRef, requestPhoneRecovery, reviewPhoneRecovery };

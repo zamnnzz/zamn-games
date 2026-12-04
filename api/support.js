@@ -1,12 +1,14 @@
 const {buildActivationStats}=require('./_lib/activation-stats');
 const {trackingUpdates}=require('./_lib/activation-tracking');
+const {requireAdmin}=require('./_lib/zamn-admin-session');
+const {listRecoveryRequests,recoveryRequestRef,reviewPhoneRecovery}=require('./_lib/zamn-library');
+const {dispatchNotification,sendRecoveryNotification}=require('./_lib/zamn-notifications');
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const OWNER_PHONE = '+966591216299';
 const BASE = 'supportInboxV1';
 const REPORTS = BASE + '/baynanaReports';
 const COOKIE = 'zamn_support_session';
-const NOTIFICATION_EMAIL = 'm.o.a.t1427@gmail.com';
 
 function escapeHTML(value) {
   return String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -23,26 +25,7 @@ function notificationContent(ticket) {
 async function sendNotification(ref, ticket) {
   const existing = (await ref.get()).val();
   if (existing?.notification?.status === 'accepted') return existing.notification;
-  let notification;
-  const apiKey = String(process.env.RESEND_API_KEY || '').trim();
-  const from = String(process.env.SUPPORT_EMAIL_FROM || '').trim();
-  if (!apiKey || !from || /[\r\n]/.test(from)) notification = { status: 'not_configured', updatedAt: Date.now() };
-  else {
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'Idempotency-Key': 'zamn-support/' + ticket.id },
-        body: JSON.stringify({ from, to: [NOTIFICATION_EMAIL], ...notificationContent(ticket) }),
-        signal: AbortSignal.timeout(5000)
-      });
-      const data = await response.json().catch(() => ({}));
-      notification = response.ok && typeof data.id === 'string'
-        ? { status: 'accepted', providerId: data.id, updatedAt: Date.now() }
-        : { status: 'failed', reason: 'provider_rejected', updatedAt: Date.now() };
-    } catch {
-      notification = { status: 'failed', reason: 'provider_unavailable', updatedAt: Date.now() };
-    }
-  }
+  const notification = await dispatchNotification('zamn-support/' + ticket.id, notificationContent(ticket));
   try { await ref.update({ notification }); } catch { console.error('support notification status: write_failed'); }
   return notification;
 }
@@ -66,7 +49,7 @@ function phone(value) {
 function services() {
   const credential = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '{}');
   if (!credential.private_key || !credential.project_id || !credential.client_email) throw Error('support_not_configured');
-  if (!admin.apps.length) admin.initializeApp({
+  if (!admin.apps.some(app => app?.name === '[DEFAULT]')) admin.initializeApp({
     credential: admin.credential.cert(credential),
     databaseURL: 'https://zamn-games-default-rtdb.europe-west1.firebasedatabase.app'
   });
@@ -173,8 +156,8 @@ module.exports = async function support(req, res) {
     if (!['GET', 'POST', 'PATCH'].includes(req.method)) { res.setHeader('Allow', 'GET, POST, PATCH'); return reply(res, 405, { error: 'method_not_allowed' }); }
     const { db, key } = services();
     if (req.method === 'GET') {
-      const session = requireOwner(req, key);
       if (req.query?.action === 'baynana-reports') {
+        const session = requireOwner(req, key);
         if (!session.baynanaReports || !process.env.ZAMN_SUPPORT_ADMIN_PIN) throw Error('unauthorized');
         const snapshot = await db.ref(REPORTS).orderByKey().limitToLast(100).get();
         const reports = Object.entries(snapshot.val() || {}).reverse().map(([id, value]) => {
@@ -183,8 +166,25 @@ module.exports = async function support(req, res) {
         });
         return reply(res, 200, { ok: true, reports });
       }
+      const accounts = await requireAdmin(req);
+      if (req.query?.action === 'recovery-requests') {
+        const after = req.query?.after || '';
+        if (after && (typeof after !== 'string' || !/^[a-f0-9]{64}$/.test(after))) return reply(res, 400, {error:'invalid_cursor'});
+        return reply(res, 200, {ok:true, ...await listRecoveryRequests(accounts, after)});
+      }
       if (req.query?.action === 'session') return reply(res, 200, { ok: true });
       if (req.query?.action === 'stats') return reply(res, 200, { ok: true, stats: await adminStats(db) });
+      if (req.query?.action === 'visitor-sessions') {
+        const limit = [20,50,100].includes(Number(req.query?.limit)) ? Number(req.query.limit) : 20;
+        const snapshot = await db.ref('analytics/sessionEvents').orderByKey().limitToLast(limit).get();
+        const sessions = Object.entries(snapshot.val() || {}).map(([id, values]) => {
+          const events = Object.values(values || {}).filter(event => Number.isFinite(event?.at))
+            .sort((a,b) => a.at - b.at).slice(-200)
+            .map(({at, type, path, target}) => ({at, type, path:String(path || '').split(/[?#]/)[0], target:String(target || '').slice(0,100)}));
+          return {id, events, last:events.at(-1)?.at || 0};
+        }).sort((a,b) => b.last - a.last);
+        return reply(res, 200, {ok:true, sessions});
+      }
       const before = String(req.query?.before || '');
       if (before && !/^[-\w]{20}$/.test(before)) return reply(res, 400, { error: 'invalid_cursor' });
       let query = db.ref(BASE + '/messages').orderByKey();
@@ -202,7 +202,7 @@ module.exports = async function support(req, res) {
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return reply(res, 400, { error: 'invalid_json' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(res, 400, { error: 'invalid_json' });
     if(req.method==='POST'&&['customer-games','set-customer-game'].includes(body.action)){
-      requireOwner(req,key);
+      await requireAdmin(req);
       const result=await manageCustomerGames(db,body);const {status,...data}=result;
       return reply(res,status,data);
     }
@@ -227,6 +227,8 @@ module.exports = async function support(req, res) {
       return reply(res, 201, { ok: true });
     }
     if (req.method === 'POST' && body.action === 'admin-login') {
+      const configuredPin = process.env.ZAMN_SUPPORT_ADMIN_PIN;
+      if (body.baynanaReports !== true || !configuredPin) return reply(res, 403, {error: 'unauthorized'});
       const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
       const hash = crypto.createHmac('sha256', key).update('admin:' + ip).digest('hex');
       const now = Date.now();
@@ -237,9 +239,7 @@ module.exports = async function support(req, res) {
       });
       if (!attempt.committed) { res.setHeader('Retry-After', '900'); return reply(res, 429, { error: 'login_limited' }); }
       const supplied = crypto.createHash('sha256').update(digits(body.pin)).digest();
-      const configuredPin = process.env.ZAMN_SUPPORT_ADMIN_PIN;
-      if (body.baynanaReports === true && !configuredPin) return reply(res, 503, { error: 'admin_pin_not_configured' });
-      const expected = crypto.createHash('sha256').update(configuredPin || '1940').digest();
+      const expected = crypto.createHash('sha256').update(configuredPin).digest();
       if ('+' + phone(body.phone) !== OWNER_PHONE || !crypto.timingSafeEqual(supplied, expected)) return reply(res, 401, { error: 'invalid_pin' });
       const payload = Buffer.from(JSON.stringify({ phone: OWNER_PHONE, expires: now + 12 * 60 * 60 * 1000, baynanaReports: Boolean(configuredPin) })).toString('base64url');
       const signature = crypto.createHmac('sha256', key).update('session:' + payload).digest('base64url');
@@ -251,7 +251,22 @@ module.exports = async function support(req, res) {
       return reply(res, 200, { ok: true });
     }
     if (req.method === 'PATCH') {
-      requireOwner(req, key);
+      const accounts = await requireAdmin(req);
+      if (['review-recovery', 'retry-recovery-notification'].includes(body.action)) {
+        const {id, requestId, decision} = body;
+        if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id) ||
+            typeof requestId !== 'string' || !/^[a-f0-9-]{36}$/.test(requestId)) {
+          return reply(res, 422, {error:'invalid_request'});
+        }
+        if (body.action === 'retry-recovery-notification') {
+          const notification = await sendRecoveryNotification(recoveryRequestRef(accounts, id), requestId);
+          return notification ? reply(res, 200, {ok:true, notification}) : reply(res, 404, {error:'request_not_found'});
+        }
+        if (!['approved','rejected'].includes(decision)) return reply(res, 422, {error:'invalid_decision'});
+        const error = await reviewPhoneRecovery(accounts, db, id, requestId, decision);
+        const status = {request_not_found:404, account_not_found:404, no_matching_purchases:404, purchase_unavailable:503}[error] || 409;
+        return error ? reply(res, status, {error}) : reply(res, 200, {ok:true, status:decision});
+      }
       if (body.action === 'retry-notification') {
         if (!/^[-\w]{20}$/.test(String(body.id || ''))) return reply(res, 400, { error: 'invalid_message' });
         const ref = db.ref(BASE + '/messages/' + body.id);

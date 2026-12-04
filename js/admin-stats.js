@@ -17,9 +17,8 @@ function init(){
  const buttons=tabsList.map(([key,label])=>{const b=el('button',label);b.type='button';b.id='zamn-stats-tab-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls','zamnStatsBody');b.onclick=()=>{selected=key;query='';period='today';render()};tabs.append(b);return b});
  tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let i=tabsList.findIndex(([k])=>k===selected);i=e.key==='Home'?0:e.key==='End'?tabsList.length-1:(i+(e.key==='ArrowLeft'?1:-1)+tabsList.length)%tabsList.length;selected=tabsList[i][0];render();buttons[i].focus()};
  panel.append(head,notice,tabs,body);document.body.append(panel);
- const stage=document.getElementById('accountStage'),entry=el('button',undefined,'tracking-account-entry');entry.type='button';entry.hidden=true;entry.append(el('span','التتبّع'),el('small','التفعيلات والباقات والعملاء'),el('b','←'));if(stage)stage.prepend(entry);
- const owner=()=>String(localStorage.getItem('playerPhone')||'').replace(/\D/g,'')==='966591216299';
- const syncEntry=()=>{entry.hidden=!(active||owner())};syncEntry();window.addEventListener('zamn-account-change',syncEntry);window.addEventListener('storage',syncEntry);
+ const entry=document.getElementById('adminTracking');if(!entry)return;
+ const syncEntry=()=>{entry.disabled=!active};syncEntry();
  entry.onclick=async()=>{if(!await window.ZamnSupport?.authenticateOwner())return;active=true;opened=true;panel.hidden=false;if(!panel.open)panel.showModal();document.body.classList.add('tracking-open');refreshStats()};
  panel.addEventListener('close',()=>{opened=false;panel.hidden=true;document.body.classList.remove('tracking-open')});
  function setNotice(text,error=false){notice.textContent=text;notice.classList.toggle('is-error',error)}

@@ -21,8 +21,10 @@ BAYNANA EMAIL ACCOUNTS
 
 SHARED ZAMN ACCOUNT
 - The email session works across Zamn Games and Baynana on the same origin. Existing Baynana credentials and round history use their current database paths and session secret.
-- Purchase recovery is offered after verifying a newly registered email. The player can enter the old phone number or skip. An authenticated account can recover only when a completed order appears under both the verified email and the entered phone. Successful recovery or skipping is final for that account, and a recovered phone cannot be claimed by another email account. Phone-only orders without a matching email record can still be activated through their purchase code.
-- Store orders are read through FIREBASE_SERVICE_ACCOUNT_JSON. In a split configuration, zamnPurchaseLinks and zamnPurchaseRecoveryQuota live in the account database and emailPurchasesV1 lives in the store database. Keep these paths private in Realtime Database rules.
+- In Zamn Games, signed-in customers can submit a legacy purchase recovery request using their purchase phone number. Saudi numbers accept 05…, 5… and +9665…. The account shows the request status.
+- The verified Zamn account m.o.a.t1427@gmail.com opens /admin/. Review the order and account in the pending queue before approving. Approval links the legacy games to the specified customer account. Rejection leaves ownership unchanged. The same panel contains support messages, customer game management, activation stats and visitor sessions.
+- New recovery requests notify the administrator through the same Resend integration used for support (RESEND_API_KEY and SUPPORT_EMAIL_FROM). A saved request remains available in the queue if the notification fails, and the administrator can retry from the queue.
+- Store orders are read through FIREBASE_SERVICE_ACCOUNT_JSON. In a split configuration, zamnPurchaseLinks lives in the account database and emailPurchasesV1 lives in the store database. Keep these paths private in Realtime Database rules.
 
 Stream embedded checkout for Zamn Games
 - Configure the server-side Vercel variables ZAMN_STREAM_API_KEY (Stream's Base64 x-api-key), ZAMN_STREAM_ORIGIN (exact HTTPS origin with no path or trailing slash), ZAMN_STREAM_WEBHOOK_SECRET, and ZAMN_STREAM_PRODUCT_IDS (JSON object that maps Zamn product keys to distinct Stream product UUIDs). Use Stream sandbox credentials on the test deployment first. Zamn purchase buttons require an authenticated email account. Signed-in buyers use Salla for products without a Stream mapping.

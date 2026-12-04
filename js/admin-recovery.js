@@ -1,0 +1,128 @@
+(() => {
+  'use strict';
+  const notice = document.getElementById('recoveryNotice');
+  const cards = document.getElementById('recoveryCards');
+  const reload = document.getElementById('reloadRecovery');
+  const more = document.getElementById('moreRecovery');
+  if (!cards) return;
+
+  const requests = new Map();
+  const date = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Riyadh'});
+  const emailLabels = {accepted:'أُرسل تنبيه البريد', failed:'تعذّر إرسال التنبيه', not_configured:'تنبيه البريد غير مفعّل', pending:'التنبيه قيد الإرسال'};
+  const errors = {
+    no_matching_purchases:'ما لقينا ألعابًا قديمة مرتبطة بهذا الرقم. راجع الفاتورة قبل الموافقة.',
+    phone_already_linked:'هذا الرقم أو الحساب مرتبط باسترجاع آخر.',
+    account_not_found:'حساب زامن الخاص بالطلب غير متاح.',
+    request_closed:'الطلب تمت مراجعته. حدّث القائمة.',
+    request_not_found:'الطلب لم يعد في القائمة. حدّث الطلبات.'
+  };
+  let active = false;
+  let loading = false;
+  let cursor = null;
+  let session = 0;
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function action(label, handler, style = '') {
+    const button = element('button', label);
+    button.type = 'button';
+    button.className = 'admin-button ' + style;
+    button.addEventListener('click', handler);
+    return button;
+  }
+
+  function card(request) {
+    const article = element('article');
+    const phone = element('p', '+' + request.phone);
+    phone.dir = 'ltr';
+    phone.style.textAlign = 'start';
+    const email = element('p', request.email || 'بريد الحساب غير متاح');
+    email.dir = 'auto';
+    const time = element('small', date.format(new Date(request.createdAt)));
+    const controls = element('div');
+    controls.className = 'admin-nav';
+    const notification = element('p', emailLabels[request.notification?.status]);
+    notification.className = 'admin-notice';
+    article.append(element('strong', request.name), phone, email, time, notification, controls);
+
+    async function send(update, success) {
+      if (!active) return;
+      const currentSession = session;
+      const buttons = controls.querySelectorAll('button');
+      buttons.forEach(button => button.disabled = true);
+      try {
+        const result = await window.ZamnSupport.request('PATCH', {id:request.id, requestId:request.requestId, ...update});
+        if (active && session === currentSession) success(result);
+      } catch (error) {
+        if (active && session === currentSession) notice.textContent = errors[error.code] || error.message;
+      } finally {
+        buttons.forEach(button => button.disabled = false);
+      }
+    }
+
+    function review(decision) {
+      const approved = decision === 'approved';
+      const message = approved ? 'تأكدت أن صاحب الطلب يملك هذه المشتريات؟' : 'تأكيد رفض طلب الاسترجاع؟';
+      if (!window.confirm(message)) return;
+      send({action:'review-recovery',decision}, () => {
+        requests.delete(request.id);
+        render();
+        notice.textContent = approved ? 'تمت الموافقة وربط الألعاب بحساب العميل.' : 'تم رفض الطلب وظهر القرار للعميل في حسابه.';
+      });
+    }
+
+    controls.append(action('موافقة', () => review('approved'), 'approve'), action('رفض', () => review('rejected'), 'reject'));
+    if (request.notification?.status !== 'accepted') {
+      controls.append(action('إعادة تنبيه البريد', () => send({action:'retry-recovery-notification'}, result => {
+        requests.set(request.id, {...request, notification:result.notification});
+        render();
+      })));
+    }
+    return article;
+  }
+
+  function render() {
+    const sorted = [...requests.values()].sort((a,b) => a.createdAt - b.createdAt);
+    cards.replaceChildren(...sorted.map(card));
+    if (!sorted.length) cards.append(element('p', 'ما فيه طلبات بانتظار المراجعة.'));
+    more.hidden = !cursor;
+  }
+
+  async function load(append = false) {
+    if (!active || loading) return;
+    const currentSession = session;
+    loading = reload.disabled = more.disabled = true;
+    notice.textContent = 'جارٍ تحميل الطلبات…';
+    try {
+      const query = '?action=recovery-requests' + (append && cursor ? '&after=' + encodeURIComponent(cursor) : '');
+      const result = await window.ZamnSupport.request('GET', null, query);
+      if (!active || currentSession !== session) return;
+      if (!append) requests.clear();
+      result.requests.forEach(request => requests.set(request.id, request));
+      cursor = result.nextCursor;
+      render();
+      notice.textContent = '';
+    } catch (error) {
+      if (active && currentSession === session) notice.textContent = error.message;
+    } finally {
+      loading = reload.disabled = more.disabled = false;
+    }
+  }
+
+  reload.addEventListener('click', () => load());
+  more.addEventListener('click', () => load(true));
+  window.addEventListener('zamn-admin-session', event => {
+    session++;
+    active = event.detail?.active === true;
+    requests.clear();
+    cards.replaceChildren();
+    cursor = null;
+    more.hidden = true;
+    notice.textContent = '';
+    if (active) load();
+  });
+})();
