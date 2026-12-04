@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { normalizeEmail, priceInHalalas, stream, uuid } from './zamn-stream-client.mjs';
+import { checkoutReminderEmail } from './zamn-customer-emails.mjs';
 
 const require = createRequire(import.meta.url);
 const catalog = require('./zamn-stream-catalog.json');
@@ -79,15 +80,11 @@ export async function sendCheckoutReminder(db, store, config, orderId) {
   resume.search = new URLSearchParams({ product: order.slug, resume: orderId });
   const notification = await dispatchNotification('zamn-checkout-reminder/' + orderId, {
     to: [email],
-    subject: 'باقي خطوة وتكمل طلبك في ألعاب زامن',
-    text: [
-      'هلا بك في ألعاب زامن،',
-      'عندك طلب لـ«' + (item.reviewName || item.name) + '» بانتظار إكمال الدفع.',
-      'إذا ودّك تكمل، ارجع لطلبك من الرابط قبل ما تنتهي صلاحيته:',
-      resume.href,
-      '',
-      'إذا أكملت الدفع بالفعل، تجاهل الرسالة.'
-    ].join('\n')
+    ...checkoutReminderEmail({
+      origin: config.origin, name: profile.name, orderId,
+      product: item.reviewName || item.name, amount: order.halalas, games: games.length,
+      expiresAt: order.expiresAt, href: resume.href
+    })
   });
   if (notification.status !== 'accepted') throw new Error('Checkout reminder email was not accepted.');
   await ref.child('reminderSentAt').set(notification.updatedAt);
