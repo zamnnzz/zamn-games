@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { getRemainingQuestionLabel } from "./question-bank.js?v=20261205-counts";
 const app=initializeApp(firebaseConfig),db=getDatabase(app),$=id=>document.getElementById(id);
 
 const cats=[
@@ -95,7 +96,12 @@ function renderDraft(){
  $("pickHint").textContent=s.picks.length>=s.roundCount?"كل شيء جاهز، الآن اربط جهاز الهوست.":`اختر فئة للجولة ${s.picks.length+1} من ${s.roundCount}`;
  $("pickProgress").style.width=`${s.picks.length/s.roundCount*100}%`;
  const used=s.picks.map(p=>p.category);
- $("categories").innerHTML=cats.map(([n,i])=>`<button class="category ${used.includes(n)?"used":""}" data-cat="${n}"><i>${i}</i><b>${n}</b></button>`).join("");
+ $("categories").innerHTML=cats.map(([category,icon])=>`
+   <button class="category ${used.includes(category)?"used":""}" data-cat="${category}" ${used.includes(category)?"disabled":""}>
+     <i aria-hidden="true">${icon}</i>
+     <b>${category}</b>
+     <small class="category-question-count">${getRemainingQuestionLabel(category)}</small>
+   </button>`).join("");
  document.querySelectorAll(".category:not(.used)").forEach(b=>b.onclick=()=>{if(s.picks.length>=s.roundCount)return;s.picks.push({category:b.dataset.cat,owner:s.pickTurn});if(s.picks.length<s.roundCount)s.pickTurn=s.pickTurn===1?2:1;renderDraft()});
  $("p1Picks").innerHTML=chips(s.picks.filter(p=>p.owner===1));$("p2Picks").innerHTML=chips(s.picks.filter(p=>p.owner===2));
  $("finishSetup").classList.toggle("hidden",s.picks.length<s.roundCount);

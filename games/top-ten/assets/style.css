@@ -2354,3 +2354,30 @@ body[data-theme="mint"] .qr-shell{
   .suspense-stage strong{width:122px;height:122px;font-size:70px}
   .suspense-result b{font-size:35px}
 }
+
+
+/* Remaining questions in the display and host category pickers. */
+.category-question-count {
+  display: block;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.category,
+.host-redraft-category {
+  min-width: 0;
+  padding: 8px 5px;
+  overflow-wrap: anywhere;
+}
+
+.category > b,
+.category-question-count {
+  max-width: 100%;
+}
+
+.host-redraft-category .category-question-count {
+  margin-block-start: 4px;
+}
