@@ -1,8 +1,5 @@
-import { getItem, formatTotal } from '/checkout/order-review.js?v=7';
-import {
-  checkoutLogin, checkoutRequest, clearPaymentAttempt, navigateToCheckout, purchaseDestination,
-  resumeCheckoutReturn, returnFromCheckout, startPayment
-} from '/checkout/payment-start.js?v=2';
+import { getItem, formatTotal } from '/checkout/order-review.js?v=8';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestination, startPayment } from '/checkout/payment-start.js?v=3';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -24,7 +21,8 @@ import {
     library.href = destination;
     library.textContent = game ? 'العودة إلى صفحة اللعبة' : 'عرض المشتريات';
     library.hidden = false;
-    returnFromCheckout(orderId, confirmedProduct);
+    // Stream and its bank verification pages add their own browser history entries.
+    location.replace(destination);
   }
 
   async function prepare(fromReview = false) {
@@ -35,7 +33,8 @@ import {
     try {
       if (!returning) {
         const target = await startPayment(product);
-        navigateToCheckout(target, product, !fromReview);
+        if (fromReview) location.assign(target);
+        else location.replace(target);
         return;
       }
       const confirmPayment = () => checkoutRequest({ action: 'confirm', orderId, invoiceId });
@@ -67,6 +66,7 @@ import {
   retry.addEventListener('click', () => prepare(!returning && params.get('pay') !== '1'));
   async function start() {
     try {
+      if (returning && invoiceId) return prepare();
       if (!returning && product && params.getAll('product').length === 1 && params.get('pay') === '1') return prepare();
       const item = await getItem(params);
       if (!item) {
@@ -109,8 +109,5 @@ import {
     } catch { status.textContent = 'صفحة الدفع غير متاحة حاليًا.'; }
   }
 
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) resumeCheckoutReturn();
-  });
-  if (!resumeCheckoutReturn()) start();
+  start();
 })();

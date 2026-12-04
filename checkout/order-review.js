@@ -1,4 +1,4 @@
-import { checkoutLogin, navigateToCheckout, startPayment } from '/checkout/payment-start.js?v=2';
+import { checkoutLogin, startPayment } from '/checkout/payment-start.js?v=3';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -125,9 +125,8 @@ export async function showOrderReview(url) {
       status.textContent = 'جارٍ تجهيز الدفع…';
       status.hidden = false;
       try {
-        const product = url.searchParams.get('product');
-        const target = await startPayment(product);
-        if (!attempt.signal.aborted) navigateToCheckout(target, product);
+        const target = await startPayment(url.searchParams.get('product'));
+        if (!attempt.signal.aborted) location.assign(target);
       } catch (error) {
         if (attempt.signal.aborted) return;
         if (error.status === 401) {

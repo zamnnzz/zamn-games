@@ -378,7 +378,7 @@ document.addEventListener("click",e=>{
     const url=new URL(href,location.origin);
     if(!url.searchParams.has('product') || url.searchParams.has('pay') || url.searchParams.has('return')) return;
     e.preventDefault();
-    import('/checkout/order-review.js?v=7').then(module=>module.showOrderReview(url))
+    import('/checkout/order-review.js?v=8').then(module=>module.showOrderReview(url))
       .catch(()=>location.assign(href));
     return;
   }
@@ -440,10 +440,3 @@ function openLightbox(src,alt){
 
 document.addEventListener("DOMContentLoaded",syncRouteIcon);
 window.addEventListener("pageshow",syncRouteIcon);
-
-function restoreCheckoutReturn(){
-  if(!history.state?.zamnCheckoutOrder) return;
-  import('/checkout/payment-start.js?v=2').then(module=>module.resumeCheckoutReturn());
-}
-restoreCheckoutReturn();
-window.addEventListener("pageshow",restoreCheckoutReturn);
