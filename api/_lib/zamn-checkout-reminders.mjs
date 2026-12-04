@@ -83,7 +83,7 @@ export async function sendCheckoutReminder(db, store, config, orderId) {
     ...checkoutReminderEmail({
       origin: config.origin, name: profile.name, orderId,
       product: item.reviewName || item.name, amount: order.halalas, games: games.length,
-      expiresAt: order.expiresAt, href: resume.href
+      href: resume.href
     })
   });
   if (notification.status !== 'accepted') throw new Error('Checkout reminder email was not accepted.');

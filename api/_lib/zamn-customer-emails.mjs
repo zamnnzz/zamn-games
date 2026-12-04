@@ -2,15 +2,12 @@ const defaultOrigin = 'https://zamn.games';
 const support = 'https://wa.me/message/ZDFHGX5MVYMOF1';
 const numbers = new Intl.NumberFormat('ar-SA');
 const price = new Intl.NumberFormat('en-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const expiryDate = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {
-  timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'
-});
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]
 );
 
-function layout({ origin, preheader, title, greeting, intro, detail, action, href, footnote, unsubscribe }) {
+function layout({ origin, preheader, title, greeting, intro, detail, action, href, unsubscribe }) {
   const logo = new URL('/images/site/zamn-touch-180.png', origin).href;
   const detailHtml = detail ? `
     <table role="presentation" dir="rtl" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-detail" bgcolor="#f5eefe" style="background:#f5eefe;border:1px solid #e7d7f7;border-radius:16px;margin:0;">
@@ -74,7 +71,6 @@ function layout({ origin, preheader, title, greeting, intro, detail, action, hre
               <a href="${escape(href)}" style="display:inline-block;padding:12px 20px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;">${escape(action)}</a>
             </td></tr>
           </table>
-          ${footnote ? `<p class="email-muted" style="margin:15px 0 0;color:#68567b;font-size:13px;line-height:1.7;">${escape(footnote)}</p>` : ''}
         </td></tr>
         <tr><td class="email-footer email-section" bgcolor="#f8f2fc" style="padding:15px 32px;background:#f8f2fc;border-top:1px solid #eadcf2;font-size:13px;line-height:1.8;">
           <strong>فريق ألعاب زامن</strong>
@@ -94,23 +90,21 @@ function greet(name, opener = 'هلا') {
   return first ? opener + ' يا ' + first + '،' : opener + ' بك،';
 }
 
-export function checkoutReminderEmail({ origin = defaultOrigin, name, orderId, product, amount, games, expiresAt, href }) {
+export function checkoutReminderEmail({ origin = defaultOrigin, name, orderId, product, amount, games, href }) {
   const subject = 'طلبك في ألعاب زامن بانتظار الدفع';
   const title = 'كمّل طلبك';
   const greeting = greet(name, 'أهلًا');
   const intro = 'باقي خطوة لإضافة طلبك إلى حسابك. إذا حاب تكمل، ترجع لنفس صفحة الدفع من الزر أدناه.';
-  const validUntil = expiryDate.format(expiresAt);
   const orderReference = orderId.slice(-8).toUpperCase();
   const amountLabel = price.format(amount / 100) + ' ريال';
   const detail = [['الطلب', product], ['قيمة الطلب', amountLabel], ['عدد الألعاب', numbers.format(games), 'ltr'], ['مرجع الطلب', orderReference, 'ltr']];
-  const footnote = 'رابط الدفع صالح حتى ' + validUntil + ' بتوقيت الرياض. إذا دفعت بالفعل، تقدر تتجاهل الرسالة.';
   const action = 'إكمال الدفع';
   const preheader = 'ارجع لطلبك واستكمل الدفع لإضافة اللعبة إلى حسابك.';
   return {
     subject,
-    html: layout({ origin, preheader, title, greeting, intro, detail, action, href, footnote }),
+    html: layout({ origin, preheader, title, greeting, intro, detail, action, href }),
     text: [greeting, '', intro, '', ...detail.map(([label, value]) => label + ' — ' + value), '',
-      action, href, '', footnote, '', 'فريق ألعاب زامن', 'الدعم — ' + support].join('\n')
+      action, href, '', 'فريق ألعاب زامن', 'الدعم — ' + support].join('\n')
   };
 }
 
