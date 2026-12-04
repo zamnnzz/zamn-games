@@ -4,6 +4,7 @@ const { emailDatabase } = require('./_lib/baynana-email-database');
 const { emailPurchaseKey, linkedPhone, purchaseRecoveryStatus } = require('./_lib/zamn-library');
 const { isAdminAccount } = require('./_lib/zamn-admin-session');
 const { analyticsAccountId, credentialProof, sign, matches, readSession, isCurrentSession, setSession } = require('./_lib/baynana-email-session');
+const { handleWelcomeUnsubscribe, recordWelcomePresence, welcomeOrigin, welcomeUntil } = require('./_lib/zamn-welcome-mail');
 
 const scrypt = promisify(crypto.scrypt);
 const minute = 60_000;
@@ -106,13 +107,26 @@ function loginQuota(db, client, id, now) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const reply = (status, data) => res.status(status).json(data);
-  if (req.method !== 'POST') return reply(405, { error: 'method' });
   try {
+    const originForWelcome = welcomeOrigin(req);
+    if (originForWelcome && req.query?.unsubscribe) {
+      return await handleWelcomeUnsubscribe(req, res, req.query.unsubscribe);
+    }
+    if (req.method !== 'POST') return reply(405, { error: 'method' });
     if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) {
       return reply(403, { error: 'origin' });
     }
     const { action, email: rawEmail, name: rawName, password, passwordConfirmation, challenge, code, resetToken } = req.body || {};
     const includeProfileEmail = req.body?.includeProfileEmail === true;
+    if (action === 'welcome-presence') {
+      if (!originForWelcome || req.headers.origin !== originForWelcome) return reply(403, { error: 'origin' });
+      const session = readSession(req);
+      if (!session) return reply(401, { error: 'login_required' });
+      const db = emailDatabase();
+      if (!await isCurrentSession(db, session)) return reply(401, { error: 'login_required' });
+      await recordWelcomePresence(db, session.id, req.body);
+      return reply(200, { ok: true });
+    }
     if (action === 'logout') {
       setSession(res, null);
       return reply(200, { ok: true });
@@ -168,7 +182,8 @@ module.exports = async (req, res) => {
 
     if (action === 'login') {
       if (!(await loginQuota(db, client, id, now)).committed) return reply(429, { error: 'rate' });
-      const { credential, sessionVersion, name: storedName = null, purchaseKey, email: storedEmail } = (await account.get()).val() || {};
+      const stored = (await account.get()).val() || {};
+      const { credential, sessionVersion, name: storedName = null, purchaseKey, email: storedEmail } = stored;
       const hash = await passwordHash(id, password, credential?.salt || '0'.repeat(32));
       if (!matches(hash, credential?.hash) || !matches(credentialProof(id, credential), credential.proof)) {
         return reply(401, { error: 'credentials' });
@@ -185,6 +200,9 @@ module.exports = async (req, res) => {
         })
       ]);
       if (includeProfileEmail) profile.email = email;
+      if (originForWelcome && req.body?.checkPurchaseRecovery === true && welcomeUntil(stored) > now) {
+        profile.welcomeUntil = welcomeUntil(stored);
+      }
       setSession(res, id, sessionVersion);
       return reply(200, { ...profile, recoveryStatus });
     }
@@ -239,6 +257,7 @@ module.exports = async (req, res) => {
           email, purchaseKey: emailPurchaseKey(email), verifiedAt: now
         };
         if (pending.name) active.name = pending.name;
+        if (originForWelcome && pending.welcomeConsent === true) active.welcomeConsentedAt = now;
         return active;
       });
       if (isReset) {
@@ -250,6 +269,8 @@ module.exports = async (req, res) => {
       if (!result.committed || !result.snapshot.child('credential').exists()) return reply(422, { error: 'code' });
       setSession(res, id);
       if (includeProfileEmail) profile.email = email;
+      const until = welcomeUntil(result.snapshot.val());
+      if (until > now) profile.welcomeUntil = until;
       return reply(200, { ...profile, name: result.snapshot.child('name').val() || profile.name, recoveryStatus });
     }
 
@@ -272,6 +293,8 @@ module.exports = async (req, res) => {
       const pending = { hash, nonce, sentAt, expiresAt: sentAt + 10 * minute, attempts: 0 };
       if (!isReset) pending.credential = nextCredential;
       if (nextName) pending.name = nextName;
+      if (originForWelcome && !isReset && (isResend ? previous?.welcomeConsent === true :
+        req.body?.checkPurchaseRecovery === true && req.body?.welcomeConsent === true)) pending.welcomeConsent = true;
       return { ...current, [pendingKey]: pending };
     });
     const active = result.snapshot.child('credential').exists();

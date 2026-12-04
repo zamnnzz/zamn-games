@@ -36,6 +36,7 @@
   const email=$("baynanaPlayerEmail");
   const resetEmail=$("baynanaResetEmail");
   const newPassword=$("baynanaNewPassword");
+  const welcomeConsent=$("zamnWelcomeConsent");
   const confirmNewPassword=$("baynanaConfirmNewPassword");
   const forgotPassword=$("baynanaForgotPassword");
   const password=$("baynanaPassword");
@@ -175,6 +176,11 @@
     $("baynanaNameField").hidden=!signingUp;
     name.disabled=!signingUp;
     name.required=signingUp;
+    if (welcomeConsent) {
+      $("zamnWelcomeConsentField").hidden=!(zamn&&signingUp);
+      welcomeConsent.disabled=!(zamn&&signingUp);
+      welcomeConsent.checked=false;
+    }
     toggles.forEach(toggle=>showPassword(toggle,false));
     $("baynanaPasswordConfirmation").hidden=!signingUp;
     confirmation.disabled=!signingUp;
@@ -192,6 +198,7 @@
 
   function showAccount(profile,offerRecovery=false){
     revision++;
+    if (zamn) window.ZamnWelcomePresence?.begin(profile.welcomeUntil);
     currentProfile=profile;
     localStorage.setItem("baynanaEmailAccount",profile.account);
     localStorage.setItem("baynanaEmailPlayerName",profile.name);
@@ -422,6 +429,7 @@
         return;
       }
       data.passwordConfirmation=confirmation.value;
+      if (zamn && welcomeConsent?.checked) data.welcomeConsent=true;
     }
     request(mode,data,mode==="register"?"جارٍ إرسال الرمز…":"جارٍ تسجيل الدخول…");
   });

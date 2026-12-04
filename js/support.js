@@ -1,6 +1,15 @@
 (() => {
   'use strict';
   const adminPage = document.body.hasAttribute('data-zamn-admin');
+  function loadWelcomePresence(){
+    try{
+      if(Number(localStorage.getItem('zamnWelcomeUntil'))>Date.now()){
+        import('/js/zamn-welcome-presence.js?v=1').catch(()=>{});
+      }
+    }catch{}
+  }
+  loadWelcomePresence();
+  window.addEventListener('storage',event=>{if(event.key==='zamnWelcomeUntil')loadWelcomePresence()});
   const $ = id => document.getElementById(id);
   const normalize = value => {
     let n=String(value||'').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\D/g,'');

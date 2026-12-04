@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="/baynana/checkout/order-review.css?v=7">
   <script src="/baynana/checkout/checkout.js?v=8" defer></script>
   <script defer src="./dashboard.js?v=193-baynana-plans"></script>
-  <script defer src="./account.js?v=phone-recovery-requests"></script>
+  <script defer src="/js/zamn-welcome-presence.js?v=1"></script>
+  <script defer src="./account.js?v=zamn-welcome"></script>
 </head>
 <body>
 <header class="account-header" id="zamnAccountHeader">
@@ -94,6 +95,10 @@
 <button class="baynana-password-toggle" type="button" aria-label="إظهار تأكيد كلمة المرور" aria-controls="baynanaConfirmPassword" data-field-label="تأكيد كلمة المرور"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#baynana-eye-open"/></svg></button>
 </div>
 </div>
+<label id="zamnWelcomeConsentField" hidden style="display:flex;align-items:center;gap:.6rem;margin:.9rem 0;font-size:.9rem;font-weight:600;">
+  <input id="zamnWelcomeConsent" type="checkbox" disabled>
+  أبغى توصلني رسالة تعريفية بألعاب زامن على إيميلي.
+</label>
 <button class="account-submit" type="submit" disabled>تسجيل الدخول</button>
 </form>
 <form method="post" action="/api/baynana-email" id="baynanaResetEmailForm" hidden>

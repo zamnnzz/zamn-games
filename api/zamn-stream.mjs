@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const catalog = require('./_lib/zamn-stream-catalog.json');
 const { CODES, BUNDLES } = require('./_lib/activation-catalog');
 const { sign, readSession, isCurrentSession } = require('./_lib/baynana-email-session');
+const { recordWelcomeCheckout } = require('./_lib/zamn-welcome-mail');
 const bundles = new Map(Object.values(BUNDLES).map(bundle => [`bundle-${bundle.id}`, bundle]));
 const sharedLinks = new Map(Object.entries(catalog).flatMap(([slug, item]) =>
   [item.streamLinkId, item.previousStreamLinkId].filter(Boolean).map(id => [id, slug])));
@@ -299,6 +300,9 @@ export default {
       const body = await request.json();
       if (body?.action === 'create') {
         if (typeof body.product !== 'string' || !Object.hasOwn(catalog, body.product)) return reply({ error: 'invalid_product' }, 422);
+        if (process.env.VERCEL_ENV === 'production' && config) {
+          await recordWelcomeCheckout(db, session.id).catch(() => console.warn('Could not record checkout for the welcome email.'));
+        }
         if (!usesStream(body.product, config)) return reply({ storeUrl: catalog[body.product].storeUrl });
         if (!config) return reply({ error: 'checkout_unavailable' }, 503);
         return await createLink(db, config, session.id, body.product, body.orderId);
