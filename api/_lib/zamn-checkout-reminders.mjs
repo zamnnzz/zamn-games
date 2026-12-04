@@ -35,16 +35,30 @@ function reminderDue(order, now) {
     order.checkoutOpenedAt + reminderWindow > now;
 }
 
-async function streamHasUnpaidLink(config, orderId, order) {
+async function verifiedStreamLink(config, orderId, order) {
   const link = await stream(config, '/payment_links/' + order.linkId);
   if (link?.id !== order.linkId || link.organization_consumer_id !== order.consumerId ||
       link.custom_metadata?.zamn_order_id !== orderId || link.currency !== 'SAR') {
     throw new Error('Could not verify the checkout link.');
   }
-  if (link.status !== 'ACTIVE') return false;
+  return link;
+}
+
+function isUnpaid(link) {
   const collected = link.amount_collected_in_smallest_unit ?? priceInHalalas(link.amount_collected);
   if (!Number.isSafeInteger(collected) || collected < 0) throw new Error('Could not verify the amount collected.');
   return collected === 0;
+}
+
+async function streamHasUnpaidLink(config, orderId, order) {
+  const link = await verifiedStreamLink(config, orderId, order);
+  return link.status === 'ACTIVE' && isUnpaid(link);
+}
+
+export function reminderProduct(slug) {
+  const item = Object.hasOwn(catalog, slug) ? catalog[slug] : null;
+  if (!item) return null;
+  return { name: item.reviewName || item.name, amount: item.halalas, games: item.games || bundles.get(slug) || [slug] };
 }
 
 export async function sendCheckoutReminder(db, store, config, orderId) {
@@ -53,8 +67,7 @@ export async function sendCheckoutReminder(db, store, config, orderId) {
   const order = (await ref.get()).val();
   if (!reminderDue(order, Date.now()) || !Object.hasOwn(catalog, order.slug) ||
       !/^[a-f\d]{64}$/.test(order.account) || !uuid(order.linkId) || !uuid(order.consumerId)) return;
-  const item = catalog[order.slug];
-  const games = item.games || bundles.get(order.slug) || [order.slug];
+  const {name, games} = reminderProduct(order.slug);
   const [profile, library] = await Promise.all([
     db.ref('baynanaEmailAuth/' + order.account).get().then(snapshot => snapshot.val()),
     readLibrary(db, store, order.account)
@@ -82,10 +95,35 @@ export async function sendCheckoutReminder(db, store, config, orderId) {
     to: [email],
     ...checkoutReminderEmail({
       origin: config.origin, name: profile.name, orderId,
-      product: item.reviewName || item.name, amount: order.halalas, games: games.length,
+      product: name, amount: order.halalas, games: games.length,
       href: resume.href
     })
   });
   if (notification.status !== 'accepted') throw new Error('Checkout reminder email was not accepted.');
   await ref.child('reminderSentAt').set(notification.updatedAt);
+}
+
+export async function checkoutResendContent(db, store, config, account, orderId, profile) {
+  if (!store || !config.key) throw new Error('mail_unavailable');
+  const ref = db.ref('zamnStreamOrdersV1/' + orderId);
+  const order = (await ref.get()).val();
+  const product = reminderProduct(order?.slug);
+  if (order?.account !== account || !product || order.state !== 'ready' || order.invoiceId ||
+      !uuid(order.linkId) || !uuid(order.consumerId) || !Number.isSafeInteger(order.expiresAt)) return null;
+  const link = await verifiedStreamLink(config, orderId, order);
+  if (!isUnpaid(link)) return null;
+
+  const [current, library] = await Promise.all([ref.get(), readLibrary(db, store, account)]);
+  if (current.val()?.state !== 'ready' || current.val()?.invoiceId ||
+      product.games.every(game => library.games.includes(game))) return null;
+
+  const useOriginal = link.status === 'ACTIVE' && order.expiresAt > Date.now();
+  const resume = new URL('/checkout/', config.origin);
+  resume.searchParams.set('product', order.slug);
+  resume.searchParams.set(useOriginal ? 'resume' : 'sourceOrder', orderId);
+  return checkoutReminderEmail({
+    origin: config.origin, name: profile.name, orderId, product: product.name,
+    amount: useOriginal ? order.halalas : product.amount, games: product.games.length,
+    href: resume.href, freshCheckout: !useOriginal
+  });
 }

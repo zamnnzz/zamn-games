@@ -1,3 +1,6 @@
+export const checkoutReminderSubject = 'طلبك في ألعاب زامن بانتظار الدفع';
+export const welcomeSubject = 'حيّاك في زامن. وش تلعبون اليوم؟';
+
 const defaultOrigin = 'https://zamn.games';
 const support = 'https://wa.me/message/ZDFHGX5MVYMOF1';
 const numbers = new Intl.NumberFormat('ar-SA');
@@ -90,11 +93,13 @@ function greet(name, opener = 'هلا') {
   return first ? opener + ' يا ' + first + '،' : opener + ' بك،';
 }
 
-export function checkoutReminderEmail({ origin = defaultOrigin, name, orderId, product, amount, games, href }) {
-  const subject = 'طلبك في ألعاب زامن بانتظار الدفع';
+export function checkoutReminderEmail({ origin = defaultOrigin, name, orderId, product, amount, games, href, freshCheckout = false }) {
+  const subject = checkoutReminderSubject;
   const title = 'كمّل طلبك';
   const greeting = greet(name, 'أهلًا');
-  const intro = 'باقي خطوة لإضافة طلبك إلى حسابك. إذا حاب تكمل، ترجع لنفس صفحة الدفع من الزر أدناه.';
+  const intro = freshCheckout
+    ? 'إذا حاب تكمل طلبك، راجع المنتج وابدأ عملية دفع جديدة من الزر أدناه.'
+    : 'باقي خطوة لإضافة طلبك إلى حسابك. إذا حاب تكمل، ترجع لنفس صفحة الدفع من الزر أدناه.';
   const orderReference = orderId.slice(-8).toUpperCase();
   const amountLabel = price.format(amount / 100) + ' ريال';
   const detail = [['الطلب', product], ['قيمة الطلب', amountLabel], ['عدد الألعاب', numbers.format(games), 'ltr'], ['مرجع الطلب', orderReference, 'ltr']];
@@ -109,7 +114,7 @@ export function checkoutReminderEmail({ origin = defaultOrigin, name, orderId, p
 }
 
 export function welcomeEmail({ origin = defaultOrigin, name, unsubscribe } = {}) {
-  const subject = 'حيّاك في زامن. وش تلعبون اليوم؟';
+  const subject = welcomeSubject;
   const title = 'جمعتكم تبدأ بلعبة';
   const preheader = 'حسابك جاهز، وتقدر تجرّب كل ألعاب زامن مجانًا.';
   const greeting = greet(name);

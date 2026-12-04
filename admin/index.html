@@ -11,13 +11,14 @@
   <link rel="stylesheet" href="/css/support.css?v=20261102-desktop-right">
   <link rel="stylesheet" href="/css/admin-stats.css?v=20261107-customer-whatsapp-v95">
   <link rel="stylesheet" href="/css/admin-grants.css?v=customer-picker">
-  <link rel="stylesheet" href="/css/admin-layout.css?v=live-sessions">
+  <link rel="stylesheet" href="/css/admin-layout.css?v=customer-mail">
   <script defer src="/js/support.js?v=zamn-welcome\"></script>
   <script defer src="/js/admin-stats.js?v=admin-layout"></script>
   <script defer src="/js/admin-grants.js?v=customer-picker"></script>
   <script defer src="/js/admin-live.js?v=live-sessions"></script>
   <script defer src="/js/admin-recovery.js?v=1"></script>
   <script defer src="/js/admin-sessions.js?v=admin-layout"></script>
+  <script defer src="/js/admin-customer-mail.js?v=1"></script>
   <script defer src="/js/admin-layout.js?v=1"></script>
 </head>
 <body data-zamn-admin>
@@ -50,6 +51,7 @@
             <a href="#recoveryRequests">طلبات الاسترجاع</a>
             <a href="#supportInbox">رسائل الدعم</a>
             <a href="#visitorSessions">جلسات الزوار</a>
+            <a href="#customerMail">إعدادات البريد</a>
             <button type="button" id="adminTracking" aria-haspopup="dialog">التتبّع والتفعيل</button>
           </nav>
           <button type="button" id="adminLogout">تسجيل الخروج</button>
@@ -66,6 +68,19 @@
             <p class="admin-notice" id="recoveryNotice" role="status"></p>
             <div id="recoveryCards"></div>
             <button class="admin-button" type="button" id="moreRecovery" hidden>عرض طلبات أخرى</button>
+          </section>
+          <section class="admin-panel" id="customerMail" data-admin-view="customerMail" aria-labelledby="customerMailTitle" hidden>
+            <div class="admin-panel-head">
+              <h2 id="customerMailTitle" tabindex="-1">سجل رسائل العملاء</h2>
+              <button class="admin-button" type="button" id="reloadCustomerMail">تحديث حالة التسليم</button>
+            </div>
+            <div class="admin-mail-tabs" role="group" aria-label="نوع الرسالة">
+              <button type="button" class="admin-button" data-mail-kind="checkout" aria-pressed="true">تذكيرات الشراء</button>
+              <button type="button" class="admin-button" data-mail-kind="welcome" aria-pressed="false">رسائل التسجيل</button>
+            </div>
+            <p class="admin-notice" id="customerMailNotice" role="status"></p>
+            <ul class="admin-mail-list" id="customerMailList" aria-label="الرسائل المرسلة"></ul>
+            <button class="admin-button" type="button" id="moreCustomerMail" hidden>عرض الرسائل الأقدم</button>
           </section>
           <div id="adminSupportPane" data-admin-view="supportInbox" hidden></div>
           <section class="admin-panel" id="visitorSessions" data-admin-view="visitorSessions" aria-labelledby="visitorTitle" hidden>

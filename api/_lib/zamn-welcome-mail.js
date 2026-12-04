@@ -89,18 +89,37 @@ async function sendWelcomeReminder(db, store, origin, id) {
   ]);
   if (library.games.length || orders.exists() || !canSend((await ref.get()).val(), Date.now())) return;
 
-  const { welcomeEmail } = await import('./zamn-customer-emails.mjs');
-  const unsubscribe = origin + '/api/baynana-email?unsubscribe=' + id + '.' + sign('zamn-welcome-unsubscribe:' + id);
   const delivery = await dispatchNotification('zamn-welcome/' + id, {
     to: [email],
-    ...welcomeEmail({ origin, name: profile.name, unsubscribe }),
+    ...await welcomeContent(origin, id, profile.name)
+  });
+  if (delivery.status !== 'accepted') throw new Error('Welcome email was not accepted.');
+  await ref.child('sentAt').set(delivery.updatedAt);
+}
+
+async function welcomeContent(origin, id, name) {
+  const { welcomeEmail } = await import('./zamn-customer-emails.mjs');
+  const unsubscribe = origin + '/api/baynana-email?unsubscribe=' + id + '.' + sign('zamn-welcome-unsubscribe:' + id);
+  return {
+    ...welcomeEmail({ origin, name, unsubscribe }),
     headers: {
       'List-Unsubscribe': '<' + unsubscribe + '>',
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
     }
-  });
-  if (delivery.status !== 'accepted') throw new Error('Welcome email was not accepted.');
-  await ref.child('sentAt').set(delivery.updatedAt);
+  };
+}
+
+async function welcomeResendContent(db, store, origin, id, profile) {
+  if (!store) throw new Error('mail_unavailable');
+  const [state, library, orders] = await Promise.all([
+    db.ref(campaign(id)).get(),
+    readLibrary(db, store, id),
+    db.ref('baynanaEmailPlayers/' + id + '/zamnStreamPurchases').get()
+  ]);
+  const campaignState = state.val();
+  if (!profile.welcomeConsentedAt || campaignState?.unsubscribed || campaignState?.checkoutStarted ||
+      library.games.length || orders.exists()) return null;
+  return welcomeContent(origin, id, profile.name);
 }
 
 async function handleWelcomeUnsubscribe(req, res, token) {
@@ -120,4 +139,4 @@ async function handleWelcomeUnsubscribe(req, res, token) {
     </main></body></html>`);
 }
 
-module.exports = { handleWelcomeUnsubscribe, recordWelcomeCheckout, recordWelcomePresence, sendWelcomeReminder, welcomeOrigin, welcomeUntil };
+module.exports = { handleWelcomeUnsubscribe, recordWelcomeCheckout, recordWelcomePresence, sendWelcomeReminder, welcomeResendContent, welcomeOrigin, welcomeUntil };

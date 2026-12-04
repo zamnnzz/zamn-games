@@ -149,6 +149,10 @@ module.exports = async function support(req, res) {
         return reply(res, 200, { ok: true, reports });
       }
       const accounts = await requireAdmin(req);
+      if (req.query?.action === 'customer-mail') {
+        const {listCustomerMail} = await import('./_lib/zamn-admin-mail.mjs');
+        return reply(res, 200, await listCustomerMail(accounts, req.query.kind, req.query.after));
+      }
       if (req.query?.action === 'recovery-requests') {
         const after = req.query?.after || '';
         if (after && (typeof after !== 'string' || !/^[a-f0-9]{64}$/.test(after))) return reply(res, 400, {error:'invalid_cursor'});
@@ -188,6 +192,11 @@ module.exports = async function support(req, res) {
     let body;
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return reply(res, 400, { error: 'invalid_json' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(res, 400, { error: 'invalid_json' });
+    if (req.method === 'POST' && body.action === 'resend-customer-mail') {
+      const accounts = await requireAdmin(req);
+      const {resendCustomerMail} = await import('./_lib/zamn-admin-mail.mjs');
+      return reply(res, 200, {message: await resendCustomerMail(accounts, req, body.id)});
+    }
     if(req.method==='POST'&&['customer-games','set-customer-game'].includes(body.action)){
       const accounts = await requireAdmin(req);
       const result = Object.hasOwn(body,'email') ? await manageEmailCustomerGames(accounts,db,body) : await manageCustomerGames(db,body);
@@ -319,6 +328,12 @@ module.exports = async function support(req, res) {
     const code = error.message;
     if (code === 'unauthorized') return reply(res, 401, { error: code });
     if (code === 'forbidden') return reply(res, 403, { error: code });
+    const mailErrors = {
+      mail_invalid: 400, mail_read_denied: 403, mail_not_found: 404, mail_not_retryable: 409,
+      mail_no_longer_eligible: 409, mail_rate_limited: 429, mail_read_not_configured: 503,
+      mail_send_failed: 503, mail_unavailable: 503
+    };
+    if (Object.hasOwn(mailErrors, code)) return reply(res, mailErrors[code], {error: code});
     console.error('support endpoint:', code === 'support_not_configured' ? code : 'service_unavailable');
     return reply(res, 503, { error: code === 'support_not_configured' ? code : 'service_unavailable' });
   }
