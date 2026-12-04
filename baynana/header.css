@@ -1,0 +1,217 @@
+/* One compact header, with a palette for each section. */
+.unified-site-header{position:relative;z-index:45;background:#40216b;color:#fff;border-bottom:1px solid #ffffff20;font-family:inherit;direction:rtl}
+.unified-header-inner{max-width:1240px;margin:auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:28px}
+.unified-header-brand{display:inline-flex;align-items:center;gap:9px;flex-shrink:0;color:inherit;text-decoration:none}
+.unified-header-brand img{width:38px;height:38px;border-radius:11px}.unified-header-brand strong{font-size:25px;font-weight:900;line-height:1}
+.unified-section-nav{display:flex;align-items:center;gap:5px;padding:4px;border:1px solid #ffffff22;background:#ffffff0c;border-radius:13px}
+.unified-section-nav a{display:inline-flex;align-items:center;justify-content:center;min-width:140px;padding:10px 18px;border-radius:9px;color:#e1d2f0;font-size:14px;font-weight:700;line-height:1.4;text-decoration:none;transition:background .15s,color .15s}
+.unified-section-nav a:hover{background:#ffffff15;color:#fff}.unified-section-nav a.is-active{color:#40216b;background:#f4edff;box-shadow:0 2px 6px #21093e20}
+.unified-site-header .login-float,.unified-header-login{position:static!important;inset:auto!important;transform:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:40px;width:auto!important;margin:0!important;padding:9px 15px!important;border:1px solid #ffffff50!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-family:inherit;font-size:13px!important;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}
+.unified-site-header .login-float>span{display:none}
+.unified-site-header--challenge{background:#ee9b62;color:#2c1537;border-bottom-color:#2c153725}
+.unified-site-header--challenge .unified-section-nav{background:#2c153708;border-color:#2c153725}
+.unified-site-header--challenge .unified-section-nav a{color:#593640}.unified-site-header--challenge .unified-section-nav a:hover{background:#fff5df50;color:#2c1537}
+.unified-site-header--challenge .unified-section-nav a.is-active{background:#2c1537;color:#fff5df;box-shadow:0 3px 0 #2c153730}
+.unified-site-header--challenge .unified-header-login{border-color:#2c153750!important}
+.unified-site-header a:focus-visible,.unified-site-header button:focus-visible{outline:3px solid #c9a6ef;outline-offset:3px}
+body.game-mode .unified-site-header #homeLogin{display:inline-flex!important}body.player-open>.unified-site-header{display:none!important}
+#homeHero .hero-inner{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"copy"!important;gap:0!important;padding:48px 0!important}
+#homeHero .hero-copy{max-width:800px!important}
+@media(max-width:760px){.unified-header-inner{padding:12px 18px;gap:12px;flex-wrap:wrap}.unified-header-brand img{width:32px;height:32px;border-radius:9px}.unified-header-brand strong{font-size:23px}.unified-section-nav{order:3;flex:0 0 100%;gap:5px}.unified-section-nav a{min-width:0;flex:1;padding:10px 8px;font-size:13px}.unified-site-header .login-float,.unified-header-login{min-height:36px;font-size:12px!important;padding:8px 12px!important}#homeHero .hero-inner{padding:30px 0 34px!important}}
+
+/* Header palette follows each section; challenge has its own arena treatment. */
+.unified-site-header:not(.unified-site-header--challenge){background:linear-gradient(110deg,#6634b6 0%,#51258f 50%,#432078 100%);border-bottom:0}
+.unified-site-header:not(.unified-site-header--challenge) .unified-section-nav{background:#ffffff08;border-color:#ffffff25;border-radius:99px}
+.unified-site-header:not(.unified-site-header--challenge) .unified-section-nav a{border-radius:99px;color:#eee4ff}
+.unified-site-header:not(.unified-site-header--challenge) .unified-section-nav a.is-active{background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+.unified-site-header:not(.unified-site-header--challenge) .login-float,.unified-site-header:not(.unified-site-header--challenge) .unified-header-login{background:#ffffff0c!important;border-color:#ffffff38!important;border-radius:99px!important}
+.unified-site-header--challenge{background:#2c1537;color:#fff5df;border-bottom:3px solid #af83dd}
+.unified-site-header--challenge .unified-header-inner{padding-block:17px}
+.unified-site-header--challenge .unified-header-brand{color:#fff5df}
+.unified-site-header--challenge .unified-section-nav{border:0;background:none;gap:10px;padding:0;border-radius:0}
+.unified-site-header--challenge .unified-section-nav a{color:#c7afcb;border-radius:5px;min-width:140px;border:1px solid transparent;font-weight:900}
+.unified-site-header--challenge .unified-section-nav a:hover{color:#fff5df;background:#ffffff0c}
+.unified-site-header--challenge .unified-section-nav a.is-active{background:#ee9b62;color:#2c1537;border:1px solid #ee9b62;box-shadow:3px 3px 0 #af83dd;transform:rotate(-2deg)}
+.unified-site-header--challenge .unified-header-login{color:#fff5df!important;border-color:#af83dd80!important;border-radius:5px!important;background:#af83dd15!important}
+@media(max-width:760px){.unified-site-header--challenge .unified-header-inner{padding-block:14px}.unified-site-header--challenge .unified-section-nav{padding:2px 1px 4px;gap:12px}.unified-site-header--challenge .unified-section-nav a{min-width:0}.unified-site-header:not(.unified-site-header--challenge) .unified-section-nav{padding:4px}}
+
+.unified-site-header:not(.unified-site-header--challenge),#homeHero{background:linear-gradient(90deg,#6b39bd 0%,#51258f 65%,#48217f 100%)!important}#homeHero{border-top:0!important}.unified-site-header:not(.unified-site-header--challenge){background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(90deg,#6b39bd 0%,#51258f 65%,#48217f 100%)!important;background-size:32px 32px,32px 32px,100% 100%!important}
+
+/* Challenge header blends into the orange arena. */
+.unified-site-header--challenge{background:#ee9b62;color:#2c1537;border-bottom:0}
+.unified-site-header--challenge .unified-header-brand{color:#2c1537}
+.unified-site-header--challenge .unified-header-inner{padding-block:16px}
+.unified-site-header--challenge .unified-section-nav{background:#2c153708;border:1px solid #2c15371a;border-radius:99px;padding:4px;gap:5px}
+.unified-site-header--challenge .unified-section-nav a{color:#603848;border-radius:99px;border:0;min-width:140px;font-weight:700}
+.unified-site-header--challenge .unified-section-nav a:hover{background:#fff5df30;color:#2c1537}
+.unified-site-header--challenge .unified-section-nav a.is-active{background:#af83dd;color:#2c1537;border:0;box-shadow:none;transform:none}
+.unified-site-header--challenge .unified-header-login{color:#2c1537!important;border:1px solid #2c153730!important;background:#fff5df12!important;border-radius:99px!important}
+@media(max-width:760px){.unified-site-header--challenge .unified-header-inner{padding-block:12px}.unified-site-header--challenge .unified-section-nav{padding:4px;gap:5px}.unified-site-header--challenge .unified-section-nav a{min-width:0}}
+
+/* The section switch belongs to the two landing views. */
+.unified-section-nav:not(.unified-home-switch),
+body.game-mode .unified-home-switch,
+body:has(#landing[hidden], #baynanaAccountFrame) .unified-home-switch,
+html.challenge-auth .unified-home-switch {
+  display: none;
+}
+
+.unified-site-header{position:relative}
+.unified-site-header::after{content:"";position:absolute;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:0;height:2px;border-radius:99px;background:#ffffff55;pointer-events:none}
+.unified-site-header--challenge::after{background:#6d4a6f66}
+
+/* Same dimensions and typography as the Zamn home header; arena colors only. */
+.unified-site-header{font-family:Tajawal,sans-serif!important;color:#35203e!important;background:#ee9b62!important;background-image:linear-gradient(135deg,#f58a49,#f6a16a)!important;background-size:100% 100%!important}
+.unified-site-header::after{background:#8e61b8}
+.unified-site-header .unified-header-brand img{display:block}
+.unified-site-header:not(.unified-site-header--challenge) .unified-section-nav{background:#fff0d455;border-color:#6f4e7d40}
+.unified-site-header:not(.unified-site-header--challenge) .unified-section-nav a{color:#59384d}
+.unified-site-header:not(.unified-site-header--challenge) .unified-section-nav a.is-active{background:#a974d3;color:#302039;box-shadow:inset 0 0 0 1px #724496}
+.unified-site-header:not(.unified-site-header--challenge) .unified-header-login{background:#fff0d455!important;border-color:#6f4e7d80!important;line-height:normal}.unified-site-header:not(.unified-site-header--challenge){background:linear-gradient(135deg,#f58a49,#f6a16a)!important;background-image:linear-gradient(135deg,#f58a49,#f6a16a)!important;background-size:100% 100%!important}
+.unified-header-brand .baynana-header-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;width:101px;height:38px;font-family:Lalezar,Th,sans-serif;line-height:.82;transform:rotate(-3deg);color:#fff4d9;-webkit-text-stroke:1px #35203e;paint-order:stroke fill;filter:drop-shadow(1px 2px 0 #35203e)}
+.unified-header-brand .baynana-header-logo>span{font-size:23px}
+.unified-header-brand .baynana-header-logo>strong{font-family:inherit;font-size:25px;font-weight:400;line-height:.82;color:#bb92dc}
+@media(max-width:760px){.unified-header-brand .baynana-header-logo{height:32px;width:90px}.unified-header-brand .baynana-header-logo>span{font-size:20px}.unified-header-brand .baynana-header-logo>strong{font-size:22px}}
+/* Keep only the game toolbar during an active round. */
+body.baynana-playing > .unified-site-header,body:has(#gamePreview:not([hidden])) > .unified-site-header{display:none!important}
+.unified-experience-switch{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.unified-switch-label{font-size:11px;font-weight:700;color:#603848;line-height:1.3}.unified-site-header .unified-experience-switch .unified-section-nav{border:1px solid #60384855;background:#6038480c;padding:5px;gap:6px;border-radius:16px}.unified-site-header .unified-experience-switch .unified-section-nav a{min-width:170px;border-radius:11px;padding:9px 16px;border:1px solid #60384840;color:#50324c}.unified-site-header .unified-experience-switch .unified-section-nav a.is-active{background:#fff5df;color:#50324c;border-color:#fff5df;box-shadow:0 2px 8px #60384818}.unified-choice-text{display:flex;flex-direction:column;gap:3px;text-align:center;line-height:1.25}.unified-choice-text strong{font-size:14px}.unified-choice-text small{font-size:10px;font-weight:500;opacity:.85}@media(max-width:760px){.unified-experience-switch{order:3;flex:0 0 100%;width:100%;gap:6px}.unified-site-header .unified-experience-switch .unified-section-nav{width:100%;box-sizing:border-box}.unified-site-header .unified-experience-switch .unified-section-nav a{flex:1;min-width:0;padding:10px 8px}.unified-choice-text strong{font-size:13px}.unified-choice-text small{font-size:9px}}body:has(#landing[hidden],#baynanaAccountFrame) .unified-experience-switch{display:none}
+.unified-site-header .unified-experience-switch .unified-section-nav{border-radius:24px}.unified-site-header .unified-experience-switch .unified-section-nav a{border-radius:19px;min-height:40px}
+
+.unified-header-brand .baynana-header-logo,
+.live-session .arena-brand {
+  transform: none;
+  padding: 0;
+}
+.baynana-header-logo > img,
+.live-session .arena-brand > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.unified-header-brand .baynana-header-logo {
+  height: clamp(44px, 5vw, 62px);
+}
+.transition-logo {
+  width: clamp(150px, 32vw, 300px);
+  transform: none;
+  filter: none;
+}
+.transition-logo img,
+.poster-center-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.is-writing .transition-logo img {
+  animation: write-arena-name .45s ease-out both;
+}
+.poster-brand img {
+  display: block;
+  width: 66px;
+  height: 32px;
+  object-fit: contain;
+}
+img.live-dock-brand {
+  width: clamp(38px, 5vw, 66px);
+  height: 38px;
+  object-fit: contain;
+}
+.hero-mobile-top img { object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .is-writing .transition-logo img { animation: none; }
+}
+
+.hero-posters .hero-poster {
+  border-color: #82463466;
+  box-shadow: inset 0 0 0 1px #fff0c76b, 0 12px 24px #633b3226;
+}
+.hero-posters .hero-poster--gather {
+  background-color: #efaa55;
+}
+.hero-posters .hero-poster--challenge {
+  background-color: #f2b36a;
+}
+.saudi-poster-identity > img {
+  display: block;
+  width: 86%;
+  max-height: 110px;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto 6px;
+}
+
+.poster-cardboard-feature {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 19%;
+  top: 26%;
+  width: 62%;
+}
+.poster-cardboard-feature img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero-poster--challenge .poster-bubble { z-index: 3; }
+
+.hero-posters .hero-poster--challenge {
+  background:
+    repeating-linear-gradient(114deg, #fff5df09 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 42% 39%, #ff9b38 0%, #f78822 48%, #de6010 100%);
+  border-color: #b95018;
+}
+
+.hero-poster--challenge .poster-brand {
+  position: absolute;
+  inset: 5% 0 auto;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  filter: none;
+}
+.hero-poster--challenge .poster-brand img {
+  width: 25%;
+  height: auto;
+}
+.hero-poster--challenge .poster-cardboard-feature img {
+  /* Blend the outside of the orange carton into the card. */
+  mask-image: radial-gradient(ellipse closest-side, #000 58%, #000e 72%, #0007 88%, transparent 112%);
+}
+
+/* Keep body copy and controls legible at small sizes. */
+body {
+  font-weight: 700;
+}
+.play-guide-copy li p,
+.category-peek-heading p,
+.challenge-footer p,
+#sessionSetupForm input:not([type=checkbox]),
+#categorySearch,
+.setup-dialog-heading p,
+#setupAidHint {
+  font-weight: 700;
+}
+
+.hero-posters .hero-poster--gather .poster-scene h2 {
+  font-family: Th, sans-serif;
+  font-weight: 900;
+  line-height: 1.04;
+  color: #fff5df;
+  transform: none;
+  text-shadow: 0 2px 0 #64371c9c;
+}
+.hero-posters .hero-poster--gather .poster-scene h2 small {
+  font-family: inherit;
+  font-weight: 900;
+  margin-top: 5px;
+  text-shadow: 0 1px 2px #64371ca6;
+}
+.hero-posters .hero-poster--gather .poster-saudi-seal {
+  clip-path: none;
+  border: 2px solid #fff5df;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #307654, #194831);
+  box-shadow: 2px 3px 0 #173e2b66;
+}

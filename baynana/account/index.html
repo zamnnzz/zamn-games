@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f39c64">
+  <meta name="robots" content="noindex,nofollow">
+  <title>حسابي | بيننا تحدّي</title>
+  <link rel="icon" type="image/png" href="/baynana/assets/baynana-tab-geometric.png?v=2">
+  <script>
+    if (new URLSearchParams(location.search).get('section') === 'zamn') {
+      document.documentElement.classList.add('zamn-account-context');
+      document.title = 'حسابي | زامن';
+      document.querySelector('meta[name="theme-color"]').content = '#51258f';
+      document.querySelector('link[rel="icon"]').href = '/favicon-64.png';
+    }
+  </script>
+  <link rel="stylesheet" href="./account.css?v=193-package-prices">
+<link rel="stylesheet" href="/baynana/checkout/price.css?v=1">
+  <link rel="stylesheet" href="/baynana/checkout/order-review.css?v=7">
+  <script src="/baynana/checkout/checkout.js?v=8" defer></script>
+  <script defer src="./dashboard.js?v=193-baynana-plans"></script>
+  <script defer src="./account.js?v=193-purchase-login"></script>
+</head>
+<body>
+<header class="account-header" id="zamnAccountHeader">
+  <div class="account-header-inner">
+    <a id="zamnAccountBack" class="account-back" href="/"><span aria-hidden="true">→</span> رجوع</a>
+    <span class="account-section-title">ألعاب زامن</span>
+    <span class="account-brand">
+      <img src="/images/zamn-mark.webp" width="38" height="38" alt="" loading="lazy" decoding="async">
+    </span>
+  </div>
+</header>
+<header class="account-header" id="baynanaAccountHeader">
+  <div class="account-header-inner">
+    <a id="baynanaAccountBack" class="account-back" href="/baynana/"><span aria-hidden="true">→</span> رجوع</a>
+    <span class="account-section-title">بيننا تحدّي</span>
+    <span class="account-brand">
+      <img src="/baynana/assets/baynana-tab-geometric.png?v=2" alt="" width="38" height="38" loading="lazy" decoding="async">
+    </span>
+  </div>
+</header>
+<main class="account-content">
+<section class="account-dashboard" id="accountSessionPanel" aria-labelledby="accountSessionTitle">
+  <header class="account-overview">
+    <div class="account-session-heading">
+      <div>
+        <h1 id="accountSessionTitle">حسابي</h1>
+        <p id="accountSessionStatus" class="account-help" role="status">جارٍ فتح حسابك…</p>
+      </div>
+      <div id="accountSessionActions" class="account-session-actions" hidden>
+        <button class="account-secondary" id="accountSessionRetry" type="button">حاول مرة ثانية</button>
+        <button class="account-secondary" id="accountSessionLogin" type="button">تسجيل الدخول</button>
+      </div>
+    </div>
+  </header>
+</section>
+<section class="account-card" id="baynanaEmailStage" hidden>
+<svg class="baynana-icon-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="baynana-eye-open" viewBox="0 0 24 24">
+<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/>
+<circle cx="12" cy="12" r="2.8"/>
+</symbol>
+<symbol id="baynana-eye-closed" viewBox="0 0 24 24">
+<path d="M3 3l18 18M10 5.7c.65-.13 1.32-.2 2-.2 6.2 0 10 6.5 10 6.5a16.8 16.8 0 0 1-3 3.5M15.3 17.8a9.5 9.5 0 0 1-3.3.7C5.8 18.5 2 12 2 12a19 19 0 0 1 4-4.1M10 10a2.8 2.8 0 0 0 4 4"/>
+</symbol>
+</svg>
+<div class="baynana-email-options" role="group" aria-label="خيارات الحساب">
+<button type="button" id="baynanaLogin" aria-pressed="true">لدي حساب</button>
+<button type="button" id="baynanaRegister" aria-pressed="false">سجّل جديد</button>
+</div>
+<form method="post" action="/api/baynana-email" id="baynanaCredentialsForm">
+<h3 id="baynanaCredentialsTitle">تسجيل الدخول</h3>
+<div id="baynanaNameField" hidden>
+<label for="baynanaPlayerName">اسم اللاعب</label>
+<input class="account-input" id="baynanaPlayerName" name="name" type="text" dir="auto" autocomplete="name" enterkeyhint="next" maxlength="40" disabled>
+</div>
+<label for="baynanaPlayerEmail">البريد الإلكتروني</label>
+<input class="account-input" id="baynanaPlayerEmail" name="email" type="email" dir="ltr" autocomplete="username" enterkeyhint="next" maxlength="254" required>
+<div class="baynana-password-label">
+<label for="baynanaPassword">كلمة المرور</label>
+<button class="baynana-account-link" type="button" id="baynanaForgotPassword">نسيت كلمة المرور؟</button>
+</div>
+<div class="baynana-password-field">
+<input class="account-input" id="baynanaPassword" name="password" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" autocomplete="current-password" enterkeyhint="go" minlength="8" maxlength="128" required>
+<button class="baynana-password-toggle" type="button" aria-label="إظهار كلمة المرور" aria-controls="baynanaPassword" data-field-label="كلمة المرور"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#baynana-eye-open"/></svg></button>
+</div>
+<div id="baynanaPasswordConfirmation" hidden>
+<p class="account-help" id="baynanaPasswordHint">استخدم ٨ أحرف على الأقل.</p>
+<label for="baynanaConfirmPassword">تأكيد كلمة المرور</label>
+<div class="baynana-password-field">
+<input class="account-input" id="baynanaConfirmPassword" name="passwordConfirmation" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" autocomplete="new-password" enterkeyhint="send" minlength="8" maxlength="128" disabled>
+<button class="baynana-password-toggle" type="button" aria-label="إظهار تأكيد كلمة المرور" aria-controls="baynanaConfirmPassword" data-field-label="تأكيد كلمة المرور"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#baynana-eye-open"/></svg></button>
+</div>
+</div>
+<button class="account-submit" type="submit" disabled>تسجيل الدخول</button>
+</form>
+<form method="post" action="/api/baynana-email" id="baynanaResetEmailForm" hidden>
+<h3>إعادة تعيين كلمة المرور</h3>
+<label for="baynanaResetEmail">البريد الإلكتروني للحساب</label>
+<input class="account-input" id="baynanaResetEmail" name="email" type="email" dir="ltr" autocomplete="username" enterkeyhint="send" maxlength="254" required>
+<button class="account-submit" type="submit" disabled>إرسال رمز التحقق</button>
+</form>
+<form method="post" action="/api/baynana-email" id="baynanaEmailCodeStage" hidden>
+<h3 id="baynanaVerificationTitle">فعّل حسابك</h3>
+<p class="account-help"><span id="baynanaVerificationMessage">أرسلنا رمز التحقق إلى</span> <bdi id="baynanaVerificationEmail"></bdi>.</p>
+<label for="baynanaEmailCode">رمز التحقق</label>
+<input class="account-input" id="baynanaEmailCode" name="code" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" maxlength="6" dir="ltr" required>
+<button class="account-submit" type="submit" disabled>تحقق وادخل اللعبة</button>
+<button type="button" id="baynanaResendCode">إعادة إرسال الرمز</button>
+</form>
+<form method="post" action="/api/baynana-email" id="baynanaResetPasswordForm" hidden>
+<h3>اختر كلمة مرور جديدة</h3>
+<label for="baynanaNewPassword">كلمة المرور الجديدة</label>
+<div class="baynana-password-field">
+<input class="account-input" id="baynanaNewPassword" name="password" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" autocomplete="new-password" enterkeyhint="next" minlength="8" maxlength="128" aria-describedby="baynanaNewPasswordHint" required>
+<button class="baynana-password-toggle" type="button" aria-label="إظهار كلمة المرور الجديدة" aria-controls="baynanaNewPassword" data-field-label="كلمة المرور الجديدة"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#baynana-eye-open"/></svg></button>
+</div>
+<p class="account-help" id="baynanaNewPasswordHint">استخدم ٨ أحرف على الأقل.</p>
+<label for="baynanaConfirmNewPassword">تأكيد كلمة المرور الجديدة</label>
+<div class="baynana-password-field">
+<input class="account-input" id="baynanaConfirmNewPassword" name="passwordConfirmation" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" autocomplete="new-password" enterkeyhint="done" minlength="8" maxlength="128" required>
+<button class="baynana-password-toggle" type="button" aria-label="إظهار تأكيد كلمة المرور الجديدة" aria-controls="baynanaConfirmNewPassword" data-field-label="تأكيد كلمة المرور الجديدة"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#baynana-eye-open"/></svg></button>
+</div>
+<button class="account-submit" type="submit" disabled>حفظ كلمة المرور</button>
+</form>
+<p class="account-help" id="baynanaEmailStatus" role="status" aria-live="polite"></p>
+</section>
+<section class="account-card" id="recoverPurchases" aria-labelledby="recoveryTitle" hidden>
+  <h3 id="recoveryTitle" tabindex="-1">كان عندك حساب برقم الجوال؟</h3>
+  <p class="account-help">أدخل رقم الجوال اللي اشتريت به. إذا كان الطلب مسجلًا بنفس بريد حسابك، تظهر مشترياتك في «حسابي».</p>
+  <form method="post" action="/api/game-access" id="purchaseRecoveryPhone">
+    <label for="recoveryPhone">رقم الجوال المستخدم عند الشراء</label>
+    <input class="account-input" id="recoveryPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05XXXXXXXX" maxlength="24" required>
+    <div class="recovery-actions">
+      <button class="account-submit" type="submit">استرجع مشترياتك</button>
+      <button class="account-secondary" type="button" id="skipPurchaseRecovery">تخطي</button>
+    </div>
+    <p class="account-help dashboard-status" id="recoveryStatus" role="status"></p>
+  </form>
+</section>
+<section class="account-dashboard" id="sharedAccountDashboard" hidden>
+  <header class="account-overview">
+    <div class="account-identity">
+      <span class="account-player-mark" aria-hidden="true"></span>
+      <div>
+        <p class="account-overview-label">حسابي</p>
+        <h1 id="sharedAccountName"></h1>
+      </div>
+    </div>
+    <p class="account-help dashboard-status" id="sharedAccountStatus" role="status"></p>
+  </header>
+  <section class="account-sections" id="zamnAccountSection" aria-labelledby="accountPurchasesTitle" hidden>
+    <header class="account-section-heading">
+      <h2 id="accountPurchasesTitle">مشترياتي</h2>
+    </header>
+    <div class="account-view">
+      <div class="account-library">
+        <ul id="zamnAccountGames" class="account-games"></ul>
+        <p class="account-help dashboard-status" id="zamnGamesStatus" role="status"></p>
+      </div>
+      <form method="post" action="/api/game-access" id="accountCodeForm">
+        <label for="emailAccountGameCode">كود اللعبة أو الباقة</label>
+        <div class="account-code-row">
+          <input class="account-input" id="emailAccountGameCode" inputmode="numeric" dir="ltr" maxlength="16" autocomplete="one-time-code" required>
+          <button class="account-submit" type="submit">تفعيل الكود</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <div id="baynanaAccountSection" hidden>
+    <div class="baynana-account-tabs" id="baynanaAccountTabs" role="tablist" aria-label="حساب بيننا تحدّي">
+      <button type="button" role="tab" id="baynanaProfileTab" aria-selected="true" aria-controls="baynanaProfilePanel">الحساب</button>
+      <button type="button" role="tab" id="baynanaPlansTab" aria-selected="false" aria-controls="baynanaPlansPanel" tabindex="-1">الباقات</button>
+    </div>
+    <section class="baynana-tab-panel account-sections" id="baynanaProfilePanel" role="tabpanel" aria-labelledby="baynanaProfileTab" tabindex="0">
+      <div class="baynana-profile-grid">
+        <section class="account-view" aria-labelledby="baynanaProfileTitle">
+          <h2 id="baynanaProfileTitle">معلومات الحساب</h2>
+          <dl class="baynana-profile-details">
+            <div><dt>الاسم</dt><dd id="baynanaProfileName"></dd></div>
+            <div><dt>البريد الإلكتروني</dt><dd id="baynanaProfileEmail" dir="auto"></dd></div>
+          </dl>
+        </section>
+        <section class="account-view baynana-account-help" aria-labelledby="baynanaHelpTitle">
+          <h2 id="baynanaHelpTitle">تحتاج مساعدة؟</h2>
+          <p class="account-help">تواصل مع الدعم بخصوص حسابك أو الباقات.</p>
+          <a class="baynana-whatsapp" href="https://wa.me/message/ZDFHGX5MVYMOF1" target="_blank" rel="noopener noreferrer">تواصل عبر واتساب <span aria-hidden="true">↗</span></a>
+        </section>
+      </div>
+      <section class="account-view baynana-account-history" aria-labelledby="accountRoundsTitle">
+        <h2 id="accountRoundsTitle">جولاتك المحفوظة</h2>
+        <ul class="account-rounds" id="accountBaynanaRounds"></ul>
+        <details class="account-more-rounds" id="accountMoreRounds" hidden>
+          <summary>باقي الجولات</summary>
+          <ul class="account-rounds" id="accountEarlierRounds"></ul>
+        </details>
+        <p class="account-help dashboard-status" id="accountBaynanaStatus" role="status"></p>
+      </section>
+    </section>
+    <section class="baynana-tab-panel" id="baynanaPlansPanel" role="tabpanel" aria-labelledby="baynanaPlansTab" tabindex="0" hidden>
+      <header class="baynana-plans-heading">
+        <h2>باقات بيننا تحدّي</h2>
+        <p class="account-help">الدفع يتوفر قريبًا.</p>
+      </header>
+      <ul class="baynana-account-plans">
+        <li>
+          <span class="baynana-plan-art" aria-hidden="true">✦</span>
+          <h3>باقة الجولة</h3>
+          <p>لعبة واحدة</p>
+          <p class="baynana-plan-price"><strong class="baynana-checkout-price" dir="ltr"><span class="baynana-price-currency" role="img" aria-label="ريال سعودي"></span><bdi>10</bdi></strong></p>
+          <a class="baynana-plan-review" data-baynana-plan aria-haspopup="dialog" href="/baynana/checkout/?plan=round" aria-label="مراجعة طلب باقة الجولة">مراجعة الطلب</a>
+        </li>
+        <li>
+          <span class="baynana-plan-art" aria-hidden="true">✦</span>
+          <h3>باقة اللمّة</h3>
+          <p>لعبتان</p>
+          <p class="baynana-plan-price"><strong class="baynana-checkout-price" dir="ltr"><span class="baynana-price-currency" role="img" aria-label="ريال سعودي"></span><bdi>18</bdi></strong></p>
+          <a class="baynana-plan-review" data-baynana-plan aria-haspopup="dialog" href="/baynana/checkout/?plan=lammah" aria-label="مراجعة طلب باقة اللمّة">مراجعة الطلب</a>
+        </li>
+        <li>
+          <span class="baynana-plan-art" aria-hidden="true">✦</span>
+          <h3>باقة البطولة</h3>
+          <p>٥ لعبات</p>
+          <p class="baynana-plan-price"><strong class="baynana-checkout-price" dir="ltr"><span class="baynana-price-currency" role="img" aria-label="ريال سعودي"></span><bdi>39</bdi></strong></p>
+          <a class="baynana-plan-review" data-baynana-plan aria-haspopup="dialog" href="/baynana/checkout/?plan=championship" aria-label="مراجعة طلب باقة البطولة">مراجعة الطلب</a>
+        </li>
+        <li>
+          <span class="baynana-plan-art" aria-hidden="true">✦</span>
+          <h3>باقة الأسطورة</h3>
+          <p>١٠ لعبات</p>
+          <p class="baynana-plan-price"><strong class="baynana-checkout-price" dir="ltr"><span class="baynana-price-currency" role="img" aria-label="ريال سعودي"></span><bdi>69</bdi></strong></p>
+          <a class="baynana-plan-review" data-baynana-plan aria-haspopup="dialog" href="/baynana/checkout/?plan=legend" aria-label="مراجعة طلب باقة الأسطورة">مراجعة الطلب</a>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <footer class="account-actions">
+    <button class="account-logout-trigger" type="button" id="sharedAccountLogout" aria-haspopup="dialog"><span class="account-logout-icon" aria-hidden="true"></span>تسجيل الخروج</button>
+  </footer>
+  <dialog class="account-logout-dialog" id="accountLogoutDialog" aria-labelledby="accountLogoutTitle" aria-describedby="accountLogoutDescription">
+    <h2 id="accountLogoutTitle">تسجيل الخروج</h2>
+    <p id="accountLogoutDescription">متأكد إنك تبي تسجّل الخروج من حسابك؟</p>
+    <p class="account-help dashboard-status" id="accountLogoutStatus" role="status"></p>
+    <div class="account-logout-actions">
+      <button class="account-secondary" id="accountLogoutCancel" type="button" autofocus>إلغاء</button>
+      <button class="account-logout-confirm" id="accountLogoutConfirm" type="button">تأكيد الخروج</button>
+    </div>
+  </dialog>
+</section>
+</main>
+</body>
+</html>

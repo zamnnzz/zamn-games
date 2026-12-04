@@ -1,0 +1,292 @@
+:root:has(.baynana-order-review[open]) { overflow: hidden; }
+
+.baynana-order-review {
+  --review-ink: #292032;
+  --review-muted: #62586b;
+  --review-paper: #fff;
+  --review-accent: #4c2c64;
+  --review-border: #e4dfe9;
+  --review-surface: #f7f5fa;
+  --review-padding: clamp(14px, 4vw, 23px);
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(404px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--review-border);
+  border-radius: 18px;
+  background: var(--review-paper);
+  box-shadow: 0 22px 72px #23142f50;
+  color: var(--review-ink);
+  font: 700 1rem/1.42 Tajawal, Th, AccountInterface, system-ui, sans-serif;
+  text-align: start;
+}
+
+.baynana-order-review::backdrop {
+  background: #211a2b9e;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.order-review-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px var(--review-padding);
+  border-block-end: 1px solid var(--review-border);
+}
+
+.order-review-header h2 {
+  flex: 1;
+  margin: 0;
+  color: inherit;
+  font: 900 clamp(1.42rem, 4vw, 1.85rem)/1.25 Tajawal, Th, AccountInterface, system-ui, sans-serif;
+}
+
+.order-review-card-icon {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 17px;
+  border: 2px solid var(--review-accent);
+  border-radius: 4px;
+}
+
+.order-review-card-icon::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0 auto;
+  border-block-start: 2px solid var(--review-accent);
+}
+
+.order-review-close,
+.order-review-cancel {
+  display: inline-grid;
+  min-height: 44px;
+  place-items: center;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.order-review-close {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border: 1px solid var(--review-border);
+  border-radius: 9px;
+  background: var(--review-paper);
+  font: 400 1.6rem/1 system-ui, sans-serif;
+}
+
+.order-review-close:hover { background: var(--review-surface); }
+
+.order-review-body {
+  display: grid;
+  gap: 18px;
+  padding: 18px var(--review-padding);
+}
+
+.order-review-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 2.5vw, 16px);
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid var(--review-border);
+  border-inline-start: 3px solid var(--review-accent);
+  border-radius: 11px;
+  background: var(--review-surface);
+}
+
+.order-review-plan h3 {
+  margin: 4px 0 0;
+  color: inherit;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.order-review-plan-label p {
+  margin: 0;
+  color: var(--review-muted);
+  font-size: .95rem;
+}
+
+.order-review-plan-price {
+  margin: 0;
+  font-size: clamp(1.6rem, 5vw, 2.15rem);
+}
+
+.order-review-methods {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--review-muted);
+}
+
+.order-review-methods h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.order-review-shield {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 20px;
+  place-items: center;
+  background: #81788b;
+  clip-path: polygon(50% 0, 96% 17%, 88% 65%, 72% 86%, 50% 100%, 28% 86%, 12% 65%, 4% 17%);
+}
+
+.order-review-shield::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--review-paper);
+  clip-path: inherit;
+}
+
+.order-review-shield::after {
+  content: "";
+  width: 6px;
+  height: 7px;
+  border: solid var(--review-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(42deg);
+}
+
+.order-review-methods ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-content: center;
+  width: min(100%, 284px);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-review-methods li {
+  display: grid;
+  place-items: center;
+}
+
+.order-review-methods img {
+  display: block;
+  width: 100%;
+  height: 42px;
+  object-fit: cover;
+}
+
+.order-review-amounts {
+  display: grid;
+  margin: 0;
+  padding: 3px 16px;
+  border: 1px solid var(--review-border);
+  border-radius: 11px;
+  color: var(--review-muted);
+}
+
+.order-review-amounts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 9px;
+}
+
+.order-review-amounts dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.order-review-total {
+  border-block-start: 1px solid var(--review-border);
+  color: var(--review-ink);
+  font-weight: 900;
+}
+
+.order-review-total strong {
+  font-size: clamp(1.7rem, 5vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.order-review-actions {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px var(--review-padding) 8px;
+  border-block-start: 1px solid var(--review-border);
+}
+
+.order-review-pay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--review-accent);
+  color: var(--review-paper);
+  font: inherit;
+  font-size: 1.18rem;
+  font-weight: 900;
+}
+
+.order-review-pay:disabled {
+  border-color: var(--review-border);
+  background: #ede8f2;
+  color: #594364;
+  cursor: not-allowed;
+}
+
+.order-review-pay-status { font-size: .78rem; }
+.order-review-pay .baynana-checkout-price { font-size: 1.07em; }
+
+.order-review-lock {
+  position: relative;
+  width: 15px;
+  height: 12px;
+  margin-block-start: 5px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+
+.order-review-lock::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 100%;
+  border: 2px solid currentColor;
+  border-block-end: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+.order-review-cancel {
+  padding-inline: 14px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--review-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.baynana-order-review :is(button, a):focus-visible {
+  outline: 2px solid #603380;
+  outline-offset: 3px;
+}

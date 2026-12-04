@@ -24,6 +24,27 @@
     const promise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('تعذر تحميل بيانات حسابك. حاول فتح الدعم مجددًا.'));document.head.append(script)});
     scripts.set(src,promise);promise.catch(()=>scripts.delete(src));return promise;
   }
+  const lazyAdmin = document.body.hasAttribute('data-admin-on-demand');
+  let adminAssets;
+  function loadAdminAssets(){
+    if (!adminAssets) {
+      const styles = [
+        '/css/admin-stats.css?v=20261107-customer-whatsapp-v95',
+        '/css/admin-grants.css?v=20261106-grants'
+      ];
+      for (const href of styles) {
+        const style = document.createElement('link');
+        style.rel = 'stylesheet';
+        style.href = href;
+        document.head.append(style);
+      }
+      adminAssets = Promise.allSettled([
+        loadScript('/js/admin-stats.js?v=20261107-customer-whatsapp-v95'),
+        loadScript('/js/admin-grants.js?v=20261107-home-grants-v85')
+      ]);
+    }
+    return adminAssets;
+  }
   async function currentCustomer(){
     const saved=normalize(localStorage.getItem('playerPhone'));
     if(!saved)return null;
@@ -59,7 +80,13 @@
     showDialog('supportModal');syncCustomerIdentity();
   }
   function openInbox(){
-    authenticated=true;window.dispatchEvent(new CustomEvent('zamn-admin-session',{detail:{active:true}}));$('supportInbox').hidden=false;$('supportLaunch').textContent='رسائل العملاء';
+    authenticated=true;
+    const publish = () => {
+      if (authenticated) window.dispatchEvent(new CustomEvent('zamn-admin-session',{detail:{active:true}}));
+    };
+    if (lazyAdmin) loadAdminAssets().then(publish);
+    else publish();
+    $('supportInbox').hidden=false;$('supportLaunch').textContent='رسائل العملاء';
     refreshInbox().then(()=>{if(!document.body.classList.contains('player-open'))$('supportInbox').scrollIntoView({behavior:'smooth',block:'start'})});clearInterval(pollTimer);pollTimer=setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('player-open'))refreshInbox()},30000);
   }
   async function authenticateOwner(options={}){
