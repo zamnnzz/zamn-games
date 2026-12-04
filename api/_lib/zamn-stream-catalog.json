@@ -142,6 +142,8 @@
   },
   "new-games-offer": {
     "name": "عرض الألعاب الجديدة – ٣ ألعاب بسعر لعبتين",
+    "reviewName": "عرض الألعاب الجديدة",
+    "discountLabel": "ثلاث ألعاب بسعر لعبتين",
     "halalas": 2798,
     "streamProductId": "103ec723-efce-45be-9b68-f151ccfac7b6",
     "games": ["zoom", "million", "guess-person"]

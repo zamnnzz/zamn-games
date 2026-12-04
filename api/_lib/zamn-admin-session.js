@@ -1,5 +1,5 @@
 const { emailDatabase } = require('./baynana-email-database');
-const { matches, readSession, sign } = require('./baynana-email-session');
+const { hasVerifiedCredential, matches, readSession, sign } = require('./baynana-email-session');
 
 const ownerEmail = 'm.o.a.t1427@gmail.com';
 
@@ -12,9 +12,7 @@ async function requireAdmin(req) {
   if (!session || !isAdminAccount(session.id)) throw Error('unauthorized');
   const db = emailDatabase();
   const account = (await db.ref('baynanaEmailAuth/' + session.id).get()).val();
-  const credential = account?.credential;
-  if (!credential || (account.sessionVersion || null) !== session.version ||
-      !matches(credential.proof, sign('baynana-verified:' + session.id + ':' + credential.salt + ':' + credential.hash))) {
+  if (!hasVerifiedCredential(session.id, account?.credential) || (account.sessionVersion || null) !== session.version) {
     throw Error('unauthorized');
   }
   return db;

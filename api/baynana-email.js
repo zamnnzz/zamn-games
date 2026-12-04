@@ -3,7 +3,7 @@ const { promisify } = require('node:util');
 const { emailDatabase } = require('./_lib/baynana-email-database');
 const { emailPurchaseKey, linkedPhone, purchaseRecoveryStatus } = require('./_lib/zamn-library');
 const { isAdminAccount } = require('./_lib/zamn-admin-session');
-const { sign, matches, readSession, isCurrentSession, setSession } = require('./_lib/baynana-email-session');
+const { analyticsAccountId, credentialProof, sign, matches, readSession, isCurrentSession, setSession } = require('./_lib/baynana-email-session');
 
 const scrypt = promisify(crypto.scrypt);
 const minute = 60_000;
@@ -13,10 +13,6 @@ async function passwordHash(id, password, salt) {
   const input = sign('baynana-password:' + id + ':' + password);
   const key = await scrypt(input, salt, 32, { N: 65536, r: 8, p: 2, maxmem: 80 * 1024 * 1024 });
   return key.toString('hex');
-}
-
-function credentialProof(id, { salt, hash }) {
-  return sign('baynana-verified:' + id + ':' + salt + ':' + hash);
 }
 
 function codeHash(id, purpose, challenge, code, credentialHash, name) {
@@ -132,6 +128,7 @@ module.exports = async (req, res) => {
         includeProfileEmail ? accountEmail(db, session.id) : null
       ]);
       if (includeProfileEmail) profile.email = email;
+      if (req.body?.includeAnalyticsId === true) profile.analyticsId = analyticsAccountId(session.id);
       return reply(200, { ...profile, phone, recoveryStatus });
     }
     if (!['register', 'resend', 'verify', 'login', 'reset-send', 'reset-resend', 'reset-verify', 'reset-password'].includes(action)) {

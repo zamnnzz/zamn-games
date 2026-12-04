@@ -1,4 +1,4 @@
-import { getItem, formatTotal } from '/checkout/order-review.js?v=8';
+import { getItem, formatTotal, renderPriceBreakdown } from '/checkout/order-review.js?v=offer-breakdown';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestination, startPayment } from '/checkout/payment-start.js?v=3';
 
 (() => {
@@ -75,7 +75,10 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, purchaseDestinatio
       }
       document.getElementById('product-name').textContent = item.name;
       const price = document.getElementById('price');
-      price.parentElement.hidden = !Number.isInteger(item.halalas);
+      const breakdown = document.getElementById('price-breakdown');
+      const discounted = renderPriceBreakdown(breakdown, item);
+      breakdown.hidden = !discounted;
+      price.parentElement.hidden = !Number.isInteger(item.halalas) || discounted;
       if (!price.parentElement.hidden) price.textContent = formatTotal(item.halalas);
       document.querySelector('.summary').hidden = false;
       if (!returning && params.get('pay') !== '1') {

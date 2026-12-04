@@ -53,9 +53,11 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
 .zamn-review-methods p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .95rem; }
 .zamn-review-methods ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .zamn-review-methods img { display: block; width: clamp(40px, 14vw, 61px); height: 34px; object-fit: cover; }
-.zamn-review-amounts { margin: 0; padding: 0 13px; border: 1px solid var(--zamn-line); border-radius: 12px; color: var(--zamn-muted); }
+.zamn-review-amounts { margin: 0; padding: 0 13px; border: 1px solid var(--zamn-line, #e7def6); border-radius: 12px; color: var(--zamn-muted, #615675); }
 .zamn-review-amounts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-block: 10px; }
-.zamn-review-amounts > div + div { border-block-start: 1px solid var(--zamn-line); color: var(--zamn-ink); font-weight: 900; }
+.zamn-review-amounts > .zamn-review-saving { color: #176240; font-weight: 800; }
+.zamn-review-amounts > .zamn-review-total { border-block-start: 1px solid var(--zamn-line, #e7def6); color: var(--zamn-ink, #25183e); font-weight: 900; }
+.zamn-review-amounts > .zamn-review-original del { text-decoration-thickness: 1.5px; }
 .zamn-review-amounts dd { margin: 0; }
 .zamn-review-amounts strong { font-size: clamp(1.45rem, 6vw, 2rem); }
 .zamn-review-actions { display: grid; justify-items: center; padding: 12px var(--zamn-inset) 6px; border-block-start: 1px solid var(--zamn-line); }
@@ -63,3 +65,14 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
 .zamn-review-pay:hover:enabled { background: #49258e; }
 .zamn-review-pay:disabled { opacity: .72; cursor: wait; }
 .zamn-review-cancel { padding-inline: 14px; font: inherit; color: var(--zamn-muted); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-height: 560px) {
+  .zamn-review-header { padding-block: 8px; }
+  .zamn-review-body { padding-block: 10px; }
+  .zamn-review-details { gap: 10px; }
+  .zamn-review-item { padding-block: 9px; }
+  .zamn-review-methods img { height: 28px; }
+  .zamn-order-review .zamn-review-amounts > div { padding-block: 6px; }
+  .zamn-review-actions { padding-block: 7px 0; }
+  .zamn-review-pay { min-height: 44px; }
+}

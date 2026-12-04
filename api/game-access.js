@@ -3,7 +3,7 @@ const {emailDatabase,purchaseDatabase}=require('./_lib/baynana-email-database');
 const {readSession,isCurrentSession}=require('./_lib/baynana-email-session');
 const {CODES,BUNDLES}=require("./_lib/activation-catalog");
 const {trackingUpdates}=require("./_lib/activation-tracking");
-const {normalizePurchasePhone,requestPhoneRecovery,recoveryRequestRef,linkedPhone,readLibrary}=require("./_lib/zamn-library");
+const {normalizePurchasePhone,requestPhoneRecovery,recoveryRequestRef,readLibrary}=require("./_lib/zamn-library");
 const {sendRecoveryNotification}=require("./_lib/zamn-notifications");
 function digits(v){return String(v||'').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\D/g,'');}
 function reply(res,status,data){res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');res.status(status).end(JSON.stringify(data));}
@@ -66,7 +66,6 @@ module.exports=async function(req,res){
    const limit=await db.ref('activationRateV1/'+id).transaction(v=>{if(v?.bucket===bucket&&v.count>=15)return;return {bucket,count:v?.bucket===bucket?v.count+1:1};});
    if(!limit.committed)return reply(res,429,{ok:false,error:'too_many_attempts'});
    const entered=digits(body.code),bundle=BUNDLES[entered];
-   const owner=await linkedPhone(db,emailId)||'email:'+emailId;
    const gamePath='baynanaEmailPlayers/'+emailId+'/games/';
    let grants;
    if(bundle){
@@ -80,12 +79,11 @@ module.exports=async function(req,res){
     activation={type:'game',id:slug};
    }
    const updates=Object.fromEntries(grants.map(slug=>[gamePath+CODES[slug],true]));
-   const tracking=store?await trackingUpdates(store,owner,[activation],'code'):{};
-   if(store===db) Object.assign(updates,tracking);
-   await db.ref().update(updates);
-   if(store&&store!==db){
-    await store.ref().update(tracking).catch(()=>console.error('activation tracking: store update failed'));
-   }
+   const tracking=await trackingUpdates(db,'email:'+emailId,[activation],'code').catch(()=>{
+    console.error('activation tracking: account receipt unavailable');
+    return {};
+   });
+   await db.ref().update({...updates,...tracking});
   }
   return reply(res,200,{ok:true,...await readLibrary(db,store,emailId),...(activation?{activation}:{})});
  }catch{return reply(res,503,{ok:false,error:'activation_unavailable'});}

@@ -14,6 +14,19 @@ function matches(left, right) {
   return crypto.timingSafeEqual(Buffer.from(left), Buffer.from(right));
 }
 
+function credentialProof(id, { salt, hash }) {
+  return sign('baynana-verified:' + id + ':' + salt + ':' + hash);
+}
+
+function hasVerifiedCredential(id, credential) {
+  return Boolean(credential?.hash && credential?.salt && /^[a-f0-9]{64}$/.test(credential.proof) &&
+    matches(credential.proof, credentialProof(id, credential)));
+}
+
+function analyticsAccountId(id) {
+  return sign('zamn-analytics:' + id);
+}
+
 function readSession(req) {
   const value = (req.headers.cookie || '').split(/;\s*/)
     .find(cookie => cookie.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
@@ -36,4 +49,4 @@ function setSession(res, id, version) {
     '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + (id ? maxAge : 0));
 }
 
-module.exports = { sign, matches, readSession, isCurrentSession, setSession };
+module.exports = { analyticsAccountId, credentialProof, hasVerifiedCredential, sign, matches, readSession, isCurrentSession, setSession };

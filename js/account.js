@@ -69,7 +69,7 @@
   }
 
   const CFG = window.ZAMN_FIREBASE_CONFIG || {};
-  let db=null, firebasePromise=null, phone="", playerName="", accountRevision=0, trialTimer=null, playerTopTimer=null;
+  let db=null, firebasePromise=null, phone="", playerName="", analyticsId=null, accountRevision=0, trialTimer=null, playerTopTimer=null;
   const $ = id => document.getElementById(id);
 
   function loadScript(src){
@@ -129,7 +129,7 @@
       const ref=db.ref("analytics/online/"+visitorId);
       await ref.onDisconnect().remove();
       await ref.set({
-        visitorId, phone:phone||null, playerName:playerName||null,
+        visitorId, phone:phone||null, analyticsId,
         currentGameId:game?.id||null,currentGameName:game?.name||null,
         entryType:entryType||null,lastActivity:firebase.database.ServerValue.TIMESTAMP
       });
@@ -144,7 +144,7 @@
       u[`analytics/gameEntries/${game.id}/count`]=firebase.database.ServerValue.increment(1);
       u[`analytics/gameEntries/${game.id}/lastEntryAt`]=firebase.database.ServerValue.TIMESTAMP;
       u[`analytics/gameEntryLogs/${log.key}`]={
-        gameId:game.id,gameName:game.name,phone:phone||null,playerName:playerName||null,
+        gameId:game.id,gameName:game.name,phone:phone||null,analyticsId,
         entryType,enteredAt:firebase.database.ServerValue.TIMESTAMP
       };
       await db.ref().update(u);
@@ -177,7 +177,7 @@
       sessionStorage.setItem("zamnSessionId",sessionId);
       const ref=db.ref("analytics/sessionEvents/"+sessionId).push();
       await ref.set({
-        visitorId, sessionId, type, phone:phone||null, playerName:playerName||null,
+        visitorId, sessionId, type, phone:phone||null, analyticsId,
         path:location.pathname+location.search,
         title:document.title,
         viewport:Math.round(window.innerWidth||0)+"x"+Math.round(window.innerHeight||0),
@@ -227,13 +227,14 @@
     const timer=setTimeout(()=>controller.abort(),5000);
     try{
       const response=await fetch('/api/baynana-email',{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'session'}),signal:controller.signal
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'session',includeAnalyticsId:true}),signal:controller.signal
       });
       const profile=response.ok?await response.json():null;
       if(revision!==accountRevision||localStorage.getItem("baynanaEmailAccount")!==cached)return;
       if(profile?.account){
         phone=profile.phone||"";
         playerName=profile.name||"";
+        analyticsId=profile.analyticsId||null;
         localStorage.setItem("baynanaEmailAccount",profile.account);
         localStorage.setItem("baynanaEmailPlayerName",playerName);
         if(phone){
@@ -242,6 +243,7 @@
         }
       }else if(response.status===401){
         phone=playerName="";
+        analyticsId=null;
         localStorage.removeItem("baynanaEmailAccount");
         localStorage.removeItem("baynanaEmailPlayerName");
       }
@@ -428,6 +430,7 @@
     window.addEventListener("storage",event=>{
       if(event.key!=="baynanaEmailAccount")return;
       phone=playerName="";
+      analyticsId=null;
       libraryRequest=null;
       updateOwnedCards([]);
       refreshProductAccess();

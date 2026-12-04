@@ -1,7 +1,8 @@
-const {buildActivationStats}=require('./_lib/activation-stats');
+const {ADMIN_GAMES,adminStats,buildAdminStats}=require('./_lib/admin-tracking');
 const {trackingUpdates}=require('./_lib/activation-tracking');
-const {requireAdmin}=require('./_lib/zamn-admin-session');
-const {listRecoveryRequests,recoveryRequestRef,reviewPhoneRecovery}=require('./_lib/zamn-library');
+const {ownerEmail,requireAdmin}=require('./_lib/zamn-admin-session');
+const {hasVerifiedCredential,sign}=require('./_lib/baynana-email-session');
+const {emailPurchaseKey,listRecoveryRequests,normalizePurchasePhone,readLibrary,recoveryRequestRef,reviewPhoneRecovery}=require('./_lib/zamn-library');
 const {dispatchNotification,sendRecoveryNotification}=require('./_lib/zamn-notifications');
 const crypto = require('crypto');
 const admin = require('firebase-admin');
@@ -83,52 +84,6 @@ function requireOwner(req, key) {
   if (data.phone !== OWNER_PHONE || !Number.isFinite(data.expires) || data.expires < Date.now()) throw Error('unauthorized');
   return data;
 }
-const ADMIN_GAMES = [{"id":1,"slug":"horof-bell","name":"لعبة حروف","path":"/hrof","code":"1950"},{"id":3,"slug":"photos-1","name":"تحدي الصور","path":"/thdi","code":"116677"},{"id":7,"slug":"fawazeer","name":"فوازير","path":"/fwzr","code":"20026"},{"id":8,"slug":"guess-link","name":"خمن الرابط","path":"/link","code":"20066"},{"id":6,"slug":"family-feud","name":"فاميلي فيود","path":"/family","code":"19009"},{"id":9,"slug":"alatrash","name":"مين الأطرش في الزفة","path":"/atrsh","code":"140004"},{"id":10,"slug":"top-ten","name":"لعبة توب تن","path":"/top10","code":"119900"},{"id":11,"slug":"mn-ana","name":"لعبة من أنا؟","path":"/mnana","code":"191909"},{"id":12,"slug":"aljawab-almajhool","name":"لعبة الجواب المجهول","path":"/aljawab","code":"109010"},{"id":13,"slug":"guess-person","name":"خمن الشخصية","path":"/guess-person","code":"203040"},{"id":14,"slug":"million","name":"من سيربح المليون","path":"/million","code":"506070"},{"id":15,"slug":"zoom","name":"لعبة زوم","path":"/zoom","code":"224433"}];
-function buildAdminStats(data, now=Date.now()) {
- const dayFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'});
- const dayKey=at=>dayFormatter.format(new Date(at));
- const todayKey=dayKey(now),today=Date.parse(todayKey+'T00:00:00+03:00'),week=today-6*86400000,month=Date.parse(todayKey.slice(0,7)+'-01T00:00:00+03:00');
- const metric=()=>({total:0,today:0,week:0,month:0,lastAt:null});
- const increment=(m,at)=>{if(!Number.isFinite(at)||at<=0||at>now+300000)return;m.total++;if(at>=today)m.today++;if(at>=week)m.week++;if(at>=month)m.month++;m.lastAt=Math.max(m.lastAt||0,at);};
- const views=metric(),plays=metric(),visitors={today:new Set(),week:new Set(),month:new Set()};
- const gameRows=ADMIN_GAMES.map(g=>({id:g.id,slug:g.slug,name:g.name,path:g.path,views:metric(),plays:metric(),owners:0}));
- const byId=new Map(gameRows.map(g=>[String(g.id),g])),byPath=new Map(gameRows.map(g=>[g.path,g]));
- const customers=new Map();
- for(const [number,v]of Object.entries(data.customers||{})){
-  if(!/^\d{10,15}$/.test(number)||!v||typeof v!=='object')continue;
-  const keys=v.games||{},owned=ADMIN_GAMES.filter(g=>keys[g.code]===true);
-  if((keys['1850']||keys['17007'])&&!owned.some(g=>g.slug==='photos-1'))owned.push(ADMIN_GAMES.find(g=>g.slug==='photos-1'));
-  const isAdmin='+'+number===OWNER_PHONE;
-  if(!isAdmin)owned.forEach(g=>{byId.get(String(g.id)).owners++});
-  customers.set(number,{phone:number,name:String(v.name||'لاعب').slice(0,100),isAdmin,ownedGames:owned.map(g=>({slug:g.slug,name:g.name})),ownedCount:owned.length,views:metric(),plays:metric(),lastVisit:Number(v.lastLogin)||null,gameActivity:{}});
- }
- const days=Array.from({length:14},(_,i)=>({day:dayKey(today-(13-i)*86400000),views:0,plays:0}));const dayMap=new Map(days.map(d=>[d.day,d]));
- for(const session of Object.values(data.sessions||{}))for(const event of Object.values(session||{})){
-  if(!event||!['pageview','navigation'].includes(event.type))continue;
-  const at=Number(event.at);if(!Number.isFinite(at)||at<=0||at>now+300000)continue;
-  const p=String(event.phone||'');if('+'+p===OWNER_PHONE)continue;
-  increment(views,at);const visitor=String(event.visitorId||event.sessionId||'');if(visitor){if(at>=today)visitors.today.add(visitor);if(at>=week)visitors.week.add(visitor);if(at>=month)visitors.month.add(visitor);}
-  const day=dayMap.get(dayKey(at));if(day)day.views++;
-  const path=String(event.path||'').split('?')[0].replace(/\/$/,'')||'/';const game=byPath.get(path)||gameRows.find(g=>path==='/game/'+g.slug);if(game)increment(game.views,at);
-  const customer=customers.get(p);if(customer){increment(customer.views,at);customer.lastVisit=Math.max(customer.lastVisit||0,at);}
- }
- for(const entry of Object.values(data.entries||{})){
-  if(!entry||'+'+String(entry.phone||'')===OWNER_PHONE)continue;
-  const at=Number(entry.enteredAt);if(!Number.isFinite(at)||at<=0||at>now+300000)continue;
-  increment(plays,at);const game=byId.get(String(entry.gameId));if(game)increment(game.plays,at);
-  const day=dayMap.get(dayKey(at));if(day)day.plays++;
-  const customer=customers.get(String(entry.phone||''));if(customer){increment(customer.plays,at);customer.lastVisit=Math.max(customer.lastVisit||0,at);if(game){const v=customer.gameActivity[game.slug]||={name:game.name,count:0,lastAt:null};v.count++;v.lastAt=Math.max(v.lastAt||0,at);}}
- }
- // Legacy counters can include older entries than the bounded detailed log.
- for(const g of gameRows){const legacy=data.totals?.[String(g.id)];g.recordedPlayCount=Math.max(g.plays.total,Number(legacy?.count)||0);}
- const online=Object.values(data.online||{}).filter(v=>v&&'+'+String(v.phone||'')!==OWNER_PHONE&&Number(v.lastActivity)>=now-300000).length;
- const list=[...customers.values()].sort((a,b)=>(b.lastVisit||0)-(a.lastVisit||0));
- return {activations:buildActivationStats(data.activations,data.customers||{},ADMIN_GAMES,now,OWNER_PHONE),generatedAt:now,timeZone:'Asia/Riyadh',periods:{today,week,month},views,plays,uniqueVisitors:Object.fromEntries(Object.entries(visitors).map(([k,v])=>[k,v.size])),online,customerCount:list.filter(c=>!c.isAdmin).length,totalOwnerships:list.filter(c=>!c.isAdmin).reduce((n,c)=>n+c.ownedCount,0),customers:list,games:gameRows,days,coverage:{sessions:Object.keys(data.sessions||{}).length,playEntries:Object.keys(data.entries||{}).length,limited:Object.keys(data.sessions||{}).length>=5000||Object.keys(data.entries||{}).length>=50000,customerViewsFrom:'إحصاءات زيارات العميل مرتبطة برقمه تبدأ بعد هذا التحديث؛ آخر دخول وتشغيل سابق متاحان حسب السجل.'}};
-}
-async function adminStats(db){
- const [customers,sessions,entries,totals,online,activations]=await Promise.all([db.ref('customers').get(),db.ref('analytics/sessionEvents').orderByKey().limitToLast(5000).get(),db.ref('analytics/gameEntryLogs').orderByKey().limitToLast(50000).get(),db.ref('analytics/gameEntries').get(),db.ref('analytics/online').get(),db.ref('activationReceiptsV1').get()]);
- return buildAdminStats({customers:customers.val(),sessions:sessions.val(),entries:entries.val(),totals:totals.val(),online:online.val(),activations:activations.val()});
-}
 
 async function manageCustomerGames(db, body) {
  const number=phone(body.phone);
@@ -147,6 +102,33 @@ async function manageCustomerGames(db, body) {
  await db.ref().update(updates);
  games.find(g=>g.slug===game.slug).owned=body.enabled;
  return {status:200,ok:true,customer:{phone:number,name:String(customer.name||'لاعب').slice(0,100)},games};
+}
+
+async function manageEmailCustomerGames(accounts, store, body) {
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!emailPurchaseKey(email)) return {status:422, error:'invalid_email'};
+  const id = sign('email:' + email);
+  const account = (await accounts.ref('baynanaEmailAuth/' + id).get()).val();
+  if (!hasVerifiedCredential(id, account?.credential)) return {status:404, error:'email_account_not_found'};
+
+  const {games: owned} = await readLibrary(accounts, store, id);
+  const games = ADMIN_GAMES.map(({slug,name}) => ({slug, name, owned:owned.includes(slug)}));
+  if (body.action === 'set-customer-game') {
+    const game = ADMIN_GAMES.find(entry => entry.slug === body.slug);
+    if (!game || body.enabled !== true) return {status:422, error:'invalid_game'};
+    if (!owned.includes(game.slug)) {
+      const at = Date.now();
+      const audit = sign('zamn-admin-game:' + id + ':' + game.slug);
+      const tracking = await trackingUpdates(accounts, 'email:' + id, [{type:'game',id:game.slug}], 'admin', at);
+      await accounts.ref().update({
+        ...tracking,
+        ['baynanaEmailPlayers/' + id + '/games/' + game.code]:true,
+        ['adminGameChangesV1/' + audit]:{admin:ownerEmail,accountId:id,slug:game.slug,enabled:true,at}
+      });
+      games.find(entry => entry.slug === game.slug).owned = true;
+    }
+  }
+  return {status:200, ok:true, customer:{email,name:String(account.name || 'لاعب').slice(0,100)}, games};
 }
 
 module.exports = async function support(req, res) {
@@ -173,7 +155,7 @@ module.exports = async function support(req, res) {
         return reply(res, 200, {ok:true, ...await listRecoveryRequests(accounts, after)});
       }
       if (req.query?.action === 'session') return reply(res, 200, { ok: true });
-      if (req.query?.action === 'stats') return reply(res, 200, { ok: true, stats: await adminStats(db) });
+      if (req.query?.action === 'stats') return reply(res, 200, { ok: true, stats: await adminStats(db, accounts) });
       if (req.query?.action === 'visitor-sessions') {
         const limit = [20,50,100].includes(Number(req.query?.limit)) ? Number(req.query.limit) : 20;
         const snapshot = await db.ref('analytics/sessionEvents').orderByKey().limitToLast(limit).get();
@@ -202,8 +184,9 @@ module.exports = async function support(req, res) {
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return reply(res, 400, { error: 'invalid_json' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(res, 400, { error: 'invalid_json' });
     if(req.method==='POST'&&['customer-games','set-customer-game'].includes(body.action)){
-      await requireAdmin(req);
-      const result=await manageCustomerGames(db,body);const {status,...data}=result;
+      const accounts = await requireAdmin(req);
+      const result = Object.hasOwn(body,'email') ? await manageEmailCustomerGames(accounts,db,body) : await manageCustomerGames(db,body);
+      const {status,...data}=result;
       return reply(res,status,data);
     }
     if (req.method === 'POST' && body.action === 'baynana-report') {
@@ -285,8 +268,9 @@ module.exports = async function support(req, res) {
       return reply(res, 200, { ok: true });
     }
     if (body.website) return reply(res, 200, { ok: true });
-    const name = String(body.name || '').trim(), number = phone(body.phone), message = String(body.message || '').trim();
-    if (!name || name.length > 80 || !/^[1-9]\d{9,14}$/.test(number) || message.length < 5 || message.length > 2000) return reply(res, 422, { error: 'invalid_fields' });
+    const name = String(body.name || '').trim(), number = normalizePurchasePhone(body.phone), message = String(body.message || '').trim();
+    if (!number) return reply(res, 422, { error: 'invalid_contact_phone' });
+    if (!name || name.length > 80 || message.length < 5 || message.length > 2000) return reply(res, 422, { error: 'invalid_fields' });
     const now = Date.now();
     const fingerprint = crypto.createHmac('sha256', key).update(number + '\0' + message.normalize('NFC').replace(/\s+/g, ' ')).digest('hex');
     const phoneHash = crypto.createHmac('sha256', key).update('phone:' + number).digest('hex');

@@ -181,11 +181,13 @@ function verifiedInvoiceAmount(invoice, expectedHalalas, productId) {
   return hasCoupon && priceInHalalas(invoice.original_amount) === expectedHalalas ? total : null;
 }
 
-function purchaseUpdates(invoiceId, account, slug, halalas) {
+function purchaseUpdates(invoiceId, account, slug, halalas, activatedAt) {
   const gameCodes = (catalog[slug].games || bundles.get(slug)?.games || [slug]).map(game => CODES[game]);
   if (!gameCodes.length || gameCodes.some(code => !code)) return null;
   const accountPath = `baynanaEmailPlayers/${account}`;
-  const updates = { [`${accountPath}/zamnStreamPurchases/${invoiceId}`]: { gameCodes, product: slug, halalas, currency: 'SAR' } };
+  const purchase = { gameCodes, product: slug, halalas, currency: 'SAR' };
+  if (activatedAt) purchase.activatedAt = activatedAt;
+  const updates = { [`${accountPath}/zamnStreamPurchases/${invoiceId}`]: purchase };
   for (const code of gameCodes) updates[`${accountPath}/games/${code}`] = true;
   return updates;
 }
@@ -196,7 +198,7 @@ async function settle(db, orderId, order, invoice) {
       (order.consumerId && invoice.organization_consumer_id !== order.consumerId)) return false;
   const paidHalalas = verifiedInvoiceAmount(invoice, order.halalas, order.productId);
   if (paidHalalas === null) return false;
-  const updates = purchaseUpdates(invoice.id, order.account, order.slug, paidHalalas);
+  const updates = purchaseUpdates(invoice.id, order.account, order.slug, paidHalalas, Date.now());
   if (!updates) return false;
   // A single update and deterministic keys make browser returns and duplicate webhooks safe together.
   updates[`zamnStreamOrdersV1/${orderId}/invoiceId`] = invoice.id;
@@ -215,13 +217,14 @@ async function settleShared(db, config, slug, invoice) {
   const account = sign('email:' + normalized);
   const auth = (await db.ref(`baynanaEmailAuth/${account}`).get()).val();
   if (!auth?.verifiedAt || auth.email !== normalized) return;
-  const updates = purchaseUpdates(invoice.id, account, slug, paidHalalas);
-  if (!updates) return;
   // Keep a shared invoice with its first verified recipient even if the payer's contact changes later.
+  const activatedAt = Date.now();
   const reservation = await db.ref(`zamnStreamSharedInvoicesV1/${invoice.id}`)
-    .transaction(current => current ?? { account, slug });
-  if (reservation.snapshot.val()?.account !== account || reservation.snapshot.val()?.slug !== slug) return;
-  await db.ref().update(updates);
+    .transaction(current => current ?? { account, slug, activatedAt });
+  const registered = reservation.snapshot.val();
+  if (registered?.account !== account || registered?.slug !== slug) return;
+  const updates = purchaseUpdates(invoice.id, account, slug, paidHalalas, registered.activatedAt);
+  if (updates) await db.ref().update(updates);
 }
 
 async function webhook(request, config, getDb) {
@@ -256,10 +259,16 @@ export default {
       const config = savedConfig?.origin === url.origin ? savedConfig : null;
       if (request.method === 'GET') {
         const products = config ? Object.keys(catalog).filter(slug => usesStream(slug, config)) : [];
-        const summaries = Object.fromEntries(Object.entries(catalog).map(([slug, item]) => [slug, {
-          name: item.name, halalas: item.halalas, games: (item.games || bundles.get(slug)?.games)?.length,
-          provider: usesStream(slug, config) ? 'stream' : 'store'
-        }]));
+        const summaries = Object.fromEntries(Object.entries(catalog).map(([slug, item]) => {
+          const games = item.games || bundles.get(slug)?.games;
+          const originalHalalas = item.discountLabel && games?.reduce((total, game) => total + (catalog[game]?.halalas ?? NaN), 0);
+          const discount = Number.isSafeInteger(originalHalalas) && originalHalalas > item.halalas
+            ? { label: item.discountLabel, originalHalalas } : undefined;
+          return [slug, {
+            name: item.reviewName || item.name, halalas: item.halalas, games: games?.length,
+            provider: usesStream(slug, config) ? 'stream' : 'store', discount
+          }];
+        }));
         return reply({ products, catalog: summaries });
       }
       if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);

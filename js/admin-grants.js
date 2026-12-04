@@ -1,47 +1,159 @@
-(()=>{
- 'use strict';
- function init(){
-  const home=document.getElementById('homeMain');if(!home)return;
-  const anchor=home.querySelector('#supportInbox');
-  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
-  const panel=el('section');panel.id='zamnAdminGrants';panel.className='admin-grants';panel.hidden=true;
-  const title=el('h2','إدارة ألعاب العملاء'),form=el('form'),label=el('label','رقم جوال العميل'),input=el('input'),search=el('button','بحث');
-  input.type='tel';input.inputMode='tel';input.autocomplete='off';input.id='adminGrantPhone';input.placeholder='05xxxxxxxx';input.required=true;label.htmlFor=input.id;
-  search.type='submit';form.append(label,input,search);
-  const notice=el('p');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
-  const result=el('div');panel.append(title,el('p','ابحث برقم العميل، ثم اختر اللعبة وفعّلها أو أزلها من حسابه.'),form,notice,result);if(anchor)anchor.before(panel);else home.prepend(panel);
-  let active=false,version=0,current=null,busy=false,timer;
-  const normalize=v=>{let n=String(v).replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(/^05\d{8}$/.test(n))n='966'+n.slice(1);if(/^5\d{8}$/.test(n))n='966'+n;return n};
-  async function api(body){
-   const response=await fetch('/api/support',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-   const data=await response.json();if(!response.ok||!data.ok)throw Error(({unauthorized:'انتهت جلسة الإدارة، سجّل الدخول مجددًا.',customer_not_found:'هذا الرقم غير مسجل في الموقع.',invalid_phone:'أدخل رقم جوال صحيحًا.',invalid_game:'اختر لعبة صحيحة.'})[data.error]||'تعذر إتمام الطلب، حاول مجددًا.');return data;
+(() => {
+  'use strict';
+
+  function init() {
+    const home = document.getElementById('homeMain');
+    if (!home) return;
+    const make = (tag, text) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      return node;
+    };
+    const panel = make('section');
+    panel.id = 'zamnAdminGrants';
+    panel.className = 'admin-grants';
+    panel.hidden = true;
+
+    const form = make('form');
+    const modeLabel = make('label', 'البحث عن العميل');
+    const mode = make('select');
+    modeLabel.htmlFor = mode.id = 'adminGrantMode';
+    for (const [value, title] of [['email','بالبريد الإلكتروني'],['phone','برقم الجوال']]) {
+      const option = make('option', title);
+      option.value = value;
+      mode.append(option);
+    }
+    mode.style.width = 'auto';
+    mode.style.margin = '0';
+
+    const label = make('label');
+    const input = make('input');
+    label.htmlFor = input.id = 'adminGrantIdentity';
+    input.autocomplete = 'off';
+    input.required = true;
+    const search = make('button','بحث');
+    search.type = 'submit';
+    form.append(modeLabel,mode,label,input,search);
+
+    const notice = make('p');
+    notice.setAttribute('role','status');
+    const result = make('div');
+    panel.append(make('h2','إدارة ألعاب العملاء'), form, notice, result);
+    const inbox = home.querySelector('#supportInbox');
+    if (inbox) inbox.before(panel);
+    else home.append(panel);
+
+    const messages = {
+      unauthorized:'انتهت جلسة الإدارة. سجّل الدخول مرة ثانية.',
+      invalid_email:'أدخل بريدًا إلكترونيًا صحيحًا.',
+      email_account_not_found:'ما لقينا حساب زامن موثّقًا بهذا الإيميل.',
+      customer_not_found:'هذا الرقم غير مسجل في الموقع.',
+      invalid_phone:'أدخل رقم جوال صحيحًا.',
+      invalid_game:'اختر لعبة صحيحة.'
+    };
+    let active = false;
+    let version = 0;
+    let saving = false;
+
+    function reset() {
+      version++;
+      notice.textContent = '';
+      result.replaceChildren();
+    }
+    function configure() {
+      reset();
+      const email = mode.value === 'email';
+      label.textContent = email ? 'إيميل العميل' : 'رقم جوال العميل';
+      input.type = email ? 'email' : 'tel';
+      input.maxLength = email ? 254 : 32;
+      input.placeholder = email ? 'name@example.com' : '05xxxxxxxx';
+      input.value = '';
+    }
+
+    function render({ customer, games }, selected) {
+      result.replaceChildren();
+      const byEmail = Boolean(customer.email);
+      const identity = byEmail ? {email:customer.email} : {phone:customer.phone};
+      const contact = make('bdi', byEmail ? customer.email : '+' + customer.phone);
+      contact.dir = 'ltr';
+      const gameLabel = make('label','اللعبة');
+      const select = make('select');
+      gameLabel.htmlFor = select.id = 'adminGrantGame';
+      for (const game of games) {
+        const option = make('option', game.name + (game.owned ? ' — مملوكة' : ''));
+        option.value = game.slug;
+        select.append(option);
+      }
+      if (selected) select.value = selected;
+      const grant = make('button', byEmail ? 'إضافة اللعبة' : 'تفعيل اللعبة');
+      const revoke = make('button','إزالة اللعبة');
+      grant.type = revoke.type = 'button';
+      revoke.className = 'admin-grants-remove';
+      revoke.hidden = byEmail;
+      const state = make('p');
+      function sync() {
+        const game = games.find(entry => entry.slug === select.value);
+        grant.disabled = saving || game.owned;
+        revoke.disabled = saving || !game.owned;
+        state.textContent = game.owned ? 'اللعبة موجودة في حساب العميل.' : '';
+      }
+
+      async function change(enabled) {
+        if (saving || !active) return;
+        const game = games.find(entry => entry.slug === select.value);
+        const requested = ++version;
+        saving = mode.disabled = input.disabled = search.disabled = select.disabled = true;
+        sync();
+        notice.textContent = 'جارٍ حفظ التعديل…';
+        try {
+          const updated = await window.ZamnSupport.request('POST',{action:'set-customer-game',...identity,slug:game.slug,enabled});
+          if (version !== requested || !active) return;
+          saving = false;
+          render(updated, game.slug);
+          notice.textContent = enabled
+            ? 'تمت إضافة ' + game.name + ' إلى حساب ' + customer.name + '.'
+            : 'تمت إزالة ' + game.name + ' من حساب ' + customer.name + '.';
+          window.dispatchEvent(new CustomEvent('zamn-admin-games-changed'));
+        } catch (error) {
+          if (version === requested && active) notice.textContent = messages[error.code] || error.message;
+        } finally {
+          saving = mode.disabled = input.disabled = search.disabled = select.disabled = false;
+          sync();
+        }
+      }
+
+      select.addEventListener('change',sync);
+      grant.addEventListener('click',()=>change(true));
+      revoke.addEventListener('click',()=>change(false));
+      result.append(make('h3',customer.name),contact,gameLabel,select,state,grant,revoke);
+      sync();
+    }
+
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if (!active || saving) return;
+      reset();
+      const requested = version;
+      notice.textContent = 'جارٍ البحث…';
+      try {
+        const data = await window.ZamnSupport.request('POST',{action:'customer-games',[mode.value]:input.value});
+        if (version !== requested || !active) return;
+        notice.textContent = '';
+        render(data);
+      } catch (error) {
+        if (version === requested && active) notice.textContent = messages[error.code] || error.message;
+      }
+    });
+    mode.addEventListener('change',configure);
+    input.addEventListener('input',reset);
+    window.addEventListener('zamn-admin-session',event=>{
+      active = event.detail?.active === true;
+      panel.hidden = !active;
+      if (!active) configure();
+    });
+    configure();
   }
-  function render(data){
-   current=data;result.replaceChildren();
-   result.append(el('h3',data.customer.name));const number=el('p','+'+data.customer.phone);number.dir='ltr';result.append(number);
-   const gameLabel=el('label','اللعبة'),select=el('select');select.id='adminGrantGame';gameLabel.htmlFor=select.id;
-   data.games.forEach(g=>{const option=el('option',g.name+(g.owned?' — مفعّلة':' — غير مفعّلة'));option.value=g.slug;select.append(option)});
-   const state=el('p'),actions=el('div'),grant=el('button','تفعيل اللعبة'),revoke=el('button','إزالة اللعبة');revoke.className='admin-grants-remove';grant.type=revoke.type='button';
-   const sync=()=>{const g=data.games.find(g=>g.slug===select.value);state.textContent=g.owned?'اللعبة مفعّلة لهذا العميل':'اللعبة غير مفعّلة لهذا العميل';grant.disabled=busy||g.owned;revoke.disabled=busy||!g.owned};select.onchange=sync;
-   async function change(enabled){
-    if(busy||!active||!current)return;
-    const g=data.games.find(g=>g.slug===select.value),v=++version;busy=true;input.disabled=search.disabled=select.disabled=true;sync();notice.textContent='جارٍ حفظ التعديل…';
-    try{const updated=await api({action:'set-customer-game',phone:data.customer.phone,slug:g.slug,enabled});if(v!==version||!active)return;busy=false;render(updated);result.querySelector('select').value=g.slug;result.querySelector('select').dispatchEvent(new Event('change'));notice.textContent=(enabled?'تم تفعيل ':'تم إزالة ')+g.name+(enabled?' لـ ':' من حساب ')+data.customer.name;window.dispatchEvent(new CustomEvent('zamn-admin-games-changed'));}
-    catch(error){if(v===version&&active)notice.textContent=error.message;}
-    finally{busy=false;input.disabled=search.disabled=select.disabled=false;sync();}
-   }
-   grant.onclick=()=>change(true);revoke.onclick=()=>change(false);actions.append(grant,revoke);result.append(gameLabel,select,state,actions);sync();
-  }
-  async function lookup(){
-   clearTimeout(timer);if(!active||busy)return;
-   const number=normalize(input.value),v=++version;current=null;result.replaceChildren();
-   if(!/^[1-9]\d{9,14}$/.test(number)){notice.textContent='أدخل رقم جوال صحيحًا.';return;}
-   notice.textContent='جارٍ البحث…';
-   try{const data=await api({action:'customer-games',phone:number});if(v!==version||!active)return;notice.textContent='';render(data)}catch(error){if(v===version&&active)notice.textContent=error.message}
-  }
-  form.onsubmit=e=>{e.preventDefault();lookup()};
-  input.oninput=()=>{++version;current=null;result.replaceChildren();notice.textContent='';clearTimeout(timer);if(/^[1-9]\d{9,14}$/.test(normalize(input.value)))timer=setTimeout(lookup,500)};
-  window.addEventListener('zamn-admin-session',e=>{active=!!e.detail?.active;panel.hidden=!active;++version;clearTimeout(timer);current=null;result.replaceChildren();notice.textContent='';if(!active)input.value=''});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init);
+  else init();
 })();

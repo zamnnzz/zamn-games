@@ -12,6 +12,31 @@ export function formatTotal(halalas) {
   return amount.format(halalas / 100);
 }
 
+export function renderPriceBreakdown(summary, item) {
+  summary.replaceChildren();
+  if (!Number.isInteger(item.halalas)) return false;
+  const { discount, halalas } = item;
+  const hasDiscount = typeof discount?.label === 'string' && Number.isSafeInteger(discount.originalHalalas) && discount.originalHalalas > halalas;
+  const rows = hasDiscount
+    ? [
+      { label: 'السعر قبل الخصم', value: discount.originalHalalas, kind: 'original' },
+      { label: `خصم ${discount.label}`, value: discount.originalHalalas - halalas, kind: 'saving' }
+    ]
+    : [{ label: item.games ? 'سعر الباقة' : 'سعر اللعبة', value: halalas }];
+  rows.push({ label: 'المبلغ الإجمالي', value: halalas, kind: 'total' });
+
+  for (const { label, value, kind } of rows) {
+    const row = document.createElement('div');
+    const tag = kind === 'original' ? 'del' : kind === 'total' ? 'strong' : 'span';
+    if (kind) row.className = `zamn-review-${kind}`;
+    row.innerHTML = `<dt></dt><dd><${tag} class="zamn-review-price" dir="ltr">${currency}<bdi></bdi></${tag}></dd>`;
+    row.querySelector('dt').textContent = label;
+    row.querySelector('bdi').textContent = (kind === 'saving' ? '−' : '') + formatTotal(value);
+    summary.append(row);
+  }
+  return hasDiscount;
+}
+
 export async function getItem(params) {
   const [slug] = params.getAll('product');
   if (!slug || params.getAll('product').length !== 1) return;
@@ -30,7 +55,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=3';
+    sheet.href = '/checkout/order-review.css?v=offer-breakdown';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -54,7 +79,7 @@ function createReview() {
       <div class="zamn-review-details" data-review-details hidden>
         <div class="zamn-review-item">
           <div><p data-review-type></p><h3 data-review-name></h3></div>
-          <span class="zamn-review-price" dir="ltr" data-review-amount>${currency}<bdi data-review-total></bdi></span>
+          <span class="zamn-review-price" dir="ltr" data-review-item-price>${currency}<bdi data-review-total></bdi></span>
         </div>
         <div class="zamn-review-methods">
           <p><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22s7-3 7-8V6l-7-3-7 3v8c0 5 7 8 7 8Z"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg> دفع آمن ومشفّر</p>
@@ -65,10 +90,7 @@ function createReview() {
             <li><img src="${marks}/visa.svg" alt="Visa" width="62" height="36"></li>
           </ul>
         </div>
-        <dl class="zamn-review-amounts" data-review-amount>
-          <div><dt data-review-price-label></dt><dd><span class="zamn-review-price" dir="ltr">${currency}<bdi data-review-total></bdi></span></dd></div>
-          <div><dt>المبلغ الإجمالي</dt><dd><strong class="zamn-review-price" dir="ltr">${currency}<bdi data-review-total></bdi></strong></dd></div>
-        </dl>
+        <dl class="zamn-review-amounts" data-review-amount></dl>
       </div>
     </div>
     <footer class="zamn-review-actions">
@@ -114,10 +136,11 @@ export async function showOrderReview(url) {
       ? item.games === 2 ? 'لعبتان' : `${quantity.format(item.games)} ألعاب`
       : priced ? 'لعبة من ألعاب زامن' : 'عرض ألعاب زامن';
     review.querySelector('[data-review-name]').textContent = item.name;
-    review.querySelector('[data-review-price-label]').textContent = item.games ? 'سعر الباقة' : 'سعر اللعبة';
     review.querySelector('[data-stream-marks]').hidden = item.provider !== 'stream';
     review.querySelector('[data-pay-label]').textContent = priced ? 'ادفع' : 'انتقل للدفع';
     review.querySelectorAll('[data-review-amount]').forEach(element => { element.hidden = !priced; });
+    const discounted = renderPriceBreakdown(review.querySelector('.zamn-review-amounts'), item);
+    review.querySelector('[data-review-item-price]').hidden = !priced || discounted;
     review.querySelectorAll('[data-review-total]').forEach(element => { element.textContent = priced ? formatTotal(item.halalas) : ''; });
     url.searchParams.set('pay', '1');
     pay.onclick = async () => {

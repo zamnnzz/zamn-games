@@ -9,9 +9,10 @@
   <title>الدفع | ألعاب زامن</title>
   <link rel="icon" href="/favicon-64.png">
   <link rel="stylesheet" href="/css/tajawal-local.css?v=12-stable">
-  <link rel="stylesheet" href="/checkout/checkout.css?v=2">
+  <link rel="stylesheet" href="/checkout/checkout.css?v=offer-breakdown">
+  <link rel="stylesheet" href="/checkout/order-review.css?v=offer-breakdown">
   <script defer src="/js/games.js"></script>
-  <script type="module" src="/checkout/checkout.js?v=10"></script>
+  <script type="module" src="/checkout/checkout.js?v=offer-breakdown"></script>
 </head>
 <body>
   <main>
@@ -23,6 +24,7 @@
     <section class="summary" aria-label="ملخّص الطلب" hidden>
       <h2 id="product-name"></h2>
       <p class="price" dir="ltr"><span role="img" aria-label="ريال سعودي"></span><bdi id="price"></bdi></p>
+      <dl class="zamn-review-amounts" id="price-breakdown" hidden></dl>
     </section>
     <section class="payment" aria-label="الدفع">
       <p id="status" role="status" aria-live="polite">جارٍ تحميل تفاصيل الدفع…</p>
