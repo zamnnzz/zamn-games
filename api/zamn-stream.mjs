@@ -174,9 +174,10 @@ function verifiedInvoiceAmount(invoice, expectedHalalas, productId) {
   if (!item || Number(item.quantity) !== 1 || (productId && item.product_id !== productId)) return null;
   if (total === expectedHalalas) return total;
 
-  // Stream reports the subtotal before coupons separately from the final amount charged.
-  const hasCoupon = [invoice.coupons, item.coupons].some(coupons =>
-    Array.isArray(coupons) && coupons.some(coupon => uuid(coupon?.coupon_id)));
+  // Stream can include coupons in the calculation metadata for the invoice or its item.
+  const hasCoupon = [invoice, item].some(source =>
+    [source.coupon_calculation_metadata?.coupons, source.coupons].some(coupons =>
+      Array.isArray(coupons) && coupons.some(coupon => uuid(coupon?.coupon_id))));
   return hasCoupon && priceInHalalas(invoice.original_amount) === expectedHalalas ? total : null;
 }
 
