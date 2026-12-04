@@ -1,6 +1,6 @@
 const { buildActivationStats } = require('./activation-stats');
-const { analyticsAccountId, hasVerifiedCredential } = require('./baynana-email-session');
-const { isAdminAccount } = require('./zamn-admin-session');
+const { analyticsAccountId, hasVerifiedCredential, sign } = require('./baynana-email-session');
+const { isAdminAccount, ownerEmail } = require('./zamn-admin-session');
 const { emailPurchaseKey, normalizePurchasePhone } = require('./zamn-library');
 
 const ownerPhone = '966591216299';
@@ -9,11 +9,105 @@ const ADMIN_GAMES = [{"id":1,"slug":"horof-bell","name":"لعبة حروف","pat
 const timeZone = 'Asia/Riyadh';
 const dayFormatter = new Intl.DateTimeFormat('en-CA', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'});
 const dayKey = at => dayFormatter.format(new Date(at));
+const startOfDay = at => Date.parse(dayKey(at)+'T00:00:00+03:00');
 const metric = () => ({total:0,today:0,week:0,month:0,lastAt:null});
 
 function verifiedAccounts(entries) {
   return Object.entries(entries || {}).filter(([id, account]) =>
     /^[a-f0-9]{64}$/.test(id) && hasVerifiedCredential(id, account?.credential));
+}
+
+function storeSessions(store) {
+  return store.ref('analytics/sessionEvents').orderByKey().limitToLast(5000);
+}
+
+function buildCustomerSuggestions(entries, sessions, now = Date.now()) {
+  const today = startOfDay(now);
+  const isToday = at => Number(at) >= today && Number(at) <= now;
+  const visited = new Map();
+  for (const session of Object.values(sessions || {})) {
+    for (const event of Object.values(session || {})) {
+      if (!event?.analyticsId || !['pageview', 'navigation'].includes(event.type) || !isToday(event.at)) continue;
+      visited.set(event.analyticsId, Math.max(visited.get(event.analyticsId) || 0, Number(event.at)));
+    }
+  }
+
+  const suggestions = [];
+  for (const [id, account] of verifiedAccounts(entries)) {
+    const email = typeof account.email === 'string' ? account.email.trim().toLowerCase() : '';
+    if (!emailPurchaseKey(email) || sign('email:'+email) !== id || isAdminAccount(id)) continue;
+    const registeredToday = isToday(account.verifiedAt);
+    const lastVisit = Math.max(
+      isToday(account.lastLogin) ? Number(account.lastLogin) : 0,
+      visited.get(analyticsAccountId(id)) || 0
+    );
+    if (!registeredToday && !lastVisit) continue;
+    suggestions.push({email, name:String(account.name || 'لاعب').slice(0,100), registeredToday,
+      at:Math.max(registeredToday ? Number(account.verifiedAt) : 0, lastVisit)});
+  }
+  return suggestions.sort((a,b)=>b.at-a.at).map(({at,...customer})=>customer);
+}
+
+async function customerSuggestions(store, accounts) {
+  const [entries,sessions] = await Promise.all([accounts.ref('baynanaEmailAuth').get(),storeSessions(store).get()]);
+  return buildCustomerSuggestions(entries.val(),sessions.val());
+}
+
+const onlineGames = new Map(ADMIN_GAMES.map(game => [String(game.id),game.name]));
+
+function groupOnline(entries, now) {
+  const ownerId = analyticsAccountId(sign('email:'+ownerEmail));
+  const active = Object.entries(entries || {}).filter(([,entry])=>{
+    const at = Number(entry?.lastActivity);
+    return entry && at >= now-80000 && at <= now;
+  }).sort(([,a],[,b])=>Number(a.lastActivity)-Number(b.lastActivity));
+  const accountByVisitor = new Map(active.filter(([,entry])=>entry.analyticsId && entry.visitorId)
+    .map(([,entry])=>[entry.visitorId,entry.analyticsId]));
+  const people = new Map();
+  for (const [key,entry] of active) {
+    const account = entry.analyticsId || accountByVisitor.get(entry.visitorId);
+    if (account === ownerId || normalizePurchasePhone(entry.phone) === ownerPhone) continue;
+    const id = account ? 'account:'+account : 'visitor:'+(entry.visitorId || key);
+    const visitor = people.get(id) || {account,game:null,trial:false};
+    const game = onlineGames.get(String(entry.currentGameId));
+    // Keep the latest open game even if another active tab is browsing.
+    if (game) {
+      visitor.game = game;
+      visitor.trial = entry.entryType === 'trial';
+    }
+    visitor.lastActivity = Number(entry.lastActivity);
+    people.set(id,visitor);
+  }
+  return [...people.values()];
+}
+
+function countOnline(entries, now = Date.now()) {
+  return groupOnline(entries,now).length;
+}
+
+async function onlinePresence(store, accounts) {
+  const entries = (await store.ref('analytics/online').get()).val();
+  const visitors = groupOnline(entries,Date.now());
+  if (!accounts) return {online:visitors.length};
+
+  const signedIn = new Set(visitors.map(visitor => visitor.account).filter(Boolean));
+  const profiles = new Map();
+  if (signedIn.size) {
+    const entries = (await accounts.ref('baynanaEmailAuth').get()).val();
+    for (const [id, profile] of verifiedAccounts(entries)) {
+      const analyticsId = analyticsAccountId(id);
+      if (!signedIn.has(analyticsId)) continue;
+      const email = typeof profile.email === 'string' ? profile.email.trim().toLowerCase() : '';
+      profiles.set(analyticsId,{
+        name:String(profile.name || 'حساب زامن').slice(0,100),
+        email:emailPurchaseKey(email) && sign('email:'+email) === id ? email : ''
+      });
+    }
+  }
+
+  const sessions = visitors.sort((a,b)=>Number(Boolean(b.game))-Number(Boolean(a.game)) || b.lastActivity-a.lastActivity)
+    .map(({account,game,trial})=>({profile:profiles.get(account) || null,game,trial}));
+  return {online:sessions.length,sessions};
 }
 
 function activeCodes(games, orders) {
@@ -76,7 +170,7 @@ function customerRegistry(data, emailAccounts) {
 
 function buildAdminStats(data, now = Date.now()) {
   const todayKey = dayKey(now);
-  const today = Date.parse(todayKey+'T00:00:00+03:00');
+  const today = startOfDay(now);
   const week = today-6*86400000;
   const month = Date.parse(todayKey.slice(0,7)+'-01T00:00:00+03:00');
   const periods = {now,today,week,month};
@@ -168,7 +262,7 @@ function buildAdminStats(data, now = Date.now()) {
     activations:buildActivationStats(receipts,games,periods,resolve,streamOrders),
     generatedAt:now,timeZone,periods:{today,week,month},views,plays,registrations,
     uniqueVisitors:Object.fromEntries(Object.entries(visitors).map(([period,ids])=>[period,ids.size])),
-    online:Object.values(data.online || {}).filter(entry=>entry && !resolve(entry.phone,entry.analyticsId)?.isAdmin && Number(entry.lastActivity)>=now-300000).length,
+    online:countOnline(data.online,now),
     customerCount:visible.length,emailAccountCount:visible.filter(customer=>customer.id.startsWith('email:')).length,
     totalOwnerships:visible.reduce((total,customer)=>total+customer.ownedCount,0),
     customers:list,games,days,
@@ -180,7 +274,7 @@ function buildAdminStats(data, now = Date.now()) {
 async function adminStats(store, accounts) {
   const refs = {
     customers:store.ref('customers'),
-    sessions:store.ref('analytics/sessionEvents').orderByKey().limitToLast(5000),
+    sessions:storeSessions(store),
     entries:store.ref('analytics/gameEntryLogs').orderByKey().limitToLast(50000),
     totals:store.ref('analytics/gameEntries'),
     online:store.ref('analytics/online'),
@@ -206,4 +300,4 @@ async function adminStats(store, accounts) {
   return buildAdminStats(data);
 }
 
-module.exports = { ADMIN_GAMES, adminStats, buildAdminStats };
+module.exports = { ADMIN_GAMES, adminStats, buildAdminStats, buildCustomerSuggestions, countOnline, customerSuggestions, onlinePresence };

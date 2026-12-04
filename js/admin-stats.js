@@ -10,7 +10,7 @@ function init(){
  const target=document.getElementById('homeMain');if(!target)return;
  const panel=el('dialog',undefined,'admin-stats');panel.id='zamnAdminStats';panel.hidden=true;panel.setAttribute('aria-labelledby','zamnStatsTitle');
  const head=el('header',undefined,'admin-stats-head'),intro=el('div');intro.append(el('span','إدارة زامن','admin-stats-eyebrow'));const title=el('h2','التتبّع والتفعيل');title.id='zamnStatsTitle';intro.append(title,el('p','التفعيلات أولًا، والزيارات في قسم مستقل • توقيت الرياض'));
- const refresh=el('button','تحديث البيانات','admin-stats-refresh');refresh.type='button';refresh.onclick=()=>refreshStats();const actions=el('div',undefined,'tracking-actions'),back=el('button','العودة للحساب','tracking-back');back.type='button';back.onclick=()=>panel.close();actions.append(refresh,back);head.append(intro,actions);
+ const refresh=el('button','تحديث البيانات','admin-stats-refresh');refresh.type='button';refresh.onclick=()=>refreshStats();const actions=el('div',undefined,'tracking-actions'),back=el('button',document.body.hasAttribute('data-zamn-admin')?'إغلاق التقرير':'العودة للحساب','tracking-back');back.type='button';back.onclick=()=>panel.close();actions.append(refresh,back);head.append(intro,actions);
  const notice=el('p','','admin-stats-notice');notice.id='zamnStatsNotice';notice.setAttribute('role','status');
  const tabs=el('div',undefined,'admin-stats-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','أقسام التتبع');
  const body=el('div');body.id='zamnStatsBody';body.setAttribute('role','tabpanel');

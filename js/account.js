@@ -121,21 +121,44 @@
     libraryRequest=pending;
     return pending;
   }
-  async function updatePresence(game=null,entryType=null){
+  let presenceRef, presenceConnected=false, presenceGame=null, presenceEntryType=null;
+
+  function updatePresence(){
+    if(!presenceConnected)return;
+    const write=document.hidden ? presenceRef.remove() : presenceRef.set({
+      visitorId:getAnalyticsVisitorId(), phone:phone||null, analyticsId,
+      currentGameId:presenceGame?.id||null,currentGameName:presenceGame?.name||null,
+      entryType:presenceEntryType,lastActivity:firebase.database.ServerValue.TIMESTAMP
+    });
+    write.catch(e=>console.warn("presence",e));
+  }
+
+  async function wirePresence(){
     try{
-      await ensureFirebase();
-      let visitorId=localStorage.getItem("zamnVisitorId");
-      if(!visitorId){ visitorId="v_"+Date.now()+"_"+Math.random().toString(36).slice(2); localStorage.setItem("zamnVisitorId",visitorId); }
-      const ref=db.ref("analytics/online/"+visitorId);
-      await ref.onDisconnect().remove();
-      await ref.set({
-        visitorId, phone:phone||null, analyticsId,
-        currentGameId:game?.id||null,currentGameName:game?.name||null,
-        entryType:entryType||null,lastActivity:firebase.database.ServerValue.TIMESTAMP
+      const database=await ensureFirebase();
+      // Separate page connections so closing one tab leaves the others online.
+      presenceRef=database.ref("analytics/online").push();
+      let connectionVersion=0;
+      database.ref(".info/connected").on("value",async snapshot=>{
+        const version=++connectionVersion;
+        presenceConnected=false;
+        if(!snapshot.val())return;
+        try{
+          await presenceRef.onDisconnect().remove();
+          if(version!==connectionVersion)return;
+          presenceConnected=true;
+          updatePresence();
+        }catch(e){ console.warn("presence",e); }
       });
+      document.addEventListener("visibilitychange",updatePresence);
+      setInterval(()=>{if(!document.hidden)updatePresence();},25000);
     }catch(e){ console.warn("presence",e); }
   }
+
   async function registerGameEntry(game,entryType){
+    presenceGame=game;
+    presenceEntryType=entryType;
+    updatePresence();
     try{
       await ensureFirebase();
       const log=db.ref("analytics/gameEntryLogs").push();
@@ -148,7 +171,6 @@
         entryType,enteredAt:firebase.database.ServerValue.TIMESTAMP
       };
       await db.ref().update(u);
-      await updatePresence(game,entryType);
     }catch(e){ console.warn("analytics",e); }
   }
 
@@ -370,6 +392,7 @@
     if(playerTop) playerTop.classList.remove("player-top-hidden");
     $("gameIframe").src="about:blank"; $("gamePlayerOverlay").hidden=true;
     $("trialCounter").textContent=""; document.body.classList.remove("player-open"); document.documentElement.classList.remove("player-open"); settleZamnViewport(true);
+    presenceGame=presenceEntryType=null;
     updatePresence();
   }
 
@@ -427,6 +450,7 @@
       });
     }
     accountReady.then(wireVisitorActivity);
+    accountReady.then(wirePresence);
     window.addEventListener("storage",event=>{
       if(event.key!=="baynanaEmailAccount")return;
       phone=playerName="";
@@ -435,6 +459,7 @@
       updateOwnedCards([]);
       refreshProductAccess();
       accountReady=restoreLogin();
+      accountReady.then(updatePresence);
     });
     window.ZamnAccount={
       refreshProductAccess,

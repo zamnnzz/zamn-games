@@ -11,7 +11,7 @@
   let revision = 0;
 
   async function load() {
-    if (!active || !panel.open) return;
+    if (!active || panel.hidden) return;
     const version = ++revision;
     reload.disabled = true;
     notice.textContent = 'جارٍ تحميل الجلسات…';
@@ -39,7 +39,9 @@
     }
   }
 
-  panel.addEventListener('toggle', load);
+  window.addEventListener('zamn-admin-view',event=>{
+    if (event.detail === panel.id) load();
+  });
   reload.addEventListener('click', load);
   $('visitorLimit').addEventListener('change', load);
   window.addEventListener('zamn-admin-session', event => {

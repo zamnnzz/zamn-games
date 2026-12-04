@@ -7,46 +7,24 @@
   <meta name="theme-color" content="#482379">
   <title>لوحة الإدارة | ألعاب زامن</title>
   <link rel="icon" href="/favicon-64.png">
+  <link rel="stylesheet" href="/css/tajawal-local.css?v=12-stable">
   <link rel="stylesheet" href="/css/support.css?v=20261102-desktop-right">
   <link rel="stylesheet" href="/css/admin-stats.css?v=20261107-customer-whatsapp-v95">
-  <link rel="stylesheet" href="/css/admin-grants.css?v=20261106-grants">
-  <style>
-    :root{color:#26143e;background:#f6f2fb;font-family:system-ui, sans-serif}
-    *{box-sizing:border-box}
-    body{margin:0;line-height:1.65}
-    [hidden]{display:none!important}
-    .admin-layout{max-width:72rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
-    .admin-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.35rem}
-    .admin-brand{display:flex;align-items:center;gap:.7rem;color:inherit;text-decoration:none;font-weight:800}
-    .admin-brand img{border-radius:10px}
-    .admin-header a:last-child{color:#512885}
-    .admin-hero{padding:clamp(1.15rem,4vw,2.5rem);border-radius:1.25rem;color:#fff;background:#452275}
-    .admin-hero h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 .8rem}
-    .admin-nav{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
-    .admin-nav :is(a,button),.admin-button{font:inherit;font-weight:700;text-decoration:none;padding:.5rem .85rem;min-height:44px;border:1px solid #cdb9e5;border-radius:.65rem;color:#462176;background:#fff;cursor:pointer}
-    .admin-nav button:disabled,.admin-button:disabled{opacity:.65;cursor:wait}
-    .admin-panel{margin-block:1rem;padding:clamp(.85rem,3vw,1.5rem);border:1px solid #dfd1ed;border-radius:1rem;background:#fff}
-    .admin-panel h2{margin:0;font-size:1.25rem}
-    .admin-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
-    .admin-notice{color:#58456d;margin:.7rem 0}
-    #recoveryCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.75rem}
-    #recoveryCards article{border:1px solid #e6d9f2;border-radius:.8rem;padding:1rem;background:#fbf8ff;overflow-wrap:anywhere}
-    #recoveryCards p{margin:.35rem 0}
-    #recoveryCards .admin-nav{margin-top:.8rem}
-    #recoveryCards .approve{background:#4e2585;color:#fff;border-color:#4e2585}
-    #recoveryCards .reject,#adminLogout{color:#982838}
-  </style>
-  <script defer src="/js/support.js?v=email-admin-tracking"></script>
-  <script defer src="/js/admin-stats.js?v=email-admin-tracking"></script>
-  <script defer src="/js/admin-grants.js?v=email-admin-tracking"></script>
+  <link rel="stylesheet" href="/css/admin-grants.css?v=customer-picker">
+  <link rel="stylesheet" href="/css/admin-layout.css?v=live-sessions">
+  <script defer src="/js/support.js?v=admin-layout"></script>
+  <script defer src="/js/admin-stats.js?v=admin-layout"></script>
+  <script defer src="/js/admin-grants.js?v=customer-picker"></script>
+  <script defer src="/js/admin-live.js?v=live-sessions"></script>
   <script defer src="/js/admin-recovery.js?v=1"></script>
-  <script defer src="/js/admin-sessions.js?v=1"></script>
+  <script defer src="/js/admin-sessions.js?v=admin-layout"></script>
+  <script defer src="/js/admin-layout.js?v=1"></script>
 </head>
 <body data-zamn-admin>
   <main class="admin-layout" id="homeMain">
     <header class="admin-header">
       <a class="admin-brand" href="/"><img src="/images/zamn-mark.webp" width="36" height="36" alt="">ألعاب زامن</a>
-      <a href="/baynana/account/?section=zamn&amp;account=1">حسابي</a>
+      <a class="admin-profile" href="/baynana/account/?section=zamn&amp;account=1">حسابي</a>
     </header>
     <section class="admin-panel" id="adminGate">
       <h1>لوحة الإدارة</h1>
@@ -59,35 +37,59 @@
     <div id="adminWorkspace" hidden>
       <header class="admin-hero">
         <h1>لوحة الإدارة</h1>
-        <nav class="admin-nav" aria-label="أقسام إدارة زامن">
-          <a href="#recoveryRequests">طلبات الاسترجاع</a>
-          <button type="button" id="adminTracking">التتبّع والتفعيل</button>
-          <a href="#visitorSessions">جلسات الزوار</a>
-          <a href="#zamnAdminGrants">ألعاب العملاء</a>
-          <a href="#supportInbox">رسائل الدعم</a>
-          <button type="button" id="adminLogout">تسجيل الخروج</button>
-        </nav>
+        <div class="admin-online" id="adminOnline" role="status" aria-atomic="true">
+          <span class="admin-online-dot" aria-hidden="true"></span>
+          <span>المتصلون الآن</span>
+          <strong id="adminOnlineCount">—</strong>
+        </div>
       </header>
-      <section class="admin-panel" id="recoveryRequests" aria-labelledby="recoveryRequestsTitle">
-        <div class="admin-panel-head">
-          <h2 id="recoveryRequestsTitle">طلبات استرجاع المشتريات</h2>
-          <button class="admin-button" type="button" id="reloadRecovery">تحديث الطلبات</button>
+      <div class="admin-workspace-grid">
+        <div class="admin-sidebar">
+          <nav id="adminSections" aria-label="أقسام إدارة زامن">
+            <a href="#zamnAdminGrants" aria-current="page">ألعاب العملاء</a>
+            <a href="#recoveryRequests">طلبات الاسترجاع</a>
+            <a href="#supportInbox">رسائل الدعم</a>
+            <a href="#visitorSessions">جلسات الزوار</a>
+            <button type="button" id="adminTracking" aria-haspopup="dialog">التتبّع والتفعيل</button>
+          </nav>
+          <button type="button" id="adminLogout">تسجيل الخروج</button>
+          <p class="admin-notice" id="adminLogoutNotice" role="status"></p>
         </div>
-        <p class="admin-notice">طابق بيانات الطلب مع عملية الشراء قبل الموافقة.</p>
-        <p class="admin-notice" id="recoveryNotice" role="status"></p>
-        <div id="recoveryCards"></div>
-        <button class="admin-button" type="button" id="moreRecovery" hidden>عرض طلبات أخرى</button>
-      </section>
-      <details class="admin-panel" id="visitorSessions">
-        <summary>سجل جلسات الزوار</summary>
-        <div class="admin-panel-head">
-          <label for="visitorLimit">عدد الجلسات</label>
-          <select id="visitorLimit"><option>20</option><option>50</option><option>100</option></select>
-          <button class="admin-button" type="button" id="reloadVisitors">تحديث الجلسات</button>
+        <div class="admin-workspace-content">
+          <div id="adminGamesPane" data-admin-view="zamnAdminGrants"></div>
+          <section class="admin-panel" id="recoveryRequests" data-admin-view="recoveryRequests" aria-labelledby="recoveryRequestsTitle" hidden>
+            <div class="admin-panel-head">
+              <h2 id="recoveryRequestsTitle" tabindex="-1">استرجاع المشتريات</h2>
+              <button class="admin-button" type="button" id="reloadRecovery">تحديث الطلبات</button>
+            </div>
+            <p class="admin-notice">طابق بيانات الطلب مع عملية الشراء قبل الموافقة.</p>
+            <p class="admin-notice" id="recoveryNotice" role="status"></p>
+            <div id="recoveryCards"></div>
+            <button class="admin-button" type="button" id="moreRecovery" hidden>عرض طلبات أخرى</button>
+          </section>
+          <div id="adminSupportPane" data-admin-view="supportInbox" hidden></div>
+          <section class="admin-panel" id="visitorSessions" data-admin-view="visitorSessions" aria-labelledby="visitorTitle" hidden>
+            <h2 id="visitorTitle" tabindex="-1">جلسات الزوار</h2>
+            <section class="admin-live-sessions" aria-labelledby="liveVisitorTitle">
+              <h3 id="liveVisitorTitle">المتصلون الآن</h3>
+              <p class="admin-notice" id="liveVisitorNotice" role="status"></p>
+              <ul class="admin-live-list" id="liveVisitorList"></ul>
+            </section>
+            <section class="admin-visitor-history" aria-labelledby="visitorHistoryTitle">
+              <div class="admin-panel-head">
+                <h3 id="visitorHistoryTitle">سجل الجلسات</h3>
+                <div class="admin-visitor-actions">
+                  <label for="visitorLimit">عدد الجلسات</label>
+                  <select id="visitorLimit"><option>20</option><option>50</option><option>100</option></select>
+                  <button class="admin-button" type="button" id="reloadVisitors">تحديث السجل</button>
+                </div>
+              </div>
+              <p class="admin-notice" id="visitorNotice" role="status"></p>
+              <div id="visitorSessionList"></div>
+            </section>
+          </section>
         </div>
-        <p class="admin-notice" id="visitorNotice" role="status"></p>
-        <div id="visitorSessionList"></div>
-      </details>
+      </div>
     </div>
   </main>
 </body>

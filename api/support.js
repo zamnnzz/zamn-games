@@ -1,4 +1,4 @@
-const {ADMIN_GAMES,adminStats,buildAdminStats}=require('./_lib/admin-tracking');
+const {ADMIN_GAMES,adminStats,buildAdminStats,customerSuggestions,onlinePresence}=require('./_lib/admin-tracking');
 const {trackingUpdates}=require('./_lib/activation-tracking');
 const {ownerEmail,requireAdmin}=require('./_lib/zamn-admin-session');
 const {hasVerifiedCredential,sign}=require('./_lib/baynana-email-session');
@@ -155,6 +155,11 @@ module.exports = async function support(req, res) {
         return reply(res, 200, {ok:true, ...await listRecoveryRequests(accounts, after)});
       }
       if (req.query?.action === 'session') return reply(res, 200, { ok: true });
+      if (req.query?.action === 'customer-suggestions') return reply(res, 200, { ok: true, customers: await customerSuggestions(db, accounts) });
+      if (req.query?.action === 'online-count') {
+        const details = req.query.details === '1';
+        return reply(res, 200, {ok:true,...await onlinePresence(db, details ? accounts : null)});
+      }
       if (req.query?.action === 'stats') return reply(res, 200, { ok: true, stats: await adminStats(db, accounts) });
       if (req.query?.action === 'visitor-sessions') {
         const limit = [20,50,100].includes(Number(req.query?.limit)) ? Number(req.query.limit) : 20;

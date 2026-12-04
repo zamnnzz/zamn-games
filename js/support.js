@@ -128,7 +128,10 @@
     shell.hidden=adminPage;
     document.body.append(shell);
     const inbox=document.createElement('section');inbox.className='support-inbox';inbox.id='supportInbox';inbox.hidden=true;inbox.setAttribute('aria-labelledby','supportInboxTitle');inbox.innerHTML=`<div class="support-inbox-head"><h2 id="supportInboxTitle">رسائل العملاء</h2><div class="support-inbox-actions"><button class="support-action support-secondary" id="supportRefresh" type="button">تحديث الرسائل</button><button class="support-action support-secondary" id="supportAdminLogout" type="button">خروج الإدارة</button></div></div><p class="support-live" id="supportInboxNotice" role="status" aria-live="polite"></p><div class="support-tabs" role="tablist" aria-label="أقسام رسائل الدعم"><button type="button" role="tab" id="supportNewTab" aria-controls="supportMessageList" aria-selected="true"><span class="support-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span class="support-tab-copy"><strong>رسائل جديدة</strong><small>بانتظار المتابعة</small></span><span class="support-tab-count" id="supportNewCount">0</span></button><button type="button" role="tab" id="supportDoneTab" aria-controls="supportMessageList" aria-selected="false" tabindex="-1"><span class="support-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="m8 12 3 3 5-6M8 2v4m8-4v4"/></svg></span><span class="support-tab-copy"><strong>تم التعامل معها</strong><small>رسائل مكتملة</small></span><span class="support-tab-count" id="supportDoneCount">0</span></button></div><div class="support-list" id="supportMessageList" role="tabpanel" aria-labelledby="supportNewTab"></div><button class="support-action support-secondary" id="supportOlder" type="button" hidden>رسائل أقدم</button>`;
-    if(adminPage) $('adminWorkspace').append(inbox);
+    if(adminPage) {
+      inbox.querySelector('h2').tabIndex=-1;
+      ($('adminSupportPane') || $('adminWorkspace')).append(inbox);
+    }
     document.querySelectorAll('[data-support-open]').forEach(e=>e.addEventListener('click',openCustomer));
     $('supportLaunch').onclick=openCustomer;
     document.querySelectorAll('[data-support-close]').forEach(b=>b.onclick=()=>closeDialog(b.dataset.supportClose));
@@ -170,11 +173,14 @@
         if(!response.ok)throw Error('تعذّر تسجيل الخروج.');
         for(const key of ['baynanaEmailAccount','baynanaEmailPlayerName','playerPhone','zamnPlayerProfile']) localStorage.removeItem(key);
         location.replace('/baynana/account/?section=zamn');
-      }catch(error){notice('supportInboxNotice',error.message,true);}
+      }catch(error){notice($('adminLogoutNotice')?'adminLogoutNotice':'supportInboxNotice',error.message,true);}
     });
     $('adminGateRetry').addEventListener('click',authenticateOwner);
     authenticateOwner();
 
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  // Admin sections listen for the first session event from this deferred script.
+  if(document.readyState==='loading'||(adminPage&&document.currentScript?.defer&&document.readyState==='interactive')){
+    document.addEventListener('DOMContentLoaded',init,{once:true});
+  }else init();
 })();

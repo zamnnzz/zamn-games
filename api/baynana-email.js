@@ -179,7 +179,10 @@ module.exports = async (req, res) => {
       const [profile, recoveryStatus] = await Promise.all([
         accountProfile(db, id, storedName),
         req.body?.checkPurchaseRecovery === true ? purchaseRecoveryStatus(db, id) : null,
-        Object.keys(updates).length ? account.update(updates) : null
+        account.update({...updates,lastLogin:now}).catch(error => {
+          if (Object.keys(updates).length) throw error;
+          console.warn('Could not record the account login time.');
+        })
       ]);
       if (includeProfileEmail) profile.email = email;
       setSession(res, id, sessionVersion);
