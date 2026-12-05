@@ -693,3 +693,74 @@ body:has(#sharedAccountDashboard:not([hidden])) {
 .recovery-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
 .recovery-actions .account-submit { margin-top: 0; }
 #skipPurchaseRecovery { padding-inline: 18px; }
+
+.account-games > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .65rem;
+  align-items: center;
+  border-block-end: 1px solid var(--account-line);
+}
+
+.account-games > li > a { border: 0; }
+.account-rating-trigger, .account-rating-saved {
+  padding: .3rem .65rem;
+  border-radius: .75rem;
+  font: inherit;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.account-rating-trigger {
+  min-height: 44px;
+  border: 1px solid var(--account-line);
+  background: var(--account-soft);
+  color: var(--account-link);
+  cursor: pointer;
+}
+.account-rating-trigger:hover { border-color: currentColor; }
+.account-rating-saved { background: #edf6eb; color: #285735; }
+.account-rating-stars { margin: 1rem 0; padding: 0; border: 0; }
+.account-rating-stars legend, .account-rating-comment { margin-block-end: .25rem; font-weight: 750; }
+.account-rating-star {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 46px;
+  color: #746582;
+  font: 2rem/1 system-ui, sans-serif;
+}
+.account-rating-star input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.account-rating-star:has(input:focus-visible) { outline: 2px solid var(--account-focus); border-radius: .5rem; }
+.account-rating-star:has(input:checked),
+.account-rating-star:has(~ .account-rating-star input:checked) { color: #986000; }
+.account-rating-dialog textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .65rem;
+  resize: vertical;
+  border: 1px solid var(--account-line);
+  border-radius: .65rem;
+  background: var(--account-soft);
+  color: inherit;
+  font: inherit;
+}
+.account-rating-save {
+  min-height: 44px;
+  padding: .4rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  background: var(--account-player-fill);
+  color: white;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.account-rating-save:disabled { opacity: .6; cursor: wait; }
+
+@media (max-width: 380px) {
+  .account-rating-trigger, .account-rating-saved { padding-inline: .4rem; font-size: .8rem; }
+  .account-games > li { gap: .35rem; }
+  .account-rating-star { width: min(44px, 16%); }
+}

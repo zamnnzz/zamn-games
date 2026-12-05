@@ -10,7 +10,13 @@
   const logoutStatus = $('accountLogoutStatus');
   const logoutConfirm = $('accountLogoutConfirm');
   const logoutCancel = $('accountLogoutCancel');
+  const ratingDialog = $('gameRatingDialog');
+  const ratingForm = $('gameRatingForm');
+  const ratingStatus = $('gameRatingStatus');
+  const ratingCancel = $('gameRatingCancel');
+  const ratingSave = $('gameRatingSave');
   const scripts = new Map();
+  let activeRating;
   let view = 0;
   let profile;
   let onLogout;
@@ -26,7 +32,7 @@
         signal: controller.signal
       });
       const result = await response.json();
-      if (!response.ok || !result.ok) throw Object.assign(new Error(result.error), { code: result.error, status: response.status });
+      if (!response.ok || !result.ok) throw Object.assign(new Error(result.error), { code: result.error, status: response.status, result });
       return result;
     } finally {
       clearTimeout(timer);
@@ -52,6 +58,57 @@
     return value.replace(/[٠-٩۰-۹]/g, digit => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) % 10)).replace(/\D/g, '');
   }
 
+  function showSavedRating(control, stars) {
+    const saved = document.createElement('span');
+    saved.className = 'account-rating-saved';
+    saved.setAttribute('aria-label', `تم التقييم: ${stars} من 5 نجوم`);
+    saved.textContent = `★ ${stars}/5`;
+    control.replaceWith(saved);
+    return saved;
+  }
+
+  function openRating(game, control) {
+    activeRating = { slug: game.slug, control, current: view, emailAccount: profile.account };
+    ratingForm.reset();
+    ratingStatus.textContent = '';
+    $('gameRatingTitle').textContent = `قيّم ${game.name}`;
+    ratingDialog.showModal();
+  }
+
+  ratingCancel.addEventListener('click', () => ratingDialog.close());
+  ratingDialog.addEventListener('cancel', event => {
+    if (ratingSave.disabled) event.preventDefault();
+  });
+  ratingForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!activeRating || ratingSave.disabled) return;
+    const { slug, control, current, emailAccount } = activeRating;
+    const data = new FormData(ratingForm);
+    ratingCancel.disabled = ratingSave.disabled = true;
+    ratingStatus.textContent = 'جارٍ حفظ تقييمك…';
+    function finish(stars) {
+      ratingDialog.close();
+      const saved = showSavedRating(control, stars);
+      saved.tabIndex = -1;
+      saved.focus();
+    }
+    try {
+      const result = await request('/api/game-ratings', {
+        action: 'save', emailAccount, slug, stars: Number(data.get('stars')), comment: data.get('comment')
+      });
+      if (current === view) finish(result.stars);
+    } catch (error) {
+      if (current !== view) return;
+      if (error.code === 'already_rated') return finish(error.result.stars);
+      if (error.status === 401) return leaveDashboard();
+      ratingStatus.textContent = error.code === 'ownership_required'
+        ? 'التقييم متاح للألعاب الموجودة في ألعابي.'
+        : 'تعذّر حفظ التقييم. حاول مرة ثانية.';
+    } finally {
+      ratingCancel.disabled = ratingSave.disabled = false;
+    }
+  });
+
   async function renderGames(result, current) {
     const games = $('zamnAccountGames');
     const params = new URLSearchParams(location.search);
@@ -68,6 +125,7 @@
       return;
     }
     const owned = new Set(result.games);
+    const ratingControls = new Map();
     games.replaceChildren(...window.ZAMN_GAMES.filter(game => owned.has(game.slug)).map(game => {
       const item = document.createElement('li');
       const link = document.createElement('a');
@@ -79,10 +137,29 @@
       link.href = game.path;
       link.target = '_top';
       link.append(img, game.name);
-      item.append(link);
+      const rate = document.createElement('button');
+      rate.type = 'button';
+      rate.className = 'account-rating-trigger';
+      rate.disabled = true;
+      rate.textContent = '★ قيّم اللعبة';
+      rate.setAttribute('aria-label', `قيّم ${game.name}`);
+      rate.setAttribute('aria-haspopup', 'dialog');
+      rate.addEventListener('click', () => openRating(game, rate));
+      ratingControls.set(game.slug, rate);
+      item.append(link, rate);
       return item;
     }));
     gamesStatus.textContent = storeStatus;
+    request('/api/game-ratings', { action: 'list', emailAccount: profile.account }).then(({ rated }) => {
+      if (current !== view) return;
+      for (const [slug, control] of ratingControls) {
+        if (rated[slug] && control.isConnected) {
+          showSavedRating(control, rated[slug]);
+        }
+      }
+    }).catch(() => {}).finally(() => {
+      for (const control of ratingControls.values()) control.disabled = false;
+    });
     if (location.hash === '#purchase-confirmed') {
       import('/checkout/purchase-feedback.js?v=1').then(({showPurchaseFeedback}) => {
         if (current !== view) return;
@@ -127,6 +204,7 @@
   }
 
   function leaveDashboard() {
+    if (ratingDialog.open) ratingDialog.close();
     view++;
     profile = null;
     onLogout();

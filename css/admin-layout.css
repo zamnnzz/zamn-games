@@ -356,3 +356,30 @@ button, select, input { font: inherit; }
 @media (max-width: 355px) {
   .admin-mail-row { grid-template-columns: minmax(0, 1fr); justify-items: start; }
 }
+
+.admin-rating-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: .65rem 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--admin-line);
+  border-radius: .8rem;
+}
+.admin-rating-row time { color: var(--admin-muted); font-size: .9rem; }
+.admin-rating-score { color: #865600; font-size: 1.18rem; white-space: nowrap; }
+.admin-rating-comment {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: .65rem .8rem;
+  border-radius: .6rem;
+  background: var(--admin-soft);
+  text-align: start;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#moreGameRatings { margin-block-start: 1rem; }
+@media (max-width: 620px) {
+  .admin-rating-row { grid-template-columns: minmax(0, 1fr) auto; padding: .75rem; }
+  .admin-rating-row time { grid-column: 1 / -1; }
+}

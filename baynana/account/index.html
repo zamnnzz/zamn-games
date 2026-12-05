@@ -15,11 +15,11 @@
       document.querySelector('link[rel="icon"]').href = '/favicon-64.png';
     }
   </script>
-  <link rel="stylesheet" href="./account.css?v=193-package-prices">
+  <link rel="stylesheet" href="./account.css?v=game-ratings">
 <link rel="stylesheet" href="/baynana/checkout/price.css?v=1">
   <link rel="stylesheet" href="/baynana/checkout/order-review.css?v=7">
   <script src="/baynana/checkout/checkout.js?v=8" defer></script>
-  <script defer src="./dashboard.js?v=purchase-feedback"></script>
+  <script defer src="./dashboard.js?v=game-ratings"></script>
   <script defer src="/js/zamn-welcome-presence.js?v=1"></script>
   <script defer src="./account.js?v=zamn-welcome"></script>
 </head>
@@ -246,6 +246,27 @@
   <footer class="account-actions">
     <button class="account-logout-trigger" type="button" id="sharedAccountLogout" aria-haspopup="dialog"><span class="account-logout-icon" aria-hidden="true"></span>تسجيل الخروج</button>
   </footer>
+  <dialog class="account-logout-dialog account-rating-dialog" id="gameRatingDialog" aria-labelledby="gameRatingTitle">
+    <form id="gameRatingForm">
+      <h2 id="gameRatingTitle">قيّم اللعبة</h2>
+      <p>يُحفظ تقييمك مرة واحدة لكل لعبة.</p>
+      <fieldset class="account-rating-stars">
+        <legend>تقييمك من خمس نجوم</legend>
+        <label class="account-rating-star"><input type="radio" name="stars" value="1" aria-label="نجمة واحدة" required><span aria-hidden="true">★</span></label>
+        <label class="account-rating-star"><input type="radio" name="stars" value="2" aria-label="نجمتان"><span aria-hidden="true">★</span></label>
+        <label class="account-rating-star"><input type="radio" name="stars" value="3" aria-label="٣ نجوم"><span aria-hidden="true">★</span></label>
+        <label class="account-rating-star"><input type="radio" name="stars" value="4" aria-label="٤ نجوم"><span aria-hidden="true">★</span></label>
+        <label class="account-rating-star"><input type="radio" name="stars" value="5" aria-label="٥ نجوم"><span aria-hidden="true">★</span></label>
+      </fieldset>
+      <label class="account-rating-comment" for="gameRatingComment">تعليق (اختياري)</label>
+      <textarea id="gameRatingComment" name="comment" rows="3" maxlength="500" placeholder="وش رأيك في اللعبة؟"></textarea>
+      <p id="gameRatingStatus" role="status"></p>
+      <div class="account-logout-actions">
+        <button class="account-secondary" id="gameRatingCancel" type="button">إلغاء</button>
+        <button class="account-rating-save" id="gameRatingSave" type="submit">حفظ التقييم</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="account-logout-dialog" id="accountLogoutDialog" aria-labelledby="accountLogoutTitle" aria-describedby="accountLogoutDescription">
     <h2 id="accountLogoutTitle">تسجيل الخروج</h2>
     <p id="accountLogoutDescription">متأكد إنك تبي تسجّل الخروج من حسابك؟</p>

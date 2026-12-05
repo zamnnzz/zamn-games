@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/css/support.css?v=20261102-desktop-right">
   <link rel="stylesheet" href="/css/admin-stats.css?v=20261107-customer-whatsapp-v95">
   <link rel="stylesheet" href="/css/admin-grants.css?v=customer-picker">
-  <link rel="stylesheet" href="/css/admin-layout.css?v=customer-mail">
+  <link rel="stylesheet" href="/css/admin-layout.css?v=game-ratings">
   <script defer src="/js/support.js?v=zamn-welcome\"></script>
   <script defer src="/js/admin-stats.js?v=admin-layout"></script>
   <script defer src="/js/admin-grants.js?v=customer-picker"></script>
@@ -19,6 +19,7 @@
   <script defer src="/js/admin-recovery.js?v=1"></script>
   <script defer src="/js/admin-sessions.js?v=admin-layout"></script>
   <script defer src="/js/admin-customer-mail.js?v=1"></script>
+  <script defer src="/js/admin-game-ratings.js?v=1"></script>
   <script defer src="/js/admin-layout.js?v=1"></script>
 </head>
 <body data-zamn-admin>
@@ -48,6 +49,7 @@
         <div class="admin-sidebar">
           <nav id="adminSections" aria-label="أقسام إدارة زامن">
             <a href="#zamnAdminGrants" aria-current="page">ألعاب العملاء</a>
+            <a href="#gameRatings">تقييمات الألعاب</a>
             <a href="#recoveryRequests">طلبات الاسترجاع</a>
             <a href="#supportInbox">رسائل الدعم</a>
             <a href="#visitorSessions">جلسات الزوار</a>
@@ -59,6 +61,15 @@
         </div>
         <div class="admin-workspace-content">
           <div id="adminGamesPane" data-admin-view="zamnAdminGrants"></div>
+          <section class="admin-panel" id="gameRatings" data-admin-view="gameRatings" aria-labelledby="gameRatingsTitle" hidden>
+            <div class="admin-panel-head">
+              <h2 id="gameRatingsTitle" tabindex="-1">تقييمات الألعاب</h2>
+              <button class="admin-button" type="button" id="reloadGameRatings">تحديث</button>
+            </div>
+            <p class="admin-notice" id="gameRatingsNotice" role="status"></p>
+            <ul class="admin-mail-list" id="gameRatingsList" aria-labelledby="gameRatingsTitle"></ul>
+            <button class="admin-button" type="button" id="moreGameRatings" hidden>عرض التقييمات الأقدم</button>
+          </section>
           <section class="admin-panel" id="recoveryRequests" data-admin-view="recoveryRequests" aria-labelledby="recoveryRequestsTitle" hidden>
             <div class="admin-panel-head">
               <h2 id="recoveryRequestsTitle" tabindex="-1">استرجاع المشتريات</h2>
