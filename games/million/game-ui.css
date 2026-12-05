@@ -1,0 +1,19 @@
+.game-confirm{color:#eef2ff;background:radial-gradient(ellipse at top,#34406560,transparent),#0a132e;border:1px solid #e3bd7280;border-radius:18px;padding:clamp(20px,5vw,32px);width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-shadow:0 24px 80px #0009;text-align:center;font-family:Tahoma,Arial,sans-serif}.game-confirm::backdrop{background:#020615b8;backdrop-filter:blur(5px)}.game-confirm-symbol{border:1px solid #e3bd7270;background:#d9ad5020;color:#ffdc96;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;margin:0 auto 14px;font-size:1.7rem}.game-confirm h2{margin:0 0 12px;font-size:1.4rem;color:#ffe0a2}.game-confirm p{font-size:1rem;line-height:1.8;margin:0 0 22px;color:#d1dbef;overflow-wrap:anywhere}.game-confirm-actions{display:flex;gap:10px}.game-confirm-actions button{width:auto;flex:1;margin:0;font:inherit;min-height:46px;border:1px solid #7486ac70;border-radius:9px;padding:10px;background:#182345;color:#f0f3ff;cursor:pointer}.game-confirm-actions [data-choice=ok]{background:linear-gradient(110deg,#bd903b,#f8d995);border-color:#ebc575;color:#201708;font-weight:bold}.game-confirm-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.million-remaining {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: .55rem 0;
+  padding: .35rem .7rem;
+  border: 1px solid #6a5838;
+  border-radius: 2rem;
+  background: rgba(247, 199, 110, .09);
+  color: #ffe4a7;
+  font-size: .875rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.contestant-strip { flex-wrap: wrap; }
+.contestant-strip .million-remaining { margin: 0; }

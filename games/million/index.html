@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta name="robots" content="noindex,follow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#020716">
+  <meta name="description" content="نسخة تجريبية متعددة المتسابقين من لعبة من سيربح المليون">
+  <title>من سيربح المليون؟ | زامن</title>
+  <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="game-ui.css?v=remaining"></head>
+<body>
+  <div class="lights" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="العودة إلى البداية">
+      <span class="zamn">ز</span>
+      <span><b>من سيربح المليون؟</b><small>نسخة زامن التجريبية</small></span>
+    </a>
+    <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="ملء الشاشة">⛶</button>
+  </header>
+  <main>
+    <section id="setupScreen" class="screen active">
+      <div class="setup-grid">
+        <div class="million-mark" aria-hidden="true">
+          <i class="orbit o1"></i><i class="orbit o2"></i><i class="orbit o3"></i><i class="orbit o4"></i>
+          <span>1M</span>
+        </div>
+        <div class="setup-copy">
+          <p class="kicker">استعدوا للتحدي</p>
+          <h1>من سيربح <em>المليون؟</em></h1>
+          <p class="million-remaining" data-million-remaining role="status">المتبقي ٢٠٠ من ٢٠٠ سؤال</p>
+          <p class="intro">جهّز قائمة المتسابقين، وسننظم الأدوار واحدًا بعد الآخر.</p>
+          <form id="playersForm" class="panel" novalidate>
+            <label class="field-title" for="playerCount">كم عدد المتسابقين؟</label>
+            <div class="count">
+              <button id="minusBtn" type="button" aria-label="تقليل العدد">−</button>
+              <input id="playerCount" type="number" min="1" max="12" value="2" inputmode="numeric">
+              <button id="plusBtn" type="button" aria-label="زيادة العدد">+</button>
+            </div>
+            <small class="hint">من متسابق واحد إلى 12 متسابقًا</small>
+            <div class="names-head"><b>أسماء المتسابقين</b><small id="namesProgress">0 من 2</small></div>
+            <div id="playerNames" class="names"></div>
+            <p id="formError" class="error" role="alert" hidden></p>
+            <button class="gold-btn" type="submit">اعتماد المتسابقين <span>←</span></button>
+          </form>
+          <p class="note">200 سؤال متنوع · 15 خطوة إلى المليون</p>
+        </div>
+      </div>
+    </section>
+    <section id="turnScreen" class="screen">
+      <div class="game-grid official-game">
+        <aside class="money-panel panel" aria-label="سلم الجوائز">
+          <div class="lifelines" aria-label="وسائل المساعدة">
+            <span>50:50</span><span>☎</span><span>♟</span>
+          </div>
+          <ol class="money-ladder">
+            <li><b>5</b><span>10,000 ر.س</span></li>
+            <li><b>4</b><span>5,000 ر.س</span></li>
+            <li><b>3</b><span>2,000 ر.س</span></li>
+            <li><b>2</b><span>500 ر.س</span></li>
+            <li class="active"><b>1</b><span>100 ر.س</span></li>
+          </ol>
+        </aside>
+        <div class="stage official-stage">
+          <div class="contestant-strip">
+            <div><small>المتسابق الحالي</small><b id="currentName">المتسابق</b></div>
+            <span class="million-remaining" data-million-remaining role="status">المتبقي ٢٠٠ من ٢٠٠ سؤال</span>
+            <strong id="turnCounter">1 / 2</strong>
+          </div>
+          <ol id="playersQueue" class="player-tabs" aria-label="ترتيب المتسابقين"></ol>
+          <div id="readyState" class="ready-zone">
+            <p class="kicker">جاهز للتحدي؟</p>
+            <h2>حان الآن دور <em id="readyName">المتسابق</em></h2>
+            <p id="turnMessage" class="intro">تأكد أن المتسابق جاهز ثم ابدأ دوره.</p>
+            <button id="beginBtn" class="start-show-btn" type="button">ابدأ الدور</button>
+          </div>
+          <div id="playingState" class="quiz-area" hidden>
+            <div class="question-frame">
+              <small>السؤال 1 / 15</small>
+              <h3>استعد للسؤال الأول</h3>
+            </div>
+            <div id="answersGrid" class="official-answers" role="group" aria-label="خيارات الإجابة">
+              <button class="official-answer" type="button" data-answer="0"><b>أ:</b><span>الرياض</span></button>
+              <button class="official-answer" type="button" data-answer="1"><b>ب:</b><span>جدة</span></button>
+              <button class="official-answer" type="button" data-answer="2"><b>ج:</b><span>مكة المكرمة</span></button>
+              <button class="official-answer" type="button" data-answer="3"><b>د:</b><span>الدمام</span></button>
+            </div>
+            <p id="answerStatus" class="answer-status" aria-live="polite">اختر إجابة واحدة</p>
+            <button id="confirmAnswerBtn" class="confirm-answer" type="button" disabled>تثبيت الإجابة النهائية</button>
+            <button id="finishBtn" class="next-turn-btn" type="button" hidden>إنهاء دور <span id="finishName"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="handoffScreen" class="screen">
+      <div class="result-card panel">
+        <div class="outcome-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M20 10h24v15c0 12-24 12-24 0V10Z" stroke="currentColor" stroke-width="3"/><path d="M20 15H10v7c0 8 6 12 13 12m21-19h10v7c0 8-6 12-13 12M32 36v12m-11 7h22M25 48h14v7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m32 16 2.3 4.8 5.3.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2-3.8-3.7 5.3-.8L32 16Z" fill="currentColor"/></svg></div><p class="kicker outcome-kicker"></p><h2><em id="finishedName"></em></h2><div class="outcome-prize"><span class="outcome-label">رصيدك النهائي</span><strong class="outcome-amount" dir="ltr">0</strong><span class="outcome-currency">ريال سعودي</span></div><p class="outcome-message"></p>
+        <div class="next-call"><small>المتسابق التالي</small><strong>الدور الآن على <span id="nextName"></span></strong></div>
+        <button id="nextBtn" class="gold-btn" type="button">انتقل إلى المتسابق التالي</button>
+      </div>
+    </section>
+    <section id="completeScreen" class="screen">
+      <div class="result-card panel">
+        <div class="outcome-emblem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M20 10h24v15c0 12-24 12-24 0V10Z" stroke="currentColor" stroke-width="3"/><path d="M20 15H10v7c0 8 6 12 13 12m21-19h10v7c0 8-6 12-13 12M32 36v12m-11 7h22M25 48h14v7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m32 16 2.3 4.8 5.3.8-3.8 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2-3.8-3.7 5.3-.8L32 16Z" fill="currentColor"/></svg></div><p class="kicker outcome-kicker"></p><h2 id="finalName"></h2><div class="outcome-prize"><span class="outcome-label">رصيدك النهائي</span><strong class="outcome-amount" dir="ltr">0</strong><span class="outcome-currency">ريال سعودي</span></div><p class="outcome-message"></p><p class="intro">حصيلة المتسابقين</p>
+        <div id="completedPlayers" class="completed"></div>
+        <button id="restartBtn" class="gold-btn" type="button">إعداد جولة جديدة</button>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="questions.js"></script>
+  <script src="question-history.js?v=resolved"></script>
+  <script src="sound.js"></script>
+  <script src="game-ui.js"></script>
+  <script src="/js/zamn-question-progress.js?v=1"></script>
+  <script src="app.js?v=remaining-2"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="peer-link.js"></script><script src="host-display.js"></script>
+</body>
+</html>

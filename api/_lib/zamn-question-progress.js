@@ -5,9 +5,11 @@ const { matches, sign } = require('./baynana-email-session');
 const known = new Set(bank.map(({ q }) => q));
 
 const photoQuestions = new Set(Array.from({ length: 141 }, (_, i) => 'img/' + (i + 1) + '.png'));
+const millionQuestions = new Set(require('../../games/million/questions.js').map(({ id }) => id));
 const modes = {
   'family-feud-progress': { store: 'familyFeudSeenQuestions', scope: 'family-feud-progress:', questions: known },
-  'photos-progress': { store: 'photosSeenAnswers', scope: 'photos-progress:', questions: photoQuestions }
+  'photos-progress': { store: 'photosSeenAnswers', scope: 'photos-progress:', questions: photoQuestions },
+  'million-progress': { store: 'millionResolvedQuestions', scope: 'million-progress:', questions: millionQuestions }
 };
 
 
