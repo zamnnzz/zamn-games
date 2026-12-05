@@ -6,10 +6,13 @@ const known = new Set(bank.map(({ q }) => q));
 
 const photoQuestions = new Set(Array.from({ length: 141 }, (_, i) => 'img/' + (i + 1) + '.png'));
 const millionQuestions = new Set(require('../../games/million/questions.js').map(({ id }) => id));
+const { eyeRounds, voiceRounds, mouthRounds } = require('../../khmn/play/questions.js');
+const guessQuestions = new Set([...eyeRounds, ...voiceRounds, ...mouthRounds].map(({ id }) => id));
 const modes = {
   'family-feud-progress': { store: 'familyFeudSeenQuestions', scope: 'family-feud-progress:', questions: known },
   'photos-progress': { store: 'photosSeenAnswers', scope: 'photos-progress:', questions: photoQuestions },
-  'million-progress': { store: 'millionResolvedQuestions', scope: 'million-progress:', questions: millionQuestions }
+  'million-progress': { store: 'millionResolvedQuestions', scope: 'million-progress:', questions: millionQuestions },
+  'guess-person-progress': { store: 'guessPersonResolvedQuestions', scope: 'guess-person-progress:', questions: guessQuestions }
 };
 
 
