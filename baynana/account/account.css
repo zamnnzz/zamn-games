@@ -732,8 +732,16 @@ body:has(#sharedAccountDashboard:not([hidden])) {
 }
 .account-rating-star input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .account-rating-star:has(input:focus-visible) { outline: 2px solid var(--account-focus); border-radius: .5rem; }
-.account-rating-star:has(input:checked),
-.account-rating-star:has(~ .account-rating-star input:checked) { color: #986000; }
+.account-rating-star span {
+  color: #ded5e6;
+  -webkit-text-stroke: 1px #746582;
+}
+.account-rating-star:has(input:checked) span,
+.account-rating-star:has(~ .account-rating-star input:checked) span {
+  color: #ffba17;
+  -webkit-text-stroke: 1px #854200;
+  text-shadow: 0 2px 4px #85420033;
+}
 .account-rating-dialog textarea {
   display: block;
   width: 100%;
