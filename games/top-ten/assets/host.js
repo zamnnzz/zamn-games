@@ -1,9 +1,29 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+import { getDatabase, ref, onValue, update, runTransaction } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { drawCategoryQuestion, getRemainingQuestionLabel } from "./question-bank.js?v=20261205-count-badge";
+import { completedQuestions, requestProgress } from "./account-progress.js?v=top-ten-account-progress";
+import { drawFreshQuestion, getRemainingQuestionCount, getAccountQuestionLabel } from "./question-bank.js?v=top-ten-account-progress";
 const app=initializeApp(firebaseConfig),db=getDatabase(app),$=id=>document.getElementById(id);
-const session=new URLSearchParams(location.hash.slice(1)).get("session");
+const hostLink=new URLSearchParams(location.hash.slice(1));
+const session=hostLink.get("session");
+const grant=hostLink.get("progress");
+let accountProgress=null;
+let completing=null;
+let changingRound=false;
+let choosingCategory=false;
+
+function accountRequest(action, fields={}){
+ if(!grant)throw new Error("افتح رابط المقدم من شاشة العرض عشان تحفظ تقدم الحساب.");
+ return requestProgress(action,{...fields,game:session,grant});
+}
+
+async function refreshProgress(){
+ accountProgress=(await accountRequest("read")).progress;
+}
+
+function showProgressError(error){
+ $("progressNotice").textContent=error?.message||"تعذّر حفظ أسئلة توب تن. جرّب مرة ثانية.";
+}
 let gameRef=null,state=null;
 function applyTheme(theme){
   const t=theme||"night";
@@ -19,9 +39,15 @@ if(!session){$("badSession").classList.remove("hidden")}else{
  onValue(gameRef,async snap=>{
   const g=snap.val();
   if(!g){$("badSession").classList.remove("hidden");return}
+  const previousStatus=state?.status;
   state=g;applyTheme(g.theme);$("connectionBadge").textContent=`متصل — ${session}`;$("connectionBadge").classList.add("ok");
   if(!g.hostConnected)await update(gameRef,{hostConnected:true,hostConnectedAt:Date.now()});
+  if(g.accountProgress&&(!accountProgress||(g.status==="redraft"&&previousStatus!=="redraft"))){
+    try{await refreshProgress()}catch(error){showProgressError(error)}
+  }
+  if(state!==g)return;
   render(g);
+  if(roundFinished(g)) saveCompletedRound(g).catch(showProgressError);
  });
 }
 function renderHostRedraft(g){
@@ -29,49 +55,73 @@ function renderHostRedraft(g){
  const turn=g.pickTurn||1;
  const who=turn===1?g.team1:g.team2;
  const used=picks.map(p=>p.category);
+ const history=g.accountProgress?completedQuestions(accountProgress):g.usedQuestions;
 
  $("hostRedraftTurn").textContent=`الدور على ${who}`;
  $("hostRedraftProgress").textContent=`اختيار ${picks.length+1} من ${g.roundCount}`;
 
  $("hostRedraftCategories").innerHTML=hostCategoryList.map(cat=>`
    <button class="host-redraft-category ${used.includes(cat)?"used":""}" data-cat="${cat}" ${used.includes(cat)?"disabled":""}>
-     <small class="category-question-count">${getRemainingQuestionLabel(cat, g.usedQuestions)}</small>
+     <small class="category-question-count">${getAccountQuestionLabel(cat,history)}</small>
      <b>${cat}</b>
    </button>
  `).join("");
 
  document.querySelectorAll(".host-redraft-category:not(:disabled)").forEach(btn=>{
    btn.onclick=async()=>{
-     if(!state||state.status!=="redraft")return;
-     const currentPicks=state.picks||[];
-     if(currentPicks.some(p=>p.category===btn.dataset.cat))return;
-
-     const owner=state.pickTurn||1;
-     const nextPicks=[...currentPicks,{category:btn.dataset.cat,owner}];
-
-     if(nextPicks.length>=state.roundCount){
-       await update(gameRef,{
-         picks:nextPicks,
-         pickTurn:owner,
-         status:"pairing",
-         score1:0,score2:0,
-         hints1:0,hints2:0,
-         streak1:0,streak2:0,
-         wrong1:0,wrong2:0,
-         locked1:false,locked2:false,
-         roundClosed:false,
-         winner:null,
-         updatedAt:Date.now()
-       });
-     }else{
-       await update(gameRef,{
-         picks:nextPicks,
-         pickTurn:owner===1?2:1,
-         updatedAt:Date.now()
-       });
-     }
+     if(!state||state.status!=="redraft"||choosingCategory)return;
+     choosingCategory=true;
+     btn.disabled=true;
+     const category=btn.dataset.cat;
+     try{
+       if(state.accountProgress&&!accountProgress)await refreshProgress();
+       const played=state.accountProgress?completedQuestions(accountProgress):state.usedQuestions;
+       if(!getRemainingQuestionCount(category,played)){
+         if(state.accountProgress){
+           const result=await accountRequest("reset",{category,cycle:accountProgress[category].cycle});
+           accountProgress[category]=result.progress;
+         }else{
+           await update(gameRef,{["usedQuestions/"+category]:null});
+         }
+       }
+       await addCategoryPick(category);
+       $("progressNotice").textContent="";
+     }catch(error){
+       btn.disabled=false;
+       showProgressError(error);
+     }finally{choosingCategory=false}
    };
  });
+}
+async function addCategoryPick(category){
+ if(!state||state.status!=="redraft")return;
+ const currentPicks=state.picks||[];
+ if(currentPicks.some(p=>p.category===category))return;
+
+ const owner=state.pickTurn||1;
+ const nextPicks=[...currentPicks,{category,owner}];
+
+ if(nextPicks.length>=state.roundCount){
+   await update(gameRef,{
+     picks:nextPicks,
+     pickTurn:owner,
+     status:"pairing",
+     score1:0,score2:0,
+     hints1:0,hints2:0,
+     streak1:0,streak2:0,
+     wrong1:0,wrong2:0,
+     locked1:false,locked2:false,
+     roundClosed:false,
+     winner:null,
+     updatedAt:Date.now()
+   });
+ }else{
+   await update(gameRef,{
+     picks:nextPicks,
+     pickTurn:owner===1?2:1,
+     updatedAt:Date.now()
+   });
+ }
 }
 
 function render(g){
@@ -108,14 +158,71 @@ function render(g){
  }
 }
 function chips(a){return a.length?a.map(x=>`<span>${x.category}</span>`).join(""):"—"}
-$("startGameBtn").onclick=async()=>{await startRound({...state,currentRoundIndex:0,score1:0,score2:0})};
+$("startGameBtn").onclick=()=>changeRound(async()=>{
+ if(state?.status!=="pairing")return;
+ await startRound({...state,currentRoundIndex:0,score1:0,score2:0});
+});
+
+async function changeRound(work){
+ if(changingRound)return;
+ changingRound=true;
+ $("progressNotice").textContent="";
+ try{await work()}catch(error){showProgressError(error)}
+ finally{changingRound=false}
+}
+
 async function startRound(g){
  const pick=g.picks[g.currentRoundIndex];
- const usedQuestions={...(g.usedQuestions||{})};
- const rd=drawCategoryQuestion(pick.category,usedQuestions);
- usedQuestions[pick.category]=rd.history;
+ const category=pick.category;
+ if(g.accountProgress)await refreshProgress();
+ let history=g.accountProgress?completedQuestions(accountProgress):g.usedQuestions;
+ let cycle=g.accountProgress?accountProgress[category].cycle:0;
+ let guestReset=false;
+ if(!getRemainingQuestionCount(category,history)){
+   if(!confirm(`تم نفاد الأسئلة في فئة ${category}. اضغط موافق لإعادة الأسئلة.`))return;
+   if(g.accountProgress){
+     const {progress}=await accountRequest("reset",{category,cycle});
+     accountProgress[category]=progress;
+     history=completedQuestions(accountProgress);
+     cycle=progress.cycle;
+   }else{
+     history={...history,[category]:[]};
+     guestReset=true;
+   }
+ }
+ const rd=drawFreshQuestion(category,history);
+ if(!rd)throw new Error("تم نفاد الأسئلة. جرّب إعادة الفئة مرة ثانية.");
 
- await update(gameRef,{status:"game",currentRoundIndex:g.currentRoundIndex,currentCategory:pick.category,currentOwner:pick.owner,currentQuestion:rd.question,usedQuestions,currentHint:"",activeHint:null,activeHints:[],hintUseCount:0,currentAnswers:rd.answers.map(([text,points],i)=>({text,points,index:i,revealed:false,claimedBy:null})),score1:g.score1||0,score2:g.score2||0,hints1:0,hints2:0,streak1:0,streak2:0,wrong1:0,wrong2:0,locked1:false,locked2:false,roundClosed:false,answerTurn:pick.owner,revealEvent:null,wrongEvent:null,hintEarnedEvent:null,hintUsedEvent:null,updatedAt:Date.now()});
+ await update(gameRef,{status:"game",currentRoundIndex:g.currentRoundIndex,currentCategory:category,currentOwner:pick.owner,currentQuestion:rd.question,questionCycle:cycle,questionSaved:false,roundKey:crypto.randomUUID(),...(guestReset?{["usedQuestions/"+category]:null}:{}),currentHint:"",activeHint:null,activeHints:[],hintUseCount:0,currentAnswers:rd.answers.map(([text,points],i)=>({text,points,index:i,revealed:false,claimedBy:null})),score1:g.score1||0,score2:g.score2||0,hints1:0,hints2:0,streak1:0,streak2:0,wrong1:0,wrong2:0,locked1:false,locked2:false,roundClosed:false,answerTurn:pick.owner,revealEvent:null,wrongEvent:null,hintEarnedEvent:null,hintUsedEvent:null,updatedAt:Date.now()});
+}
+
+function roundFinished(g){
+ return g?.status==="game"&&((g.locked1&&g.locked2)||
+   (g.currentAnswers?.length===10&&g.currentAnswers.every(answer=>answer.revealed)));
+}
+
+async function saveCompletedRound(g){
+ if(g.questionSaved||!roundFinished(g))return;
+ if(completing)return completing;
+ completing=(async()=>{
+   const category=g.currentCategory;
+   if(g.accountProgress){
+     const result=await accountRequest("complete",{category,question:g.currentQuestion,cycle:g.questionCycle??0});
+     accountProgress={...accountProgress,[category]:result.progress};
+   }
+   await runTransaction(gameRef,current=>{
+     if(!current||current.status!=="game"||current.roundKey!==g.roundKey||
+       current.currentRoundIndex!==g.currentRoundIndex||current.currentQuestion!==g.currentQuestion||
+       current.questionSaved)return;
+     if(!g.accountProgress){
+       const played=current.usedQuestions?.[category]||[];
+       current.usedQuestions={...current.usedQuestions,[category]:[...new Set([...played,g.currentQuestion])]};
+     }
+     return {...current,questionSaved:true};
+   });
+   $("progressNotice").textContent="";
+ })();
+ try{await completing}finally{completing=null}
 }
 
 let localActionLockUntil=0;
@@ -174,7 +281,7 @@ function renderControl(g){
  });
  const allOpened=(g.currentAnswers||[]).every(a=>a.revealed);
  const noTeamCanAnswer=!!g.locked1&&!!g.locked2;
- $("nextRoundBtn").classList.toggle("hidden",!(allOpened||noTeamCanAnswer));
+ $("nextRoundBtn").classList.toggle("hidden",!roundFinished(g));
  $("wrongBtn").disabled=interactionLocked||allOpened||(g.answerTurn===1?!!g.locked1:!!g.locked2)||noTeamCanAnswer;
 }
 function nextAvailableTurn(current,g){
@@ -314,8 +421,15 @@ $("newGameBtn").onclick=async()=>{
  });
 };
 
-$("nextRoundBtn").onclick=async()=>{
- const next=state.currentRoundIndex+1;
- if(next>=state.roundCount){const w=state.score1>state.score2?state.team1:state.score2>state.score1?state.team2:"تعادل";await update(gameRef,{status:"finished",winner:w,updatedAt:Date.now()});return}
- await startRound({...state,currentRoundIndex:next});
-};
+$("nextRoundBtn").onclick=()=>changeRound(async()=>{
+ const round=state;
+ if(!roundFinished(round))return;
+ await saveCompletedRound(round);
+ const next=round.currentRoundIndex+1;
+ if(next>=round.roundCount){
+   const winner=round.score1>round.score2?round.team1:round.score2>round.score1?round.team2:"تعادل";
+   await update(gameRef,{status:"finished",winner,updatedAt:Date.now()});
+   return;
+ }
+ await startRound({...round,currentRoundIndex:next});
+});

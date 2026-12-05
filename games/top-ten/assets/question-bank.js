@@ -1,4 +1,4 @@
-const bank = {
+export const questionBank = {
   "سيارات": [
     {"question": "اذكر أشهر شركات السيارات اليابانية", "answers": [["تويوتا", 1], ["نيسان", 2], ["هوندا", 3], ["مازدا", 4], ["سوبارو", 5], ["ميتسوبيشي", 6], ["سوزوكي", 7], ["لكزس", 8], ["إنفينيتي", 9], ["أكيورا", 10]]},
     {"question": "اذكر أشهر شركات السيارات الألمانية", "answers": [["مرسيدس", 1], ["BMW", 2], ["أودي", 3], ["فولكس واجن", 4], ["بورش", 5], ["أوبل", 6], ["مايباخ", 7], ["سمارت", 8], ["مان", 9], ["ألبينا", 10]]},
@@ -86,7 +86,7 @@ const bank = {
 };
 
 function getQuestionPool(category, usedQuestions) {
-  const questions = Object.hasOwn(bank, category) ? bank[category] : [];
+  const questions = Object.hasOwn(questionBank, category) ? questionBank[category] : [];
   const history = Array.isArray(usedQuestions?.[category]) ? usedQuestions[category] : [];
   const used = new Set(history);
   const remaining = questions.filter(question => !used.has(question.question));
@@ -117,4 +117,19 @@ export function drawCategoryQuestion(category, usedQuestions) {
     ...round,
     history: freshCycle ? [round.question] : [...history, round.question],
   };
+}
+
+export function getRemainingQuestionCount(category, usedQuestions) {
+  return getQuestionPool(category, usedQuestions).remaining.length;
+}
+
+export function getAccountQuestionLabel(category, usedQuestions) {
+  const count = getRemainingQuestionCount(category, usedQuestions);
+  return count ? `المتبقي ${count}` : 'تم نفاد الأسئلة\nاضغط لإعادة الأسئلة';
+}
+
+export function drawFreshQuestion(category, usedQuestions) {
+  const { remaining } = getQuestionPool(category, usedQuestions);
+  if (!remaining.length) return null;
+  return structuredClone(remaining[Math.floor(Math.random() * remaining.length)]);
 }

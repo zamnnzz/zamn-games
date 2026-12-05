@@ -2391,3 +2391,22 @@ body[data-theme="mint"] .qr-shell{
   align-items: center;
   gap: 5px;
 }
+
+
+.category-question-count {
+  white-space: pre-line;
+}
+
+.progress-notice:empty {
+  display: none;
+}
+
+.progress-notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffdc81;
+  color: #382408;
+  font-weight: 800;
+  text-align: center;
+}

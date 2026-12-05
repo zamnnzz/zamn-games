@@ -1,7 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { getRemainingQuestionLabel } from "./question-bank.js?v=20261205-count-badge";
+import { completedQuestions, requestProgress } from "./account-progress.js?v=top-ten-account-progress";
+import { getRemainingQuestionCount, getAccountQuestionLabel } from "./question-bank.js?v=top-ten-account-progress";
 const app=initializeApp(firebaseConfig),db=getDatabase(app),$=id=>document.getElementById(id);
 
 const cats=[
@@ -19,7 +20,8 @@ const cats=[
 ["حيوانات","🐾"]
 ];
 let s={team1:"",team2:"",roundCount:4,picks:[],pickTurn:1,theme:"night"};
-let sessionId=null,gameRef=null,lastReveal=null,lastWrong=null,lastHintEarned=null,lastHintUsed=null,reuseExistingSession=false;
+let sessionId=null,gameRef=null,lastReveal=null,lastWrong=null,lastHintEarned=null,lastHintUsed=null;
+let accountProgress=null;
 const screens=["setupScreen","categoryScreen","pairScreen","gameScreen","finishScreen"];
 
 let suspenseInterval=null;
@@ -89,58 +91,99 @@ document.querySelectorAll("#themeChoices .theme-choice").forEach(b=>b.onclick=()
 });
 function show(id){screens.forEach(x=>$(x).classList.remove("active"));$(id).classList.add("active")}
 document.querySelectorAll("#roundBtns button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#roundBtns button").forEach(x=>x.classList.remove("active"));b.classList.add("active");s.roundCount=+b.dataset.n});
-$("toCategories").onclick=()=>{s.team1=$("team1").value.trim();s.team2=$("team2").value.trim();if(!s.team1||!s.team2)return alert("اكتب اسم الفريقين");s.picks=[];s.pickTurn=1;$("p1Title").textContent=s.team1;$("p2Title").textContent=s.team2;renderDraft();show("categoryScreen")};
+$("toCategories").onclick=async()=>{
+ const button=$("toCategories");
+ s.team1=$("team1").value.trim();
+ s.team2=$("team2").value.trim();
+ if(!s.team1||!s.team2)return alert("اكتب اسم الفريقين");
+ button.disabled=true;
+ try{
+   accountProgress=(await requestProgress("read")).progress;
+ }catch(error){
+   if(error.status!==401){alert(error.message);return}
+   accountProgress=null;
+ }finally{
+   button.disabled=false;
+ }
+ s.picks=[];
+ s.pickTurn=1;
+ $("p1Title").textContent=s.team1;
+ $("p2Title").textContent=s.team2;
+ renderDraft();
+ show("categoryScreen");
+};
 function renderDraft(){
  const who=s.pickTurn===1?s.team1:s.team2;
  $("pickTitle").textContent=s.picks.length>=s.roundCount?"المواضيع جاهزة!":`الدور على ${who}`;
  $("pickHint").textContent=s.picks.length>=s.roundCount?"كل شيء جاهز، الآن اربط جهاز الهوست.":`اختر فئة للجولة ${s.picks.length+1} من ${s.roundCount}`;
  $("pickProgress").style.width=`${s.picks.length/s.roundCount*100}%`;
  const used=s.picks.map(p=>p.category);
+ const history=completedQuestions(accountProgress);
+ const full=s.picks.length>=s.roundCount;
  $("categories").innerHTML=cats.map(([category,icon])=>`
-   <button class="category ${used.includes(category)?"used":""}" data-cat="${category}" ${used.includes(category)?"disabled":""}>
-     <small class="category-question-count">${getRemainingQuestionLabel(category)}</small>
+   <button class="category ${used.includes(category)?"used":""}" data-cat="${category}" ${full||used.includes(category)?"disabled":""}>
+     <small class="category-question-count">${getAccountQuestionLabel(category,history)}</small>
      <i aria-hidden="true">${icon}</i>
      <b>${category}</b>
    </button>`).join("");
- document.querySelectorAll(".category:not(.used)").forEach(b=>b.onclick=()=>{if(s.picks.length>=s.roundCount)return;s.picks.push({category:b.dataset.cat,owner:s.pickTurn});if(s.picks.length<s.roundCount)s.pickTurn=s.pickTurn===1?2:1;renderDraft()});
+ $("categories").querySelectorAll(".category:not(:disabled)").forEach(button=>{
+   button.onclick=async()=>{
+     const category=button.dataset.cat;
+     if(accountProgress&&!getRemainingQuestionCount(category,history)){
+       $("categories").querySelectorAll("button").forEach(card=>card.disabled=true);
+       try{
+         const result=await requestProgress("reset",{category,cycle:accountProgress[category].cycle});
+         accountProgress[category]=result.progress;
+         if(getRemainingQuestionCount(category,completedQuestions(accountProgress))&&s.picks.length<s.roundCount){
+           s.picks.push({category,owner:s.pickTurn});
+           if(s.picks.length<s.roundCount)s.pickTurn=s.pickTurn===1?2:1;
+         }
+       }catch(error){alert(error.message)}
+       renderDraft();
+       return;
+     }
+     if(s.picks.length>=s.roundCount)return;
+     s.picks.push({category,owner:s.pickTurn});
+     if(s.picks.length<s.roundCount)s.pickTurn=s.pickTurn===1?2:1;
+     renderDraft();
+   };
+ });
  $("p1Picks").innerHTML=chips(s.picks.filter(p=>p.owner===1));$("p2Picks").innerHTML=chips(s.picks.filter(p=>p.owner===2));
  $("finishSetup").classList.toggle("hidden",s.picks.length<s.roundCount);
 }
 function chips(a){return a.length?a.map(p=>`<span>${p.category}</span>`).join(""):"<span>—</span>"}
-function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function makeCode(){
+ return Array.from(crypto.getRandomValues(new Uint8Array(6)), value=>(value%36).toString(36)).join("").toUpperCase();
+}
 $("finishSetup").onclick=async()=>{
- if(reuseExistingSession&&gameRef&&sessionId){
-   await update(gameRef,{
-     ...s,
-     status:"pairing",
-     hostConnected:true,
-     currentRoundIndex:0,
-     score1:0,score2:0,
-     hints1:0,hints2:0,
-     streak1:0,streak2:0,
-     wrong1:0,wrong2:0,
-     locked1:false,locked2:false,
-     roundClosed:false,
-     activeHint:null,activeHints:[],
-     winner:null,
-     updatedAt:Date.now()
-   });
-   reuseExistingSession=false;
-   $("pairStatus").textContent="✓ تم اختيار الفئات — الهوست متصل وجاهز";
-   $("pairStatus").classList.add("connected");
+ const button=$("finishSetup");
+ button.disabled=true;
+ try{
+   const code=makeCode();
+   let grant;
+   if(accountProgress)grant=(await requestProgress("link",{game:code})).grant;
+   const nextRef=ref(db,`top10/sessions/${code}`);
+   await set(nextRef,{...s,status:"pairing",accountProgress:!!grant,hostConnected:false,currentRoundIndex:0,score1:0,score2:0,hints1:0,hints2:0,streak1:0,streak2:0,wrong1:0,wrong2:0,locked1:false,locked2:false,activeHint:null,createdAt:Date.now()});
+   sessionId=code;
+   gameRef=nextRef;
+   const hostUrl=new URL("../host/",location.href);
+   hostUrl.hash=new URLSearchParams(grant?{session:code,progress:grant}:{session:code}).toString();
+   $("sessionCode").textContent=sessionId;
+   $("hostLink").textContent=hostUrl.href;
+   $("qr").textContent="";
+   new QRCode($("qr"),{text:hostUrl.href,width:260,height:260,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+   $("copyHostLink").onclick=async()=>{
+     await navigator.clipboard.writeText(hostUrl.href);
+     $("copyHostLink").textContent="✓ تم نسخ الرابط";
+     setTimeout(()=>$("copyHostLink").textContent="📋 نسخ رابط الهوست",1500);
+   };
    show("pairScreen");
-   return;
+   listen();
+ }catch(error){
+   alert(error.message);
+ }finally{
+   button.disabled=false;
  }
-
- sessionId=makeCode();
- gameRef=ref(db,`top10/sessions/${sessionId}`);
- await set(gameRef,{...s,status:"pairing",hostConnected:false,currentRoundIndex:0,score1:0,score2:0,hints1:0,hints2:0,streak1:0,streak2:0,wrong1:0,wrong2:0,locked1:false,locked2:false,activeHint:null,createdAt:Date.now()});
- const hostUrl=`${new URL("../host/", location.href).href}#session=${sessionId}`;
- $("sessionCode").textContent=sessionId;$("hostLink").textContent=hostUrl;
- $("qr").innerHTML="";
- new QRCode($("qr"),{text:hostUrl,width:260,height:260,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
- $("copyHostLink").onclick=async()=>{await navigator.clipboard.writeText(hostUrl);$("copyHostLink").textContent="✓ تم نسخ الرابط";setTimeout(()=>$("copyHostLink").textContent="📋 نسخ رابط الهوست",1500)};
- show("pairScreen");listen();
 };
 function listen(){
  onValue(gameRef,snap=>{
@@ -151,7 +194,6 @@ function listen(){
    $("pairStatus").classList.add("connected");
   }
   if(g.status==="redraft"){
-   reuseExistingSession=true;
    s.team1=g.team1;s.team2=g.team2;s.roundCount=g.roundCount||4;s.theme=g.theme||s.theme;
 
    const picks=g.picks||[];
