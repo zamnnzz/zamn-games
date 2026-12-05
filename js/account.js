@@ -114,7 +114,7 @@
       if(!response.ok||!result.ok||!Array.isArray(result.games)){
         throw Object.assign(new Error(result.error),{status:response.status});
       }
-      return result.games;
+      return result;
     }).finally(()=>{
       if(libraryRequest===pending) libraryRequest=null;
     });
@@ -280,7 +280,12 @@
   function currentGame(){ return window.ZAMN_CURRENT_GAME || null; }
 
   const ownershipCards = document.querySelectorAll('#homeMain .game-card[data-game-slug]');
-  function updateOwnedCards(games){
+  function publishStoreLibrary(state, games = []){
+    if(ownershipCards.length){
+      window.dispatchEvent(new CustomEvent("zamn-store-library",{detail:{state,games}}));
+    }
+  }
+  function updateOwnedCards(games, state = "ready"){
     const owned = new Set(games);
     for(const card of ownershipCards){
       const cover = card.querySelector('.game-image-box');
@@ -305,6 +310,7 @@
       cover.append(label);
       card.setAttribute('aria-describedby',label.id);
     }
+    publishStoreLibrary(state, games);
   }
 
   let productAccessRevision=0;
@@ -315,18 +321,26 @@
     const showProduct=Boolean(game && update && window.ZAMN_PRODUCT_DESIGNS?.[game.slug] && game.directPlay!==true);
     const showCards=!game && ownershipCards.length>0;
     const showOwnedCards=showCards && Boolean(localStorage.getItem("baynanaEmailAccount"));
-    if(showCards && !showOwnedCards) updateOwnedCards([]);
-    if(!showProduct && !showOwnedCards) return;
+    if(showCards && !showOwnedCards) updateOwnedCards([], "guest");
+    const returningFromPurchase=Boolean(game && location.hash==='#purchase-confirmed');
+    if(!showProduct && !showOwnedCards && !returningFromPurchase) return;
     if(showProduct) update(game,"checking");
+    if(showOwnedCards) publishStoreLibrary("loading");
     try{
-      const games=await accessRequest();
+      const {games,storeAvailable}=await accessRequest();
       if(revision!==productAccessRevision) return;
       if(showProduct) update(game,games.includes(game.slug)?"owned":"available");
-      if(showOwnedCards) updateOwnedCards(games);
+      if(showOwnedCards) updateOwnedCards(games, storeAvailable===false ? "partial" : "ready");
+      if(returningFromPurchase && games.includes(game.slug)){
+        import('/checkout/purchase-feedback.js?v=1').then(({showPurchaseFeedback})=>{
+          if(revision!==productAccessRevision) return;
+          showPurchaseFeedback($("detailTitle"), games, 'تم الشراء، لعبتك جاهزة. اضغط «العب الآن» للبدء.');
+        }).catch(()=>{});
+      }
     }catch(error){
       if(revision!==productAccessRevision) return;
       if(showProduct) update(game,error.status===401?"available":"unavailable");
-      if(showOwnedCards) updateOwnedCards([]);
+      if(showOwnedCards) updateOwnedCards([], error.status===401 ? "guest" : "error");
     }
   }
 
@@ -334,7 +348,7 @@
     if(!game)return;
     if(game.directPlay===true){ openPlayer(game,"direct"); return; }
     try{
-      const games=await accessRequest();
+      const {games}=await accessRequest();
       if(currentGame()?.slug!==game.slug) return;
       if(games.includes(game.slug)){
         window.setZamnProductAccess?.(game,"owned");
@@ -456,7 +470,7 @@
       phone=playerName="";
       analyticsId=null;
       libraryRequest=null;
-      updateOwnedCards([]);
+      updateOwnedCards([], "loading");
       refreshProductAccess();
       accountReady=restoreLogin();
       accountReady.then(updatePresence);

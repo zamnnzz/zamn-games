@@ -296,3 +296,205 @@ body:not(.game-mode) .zamn-home-header a:focus-visible {
     max-width: 100%;
   }
 }
+
+.zamn-store-packages .z-icon {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+}
+
+.zamn-store-heading {
+  margin: 0 auto clamp(18px, 3vw, 28px);
+  text-align: center;
+}
+
+.zamn-store-heading .zamn-games-heading {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px clamp(24px, 4vw, 44px);
+  border-radius: 999px;
+  background: #3f2160;
+  color: #fff8ee;
+  font-size: clamp(23px, 3vw, 32px);
+}
+
+.zamn-store-heading p {
+  margin: 12px 0 0;
+  color: #614f72;
+  font-size: clamp(15px, 2vw, 18px);
+  font-weight: 700;
+}
+
+.zamn-store-tools,
+.zamn-store-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(6px, 1.2vw, 12px);
+}
+
+.zamn-store-tools {
+  max-width: 1088px;
+  margin: 0 auto clamp(12px, 2.5vw, 24px);
+}
+
+.zamn-store-options button,
+.zamn-store-packages {
+  min-height: 44px;
+  padding: 7px clamp(14px, 2.2vw, 23px);
+  border: 1.5px solid #8c68ad;
+  border-radius: 999px;
+  background: #fbf7ff;
+  color: #492367;
+  font: 800 clamp(15px, 1.9vw, 17px)/1.25 Tajawal, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.zamn-store-options button[aria-pressed="true"] {
+  border-color: #582697;
+  background: #582697;
+  color: #fff;
+  box-shadow: 0 3px 0 #3b1c58;
+}
+
+.zamn-store-options button[aria-pressed="false"]:hover {
+  background: #ebddf8;
+}
+
+.zamn-store-packages {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+.zamn-store-packages:hover { background: #eee3fa; }
+
+.zamn-store-tools :is(button, a):focus-visible,
+.zamn-store-feedback :is(button, a):focus-visible {
+  outline: 2px solid #7a4cb4;
+  outline-offset: 3px;
+}
+
+.zamn-store-feedback {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  text-align: center;
+  max-width: 1088px;
+  margin-inline: auto;
+  color: #51326e;
+}
+.zamn-store-status { margin: 0 0 12px; font-weight: 700; }
+.zamn-store-status:empty { display: none; }
+.zamn-store-feedback :is(button, a) {
+  min-height: 38px;
+  padding: 5px 8px;
+  border: 0;
+  background: none;
+  color: #582697;
+  font: 800 15px/1.3 Tajawal, system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#games-list :is(div, a, button, span)[hidden] { display: none !important; }
+
+@media (max-width: 620px) {
+  .zamn-store-options button,
+  .zamn-store-packages { padding-inline: 12px; }
+}
+
+@media (max-width: 360px) {
+  .zamn-store-options button,
+  .zamn-store-packages { padding-inline: 9px; }
+}
+
+/* Feature labels on the home catalog cards. */
+body:not(.game-mode) #homeMain #games-list .game-card .game-tags {
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+}
+
+body:not(.game-mode) #homeMain #games-list .game-card .game-tags .game-tag {
+  gap: .35rem !important;
+  min-height: 1.5rem !important;
+  padding: .16rem .38rem !important;
+  border: 1px solid #e5d7f1 !important;
+  border-radius: 8px !important;
+  background: #f7effc !important;
+  color: #502c70 !important;
+  box-shadow: none;
+  font-size: clamp(.625rem, 4.8cqi, .75rem) !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+body:not(.game-mode) #homeMain #games-list .game-card .game-tag .z-icon {
+  display: inline-block !important;
+  flex: 0 0 .8rem !important;
+  width: .8rem !important;
+  height: .8rem !important;
+  color: #694197 !important;
+}
+
+body:not(.game-mode) #homeMain #games-list .game-card .game-tags .game-tag > span {
+  white-space: nowrap !important;
+}
+
+@container (max-width: 208px) {
+  body:not(.game-mode) #homeMain #games-list .game-card .game-tags {
+    gap: 3px !important;
+  }
+
+  body:not(.game-mode) #homeMain #games-list .game-card .game-tags .game-tag {
+    min-height: 1.3rem !important;
+    padding: .12rem .25rem !important;
+    gap: .15rem !important;
+    font-size: clamp(.5625rem, 5.65cqi, .6875rem) !important;
+    line-height: 1.25 !important;
+  }
+
+  body:not(.game-mode) #homeMain #games-list .game-card .game-tag .z-icon {
+    flex-basis: .56rem !important;
+    width: .56rem !important;
+    height: .56rem !important;
+  }
+}
+
+@container (max-width: 152px) {
+  body:not(.game-mode) #homeMain #games-list .game-card .game-tag .z-icon {
+    display: none !important;
+  }
+}
+
+@media (max-width: 899px) {
+  body:not(.game-mode) #homeMain #games-list a.game-card {
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+  }
+
+  body:not(.game-mode) #homeMain #games-list .game-card .game-content {
+    min-height: 0 !important;
+    padding-block: clamp(11px, 2.5vw, 16px) !important;
+    gap: clamp(8px, 1.65vw, 10px) !important;
+  }
+}
+
+@media (max-width: 559px) {
+  body:not(.game-mode) #homeMain #games-list .game-card .game-content {
+    padding-block: clamp(16px, 3.75vw, 21px) !important;
+    gap: clamp(10px, 2vw, 12px) !important;
+  }
+
+  body:not(.game-mode) #homeMain #games-list .game-card .game-btn {
+    min-height: 42px !important;
+  }
+}

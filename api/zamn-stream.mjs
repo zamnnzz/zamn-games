@@ -9,6 +9,8 @@ const { CODES, BUNDLES } = require('./_lib/activation-catalog');
 const { sign, readSession, isCurrentSession } = require('./_lib/baynana-email-session');
 const { recordWelcomeCheckout } = require('./_lib/zamn-welcome-mail');
 const bundles = new Map(Object.values(BUNDLES).map(bundle => [`bundle-${bundle.id}`, bundle]));
+const productGames = slug => catalog[slug]?.games || bundles.get(slug)?.games || [slug];
+const paidOrder = product => ({ state: 'paid', product, games: productGames(product) });
 const sharedLinks = new Map(Object.entries(catalog).flatMap(([slug, item]) =>
   [item.streamLinkId, item.previousStreamLinkId].filter(Boolean).map(id => [id, slug])));
 const reply = (body, status = 200) => Response.json(body, {
@@ -130,7 +132,7 @@ async function createLink(db, config, account, slug, attemptId) {
   // Reserve one upstream call per order, even when the browser retries concurrently.
   const lock = await order.child('createLock').transaction(value => value ? undefined : now);
   if (!lock.committed) {
-    if (existing.state === 'paid') return reply({ state: 'paid', product: existing.slug });
+    if (existing.state === 'paid') return reply(paidOrder(existing.slug));
     if (existing.expiresAt <= now || existing.state === 'failed') return reply({ error: 'new_attempt_required' }, 409);
     if (existing.state === 'ready') {
       if (!existing.consumerId) return reply({ error: 'new_attempt_required' }, 409);
@@ -195,7 +197,7 @@ function verifiedInvoiceAmount(invoice, expectedHalalas, productId) {
 }
 
 function purchaseUpdates(invoiceId, account, slug, halalas, activatedAt) {
-  const gameCodes = (catalog[slug].games || bundles.get(slug)?.games || [slug]).map(game => CODES[game]);
+  const gameCodes = productGames(slug).map(game => CODES[game]);
   if (!gameCodes.length || gameCodes.some(code => !code)) return null;
   const accountPath = `baynanaEmailPlayers/${account}`;
   const purchase = { gameCodes, product: slug, halalas, currency: 'SAR' };
@@ -311,12 +313,12 @@ export default {
       if (!config) return reply({ error: 'checkout_unavailable' }, 503);
       const order = (await db.ref('zamnStreamOrdersV1/' + body.orderId).get()).val();
       if (!order || order.account !== session.id) return reply({ error: 'invalid_order' }, 404);
-      if (order.state === 'paid' && order.invoiceId === body.invoiceId) return reply({ state: 'paid', product: order.slug });
+      if (order.state === 'paid' && order.invoiceId === body.invoiceId) return reply(paidOrder(order.slug));
       if (order.state !== 'ready') return reply({ state: 'pending' });
       if (!await allowed(db, session.id, 'confirm')) return reply({ error: 'rate_limited' }, 429);
       const invoice = await stream(config, '/invoices/' + body.invoiceId);
       const paid = invoice.id === body.invoiceId && await settle(db, body.orderId, order, invoice);
-      return reply(paid ? { state: 'paid', product: order.slug } : { state: 'pending' });
+      return reply(paid ? paidOrder(order.slug) : { state: 'pending' });
     } catch {
       return reply({ error: 'checkout_unavailable' }, 503);
     }

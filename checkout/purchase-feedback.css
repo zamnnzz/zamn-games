@@ -1,0 +1,19 @@
+#zamnPurchaseFeedback {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+  margin: .65rem 0 .9rem;
+  padding: .65rem .8rem;
+  border: 1px solid #90bca5;
+  border-radius: .65rem;
+  background: #ebf8f0;
+  color: #184b34;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: start;
+}
+
+#zamnPurchaseFeedback::before {
+  content: '✓';
+  flex: none;
+}

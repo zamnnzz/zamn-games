@@ -83,6 +83,12 @@
       return item;
     }));
     gamesStatus.textContent = storeStatus;
+    if (location.hash === '#purchase-confirmed') {
+      import('/checkout/purchase-feedback.js?v=1').then(({showPurchaseFeedback}) => {
+        if (current !== view) return;
+        showPurchaseFeedback($('accountPurchasesTitle'), result.games, 'تم الشراء، أضفنا ألعاب الباقة إلى مشترياتك.');
+      }).catch(() => {});
+    }
   }
 
   async function loadLibrary(account, current) {
@@ -161,6 +167,7 @@
     $('sharedAccountName').textContent = name || 'لاعب';
     $('sharedAccountStatus').textContent = '';
     gamesStatus.textContent = '';
+    document.getElementById('zamnPurchaseFeedback')?.remove();
     $('accountBaynanaStatus').textContent = '';
     $('zamnAccountGames').replaceChildren();
     $('accountBaynanaRounds').replaceChildren();

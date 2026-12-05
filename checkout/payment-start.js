@@ -1,3 +1,5 @@
+import { rememberPurchase } from '/checkout/purchase-feedback.js?v=1';
+
 export async function checkoutRequest(body) {
   const response = await fetch('/api/zamn-stream', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -17,6 +19,12 @@ export function checkoutLogin(next) {
 export function purchaseDestination(product) {
   const game = window.ZAMN_GAMES?.find(item => item.slug === product);
   return game ? game.path : '/baynana/account/?section=zamn';
+}
+
+export function purchaseSuccessDestination(result) {
+  const destination = purchaseDestination(result.product);
+  if (result.state !== 'paid' || !rememberPurchase(destination, result.games)) return destination;
+  return destination + '#purchase-confirmed';
 }
 
 export function openStreamCheckout(product, orderId) {
@@ -61,7 +69,7 @@ export async function startPayment(product) {
   const result = await createCheckout(product);
   if (result.state === 'paid') {
     clearPaymentAttempt(product);
-    return purchaseDestination(result.product);
+    return purchaseSuccessDestination(result);
   }
   const link = new URL(result.storeUrl || result.url);
   const valid = result.storeUrl ? link.origin === 'https://zamn1.com' : isStreamCheckout(link);

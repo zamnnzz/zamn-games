@@ -204,7 +204,8 @@
   --package-saving-text: #513369;
   display: grid;
   grid-template:
-    "info art" 1fr
+    "info art" auto
+    "games games" 1fr
     "action action" auto / minmax(0, 1fr) var(--package-art-size);
   align-items: center;
   gap: 12px clamp(10px, 1.5vw, 16px);
@@ -395,11 +396,128 @@
   #packages .complete-card {
     --package-art-size: clamp(84px, 25vw, 108px);
     --package-pad: clamp(8px, 2.5vw, 12px);
-    grid-template: "art" var(--package-art-size) "info" 1fr "action" auto / minmax(0, 1fr);
+    grid-template: "art" var(--package-art-size) "info" auto "games" 1fr "action" auto / minmax(0, 1fr);
     gap: 9px;
     border-radius: 9px 16px 10px 14px;
   }
   #packages .complete-content { justify-content: start; }
   #packages .complete-card h3 { min-block-size: 2.5em; font-size: clamp(.95rem, 4vw, 1.13rem); }
   #packages .complete-button { min-height: 44px; padding-inline: 8px; }
+}
+
+#packages .complete-included {
+  grid-area: games;
+  align-self: start;
+  min-width: 0;
+  padding: .55rem;
+  border: 1px solid color-mix(in srgb, var(--package-shadow) 42%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--package-corner) 36%, var(--package-paper));
+}
+
+#packages .bundle-games-title {
+  display: block;
+  color: inherit;
+  font-size: .9rem;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+#packages .complete-included summary {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  padding-inline: .25rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+#packages .complete-included summary::-webkit-details-marker { display: none; }
+#packages .complete-included summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+#packages .complete-included summary::after {
+  content: "";
+  flex: none;
+  width: .45rem;
+  height: .45rem;
+  margin-inline-end: .15rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#packages .complete-included[open] summary::after { transform: rotate(225deg); }
+
+#packages .bundle-game-preview {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+  padding-inline-start: .45rem;
+}
+
+#packages .bundle-game-preview img {
+  display: block;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-inline-start: -.45rem;
+  border: 2px solid var(--package-paper);
+  border-radius: .55rem;
+  object-fit: cover;
+}
+
+#packages .bundle-games-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+  margin: .45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#packages .bundle-games-list li {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  align-items: center;
+  gap: .44rem;
+  min-width: 0;
+  padding: .28rem;
+  border: 1px solid color-mix(in srgb, var(--package-shadow) 24%, transparent);
+  border-radius: .65rem;
+  background: var(--package-paper);
+  color: var(--package-text);
+  font-size: .81rem;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#packages .bundle-games-list img {
+  display: block;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: .44rem;
+  object-fit: cover;
+}
+
+@media (max-width: 680px) {
+  #packages .complete-included { padding: .32rem; }
+  #packages .bundle-games-title { font-size: .8rem; }
+  #packages .complete-included summary { flex-wrap: wrap; gap: .25rem .38rem; padding-block: .3rem; }
+  #packages .complete-included summary .bundle-games-title { flex: 1 0 100%; }
+  #packages .bundle-game-preview { margin-inline-start: 0; }
+  #packages .bundle-game-preview img { width: 1.5rem; height: 1.5rem; }
+  #packages .complete-included summary::after { margin-inline-start: auto; }
+  #packages .bundle-games-list { gap: .28rem; }
+  #packages .bundle-games-list li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    gap: .23rem;
+    padding: .25rem .15rem;
+    font-size: .72rem;
+    text-align: center;
+  }
+  #packages .bundle-games-list img { width: 1.65rem; height: 1.65rem; }
 }

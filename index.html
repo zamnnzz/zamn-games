@@ -49,7 +49,7 @@
 <link href="/images/site/zamn-touch-180.png" rel="apple-touch-icon" sizes="180x180"/>
 <meta content="العاب زامن" name="author"/><link href="https://zamn.games/" hreflang="ar" rel="alternate"/><link href="https://zamn.games/" hreflang="x-default" rel="alternate"/><template id="productPageStyle"><link rel="stylesheet" href="/css/product-design.css?v=20261203-guide-features"></template><link rel="stylesheet" href="/css/news.css?v=20261106-subtle-news"><link rel="stylesheet" href="/css/support.css?v=20261102-desktop-right">
 <link rel="stylesheet" href="/css/icons.css?v=20261101-vector">
-<link rel="stylesheet" href="/css/bundles-e8b2c501673c.css?v=zamn-package-tiers">
+<link rel="stylesheet" href="/css/bundles-e8b2c501673c.css?v=bundle-game-covers">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/webp">
@@ -65,7 +65,7 @@
 
 <link rel="stylesheet" href="/css/section-nav.css?v=9b92cf54f6a4">
 <link rel="stylesheet" href="/css/section-context.css?v=193-performance"><script defer src="/js/section-context.js?v=193-account-typing"></script><link rel="stylesheet" href="/css/baynana-promo.css?v=193-performance">
-<link rel="stylesheet" href="/css/zamn-welcome.css?v=8">
+<link rel="stylesheet" href="/css/zamn-welcome.css?v=taller-pocket-cards">
 </head>
 <body data-admin-on-demand>
 <header class="zamn-site-header zamn-home-header"><div class="zamn-header-inner"><a class="zamn-header-brand" href="/" aria-label="زامن"><img src="/images/zamn-mark.webp" alt="" width="38" height="38" decoding="async"><strong>زامن</strong></a><div class="zamn-experience-switch"><nav class="zamn-section-nav zamn-home-switch" aria-label="اختر بين ألعاب زامن وبيننا تحدي"><a href="/" class="is-active" aria-current="true"><span class="experience-choice-text"><strong>ألعاب زامن</strong></span></a><a class="baynana-nav-link" role="link" aria-disabled="true"><span class="experience-choice-text"><strong>بيننا تحدّي</strong></span><span class="baynana-new-badge">قريبًا</span></a></nav></div><a class="login-float" id="homeLogin" href="/baynana/account/?section=zamn">تسجيل الدخول <span aria-hidden="true"><span class="z-icon z-icon-game" aria-hidden="true"></span></span></a></div></header>
@@ -113,7 +113,25 @@
 </section>
 <main class="page-bg" id="homeMain">
 <section class="games-section" id="games-list">
-<h2 class="zamn-games-heading" id="games-heading">ألعابنا</h2>
+<header class="zamn-store-heading">
+  <h2 class="zamn-games-heading" id="games-heading">ألعابنا</h2>
+  <p>اختاروا اللعبة اللي تناسب جمعتكم.</p>
+</header>
+<div class="zamn-store-tools">
+  <div class="zamn-store-filters" id="storeFilters" hidden>
+    <div class="zamn-store-options" role="group" aria-label="تصفية الألعاب">
+      <button type="button" data-store-mode="all" aria-pressed="true">الكل</button>
+      <button type="button" data-store-mode="new" aria-pressed="false">الجديدة</button>
+      <button type="button" data-store-mode="owned" aria-pressed="false">ألعابي</button>
+    </div>
+  </div>
+  <a class="zamn-store-packages" href="#packages"><span class="z-icon z-icon-card" aria-hidden="true"></span> الباقات</a>
+</div>
+<div class="zamn-store-feedback">
+  <p id="storeGameStatus" class="zamn-store-status" role="status"></p>
+  <a href="/baynana/account/?section=zamn&amp;account=1" id="storeLoginLink" hidden>تسجيل الدخول</a>
+  <button type="button" id="storeRetryLibrary" hidden>إعادة المحاولة</button>
+</div>
 <section aria-labelledby="games-heading" class="game-category games-all-category">
 <div class="games-row games-new-row" aria-label="الألعاب الجديدة"><div class="new-games-offer"><span class="new-games-offer-label">عرض الألعاب الجديدة</span><h3>خذ اللعبتين والثالثة علينا مجانًا</h3><p>حماس أكثر لجمعّتكم</p><a class="new-games-order" aria-haspopup="dialog" data-zamn-checkout-product="new-games-offer" href="/checkout/?product=new-games-offer">اطلب الآن</a></div><a class="game-card empty-card zoom-game-card" data-game-slug="zoom" aria-label="لعبة زوم" href="/zoom"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="لعبة زوم" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/zoom-fitted-360.webp" srcset="/images/cards/zoom-fitted-360.webp 360w, /images/cards/zoom-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">لعبة زوم</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>تكبير تدريجي</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>تخمين الصور</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a class="game-card empty-card" aria-label="من سيربح المليون" data-game-slug="million" href="/million"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="من سيربح المليون" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/million-fitted-360.webp" srcset="/images/cards/million-fitted-360.webp 360w, /images/cards/million-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">من سيربح المليون</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>٢٠٠ سؤال</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>شاشة للمقدّم</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a aria-label="خمن الشخصية" class="game-card empty-card" data-game-slug="guess-person" href="/guess-person"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="خمن الشخصية من العين والفم والصوت" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-person-fitted-360.webp" srcset="/images/cards/guess-person-fitted-360.webp 360w, /images/cards/guess-person-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">خمن الشخصية</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>١٣٠ تحديًا</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>مع مقدم أو بدونه</span></span></div><div class="game-btn">العب الآن</div></div></a></div>
 <div class="games-row games-row-4">
@@ -201,7 +219,7 @@
 </div>
 <div class="game-content">
 <h3 class="game-title">لعبة من أنا؟</h3>
-<div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-bell" aria-hidden="true"></span><span>جرس من الجوال</span></span><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>3 جولات متنوعة</span></span></div>
+<div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-bell" aria-hidden="true"></span><span>جرس جوال</span></span><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>٣ جولات</span></span></div>
 <div class="game-btn">العب الآن</div>
 </div>
 </a><a aria-label="لعبة توب تن" class="game-card empty-card" data-game-slug="top-ten" href="/top10">
@@ -228,6 +246,30 @@
     <div class="complete-saving"><span>وفّر</span><strong dir="ltr">383.88</strong><span>ريال</span></div>
   </div>
   <div class="complete-collection package-artwork"><img class="package-cover" src="/images/bundles/complete-272.webp" srcset="/images/bundles/complete-144.webp 144w, /images/bundles/complete-272.webp 272w, /images/bundles/complete-400.webp 400w" sizes="auto, (max-width: 680px) 108px, 132px" alt="" width="400" height="400" loading="lazy" decoding="async"><p class="complete-count">١٢ لعبة</p></div>
+  <details class="complete-included">
+    <summary>
+      <span class="bundle-games-title">ألعاب الباقة</span>
+      <span class="bundle-game-preview" aria-hidden="true">
+        <img src="/images/bundles/games/horof-bell-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <img src="/images/bundles/games/photos-1-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <img src="/images/bundles/games/fawazeer-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+      </span>
+    </summary>
+    <ul class="bundle-games-list">
+      <li data-game="horof-bell"><img src="/images/bundles/games/horof-bell-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة حروف</span></li>
+      <li data-game="photos-1"><img src="/images/bundles/games/photos-1-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>تحدي الصور</span></li>
+      <li data-game="fawazeer"><img src="/images/bundles/games/fawazeer-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>فوازير</span></li>
+      <li data-game="guess-link"><img src="/images/bundles/games/guess-link-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>خمن الرابط</span></li>
+      <li data-game="family-feud"><img src="/images/bundles/games/family-feud-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>فاميلي فيود</span></li>
+      <li data-game="alatrash"><img src="/images/bundles/games/alatrash-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>مين الأطرش في الزفة</span></li>
+      <li data-game="top-ten"><img src="/images/bundles/games/top-ten-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة توب تن</span></li>
+      <li data-game="mn-ana"><img src="/images/bundles/games/mn-ana-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة من أنا؟</span></li>
+      <li data-game="aljawab-almajhool"><img src="/images/bundles/games/aljawab-almajhool-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة الجواب المجهول</span></li>
+      <li data-game="guess-person"><img src="/images/bundles/games/guess-person-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>خمن الشخصية</span></li>
+      <li data-game="million"><img src="/images/bundles/games/million-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>من سيربح المليون</span></li>
+      <li data-game="zoom"><img src="/images/bundles/games/zoom-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة زوم</span></li>
+    </ul>
+  </details>
   <a class="complete-button" aria-haspopup="dialog" data-zamn-checkout-product="bundle-complete" href="/checkout/?product=bundle-complete" aria-label="اشتر باقة جميع ألعاب زامن الاثنتي عشرة بسعر 99 ريال"><span>خذها كاملة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
 </article>
 <article class="complete-card collection-seven" data-bundle="seven" aria-labelledby="bundle-seven-title">
@@ -237,6 +279,25 @@
     <div class="complete-saving"><span>وفّر</span><strong dir="ltr">220.01</strong><span>ريال</span></div>
   </div>
   <div class="complete-collection package-artwork"><img class="package-cover" src="/images/bundles/seven-272.webp" srcset="/images/bundles/seven-144.webp 144w, /images/bundles/seven-272.webp 272w, /images/bundles/seven-400.webp 400w" sizes="auto, (max-width: 680px) 108px, 132px" alt="" width="400" height="400" loading="lazy" decoding="async"></div>
+  <details class="complete-included">
+    <summary>
+      <span class="bundle-games-title">ألعاب الباقة</span>
+      <span class="bundle-game-preview" aria-hidden="true">
+        <img src="/images/bundles/games/horof-bell-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <img src="/images/bundles/games/photos-1-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+        <img src="/images/bundles/games/alatrash-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
+      </span>
+    </summary>
+    <ul class="bundle-games-list">
+      <li data-game="horof-bell"><img src="/images/bundles/games/horof-bell-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة حروف</span></li>
+      <li data-game="photos-1"><img src="/images/bundles/games/photos-1-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>تحدي الصور</span></li>
+      <li data-game="alatrash"><img src="/images/bundles/games/alatrash-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>مين الأطرش في الزفة</span></li>
+      <li data-game="top-ten"><img src="/images/bundles/games/top-ten-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة توب تن</span></li>
+      <li data-game="family-feud"><img src="/images/bundles/games/family-feud-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>فاميلي فيود</span></li>
+      <li data-game="mn-ana"><img src="/images/bundles/games/mn-ana-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة من أنا؟</span></li>
+      <li data-game="guess-link"><img src="/images/bundles/games/guess-link-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>خمن الرابط</span></li>
+    </ul>
+  </details>
   <a class="complete-button" aria-haspopup="dialog" data-zamn-checkout-product="bundle-seven" href="/checkout/?product=bundle-seven" aria-label="اشتر باقة ٧ ألعاب بسعر 59.99 ريال"><span>اختر الباقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
 </article>
 <article class="complete-card collection-classic" data-bundle="classic" aria-labelledby="bundle-classic-title">
@@ -246,6 +307,15 @@
     <div class="complete-saving"><span>وفّر</span><strong dir="ltr">120.01</strong><span>ريال</span></div>
   </div>
   <div class="complete-collection package-artwork"><img class="package-cover" src="/images/bundles/classic-272.webp" srcset="/images/bundles/classic-144.webp 144w, /images/bundles/classic-272.webp 272w, /images/bundles/classic-400.webp 400w" sizes="auto, (max-width: 680px) 108px, 132px" alt="" width="400" height="400" loading="lazy" decoding="async"></div>
+  <div class="complete-included">
+    <strong class="bundle-games-title">ألعاب الباقة</strong>
+    <ul class="bundle-games-list">
+      <li data-game="horof-bell"><img src="/images/bundles/games/horof-bell-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة حروف</span></li>
+      <li data-game="photos-1"><img src="/images/bundles/games/photos-1-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>تحدي الصور</span></li>
+      <li data-game="alatrash"><img src="/images/bundles/games/alatrash-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>مين الأطرش في الزفة</span></li>
+      <li data-game="top-ten"><img src="/images/bundles/games/top-ten-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة توب تن</span></li>
+    </ul>
+  </div>
   <a class="complete-button" aria-haspopup="dialog" data-zamn-checkout-product="bundle-classic" href="/checkout/?product=bundle-classic" aria-label="اشتر باقة ٤ ألعاب بسعر 39.99 ريال"><span>اختر الباقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
 </article>
 <article class="complete-card collection-new" data-bundle="new" aria-labelledby="bundle-new-title">
@@ -255,6 +325,15 @@
     <div class="complete-saving"><span>وفّر</span><strong dir="ltr">115.01</strong><span>ريال</span></div>
   </div>
   <div class="complete-collection package-artwork"><img class="package-cover" src="/images/bundles/new-272.webp" srcset="/images/bundles/new-144.webp 144w, /images/bundles/new-272.webp 272w, /images/bundles/new-400.webp 400w" sizes="auto, (max-width: 680px) 108px, 132px" alt="" width="400" height="400" loading="lazy" decoding="async"></div>
+  <div class="complete-included">
+    <strong class="bundle-games-title">ألعاب الباقة</strong>
+    <ul class="bundle-games-list">
+      <li data-game="family-feud"><img src="/images/bundles/games/family-feud-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>فاميلي فيود</span></li>
+      <li data-game="fawazeer"><img src="/images/bundles/games/fawazeer-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>فوازير</span></li>
+      <li data-game="mn-ana"><img src="/images/bundles/games/mn-ana-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة من أنا؟</span></li>
+      <li data-game="guess-link"><img src="/images/bundles/games/guess-link-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>خمن الرابط</span></li>
+    </ul>
+  </div>
   <a class="complete-button" aria-haspopup="dialog" data-zamn-checkout-product="bundle-new" href="/checkout/?product=bundle-new" aria-label="اشتر باقة ٤ ألعاب الجديدة بسعر 34.99 ريال"><span>اختر الباقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
 </article>
 <article class="complete-card collection-duo" data-bundle="duo" aria-labelledby="bundle-duo-title">
@@ -264,6 +343,13 @@
     <div class="complete-saving"><span>وفّر</span><strong dir="ltr">60.01</strong><span>ريال</span></div>
   </div>
   <div class="complete-collection package-artwork"><img class="package-cover" src="/images/bundles/duo-272.webp" srcset="/images/bundles/duo-144.webp 144w, /images/bundles/duo-272.webp 272w, /images/bundles/duo-400.webp 400w" sizes="auto, (max-width: 680px) 108px, 132px" alt="" width="400" height="400" loading="lazy" decoding="async"></div>
+  <div class="complete-included">
+    <strong class="bundle-games-title">ألعاب الباقة</strong>
+    <ul class="bundle-games-list">
+      <li data-game="horof-bell"><img src="/images/bundles/games/horof-bell-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>لعبة حروف</span></li>
+      <li data-game="photos-1"><img src="/images/bundles/games/photos-1-96.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><span>تحدي الصور</span></li>
+    </ul>
+  </div>
   <a class="complete-button" aria-haspopup="dialog" data-zamn-checkout-product="bundle-duo" href="/checkout/?product=bundle-duo" aria-label="اشتر باقة اللعبتين بسعر 19.99 ريال"><span>اختر الباقة</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
 </article>
 </div>
@@ -458,7 +544,8 @@
 <script defer src="/js/games.js?v=20261203-product-arena"></script>
 <script defer src="/js/app.js?v=home-product-on-demand"></script>
 <script defer src="/js/support.js?v=zamn-welcome\"></script>
-<script defer="" src="/js/account.js?v=live-store-presence"></script>
+<script defer src="/js/store-discovery.js?v=cards-no-price"></script>
+<script defer src="/js/account.js?v=purchase-feedback"></script>
 <script>
 (function(){
   var KEY="zamn_home_screen_tip_seen";

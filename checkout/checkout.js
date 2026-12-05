@@ -1,5 +1,5 @@
 import { getItem, formatTotal, renderPriceBreakdown } from '/checkout/order-review.js?v=checkout-reminder';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, startPayment } from '/checkout/payment-start.js?v=checkout-reminder';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment } from '/checkout/payment-start.js?v=purchase-feedback';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -13,10 +13,10 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   const orderId = params.get('order');
   let busy = false;
 
-  function finishPurchase(confirmedProduct) {
-    clearPaymentAttempt(confirmedProduct);
-    const destination = purchaseDestination(confirmedProduct);
-    const game = destination !== '/baynana/account/?section=zamn';
+  function finishPurchase(result) {
+    clearPaymentAttempt(result.product);
+    const destination = purchaseSuccessDestination(result);
+    const game = purchaseDestination(result.product) !== '/baynana/account/?section=zamn';
     status.textContent = game ? 'تم الدفع. جارٍ الرجوع إلى صفحة اللعبة…' : 'تم الدفع. جارٍ فتح مشترياتك…';
     library.href = destination;
     library.textContent = game ? 'العودة إلى صفحة اللعبة' : 'عرض المشتريات';
@@ -44,7 +44,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         await new Promise(resolve => setTimeout(resolve, delay));
         result = await confirmPayment();
       }
-      if (result.state === 'paid') return finishPurchase(result.product);
+      if (result.state === 'paid') return finishPurchase(result);
       status.textContent = 'لم يتأكد الدفع بعد. تقدر تعيد التحقق من هنا.';
       retry.textContent = 'إعادة التحقق';
       retry.hidden = false;
