@@ -1,0 +1,1606 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    >
+
+    <title>جرس فوازير رمضان</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap"
+        rel="stylesheet"
+    >
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --bg: #f8f0d9;
+            --dark: #222222;
+            --green: #4a5d3f;
+            --soft-green: #dfead6;
+            --soft-yellow: #ffe8ad;
+            --cream: #fff7dc;
+            --white: #ffffff;
+            --gold: #c5a059;
+            --danger: #b84f46;
+            --ice: #dff5ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100dvh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding:
+                max(18px, env(safe-area-inset-top))
+                14px
+                max(18px, env(safe-area-inset-bottom));
+
+            background:
+                radial-gradient(
+                    circle at 1px 1px,
+                    rgba(197, 160, 89, 0.14) 1px,
+                    transparent 0
+                ),
+                var(--bg);
+
+            background-size: 9px 9px;
+
+            color: var(--dark);
+            font-family: "Cairo", sans-serif;
+        }
+
+        button,
+        input {
+            font-family: inherit;
+        }
+
+        button {
+            touch-action: manipulation;
+        }
+
+        .card {
+            width: min(100%, 460px);
+            padding: 20px;
+
+            background: var(--cream);
+
+            border: 3px solid var(--dark);
+            border-radius: 22px;
+
+            box-shadow:
+                0 8px 0 var(--dark),
+                0 18px 38px rgba(34, 34, 34, 0.16);
+        }
+
+        .title {
+            font-size: clamp(1.8rem, 8vw, 2.6rem);
+            font-weight: 900;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .title span {
+            display: block;
+            margin-top: 7px;
+
+            color: var(--green);
+            font-size: 0.7em;
+        }
+
+        .session {
+            margin-top: 16px;
+            padding: 9px 12px;
+
+            background: var(--white);
+
+            border: 2px solid var(--dark);
+            border-radius: 12px;
+
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .session strong {
+            margin-right: 5px;
+
+            color: var(--green);
+
+            font-family: monospace;
+            font-size: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .screen {
+            margin-top: 18px;
+        }
+
+        .screen-title {
+            margin-bottom: 13px;
+
+            font-size: 1.05rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .player-input {
+            width: 100%;
+            height: 50px;
+            padding: 0 14px;
+
+            background: var(--white);
+            color: var(--dark);
+
+            border: 2px solid var(--dark);
+            border-radius: 13px;
+            outline: none;
+
+            box-shadow: 0 3px 0 var(--dark);
+
+            font-size: 0.95rem;
+            font-weight: 900;
+            text-align: right;
+        }
+
+        .player-input:focus {
+            background: #fffdf5;
+            border-color: var(--gold);
+        }
+
+        .teams {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+
+            margin-top: 13px;
+        }
+
+        .team-choice {
+            min-width: 0;
+            min-height: 64px;
+            padding: 10px;
+
+            border: 2px solid var(--dark);
+            border-radius: 14px;
+
+            color: var(--dark);
+            box-shadow: 0 4px 0 var(--dark);
+
+            font-size: 0.9rem;
+            font-weight: 900;
+
+            cursor: pointer;
+        }
+
+        .team-choice.team-one {
+            background: var(--soft-yellow);
+        }
+
+        .team-choice.team-two {
+            background: var(--soft-green);
+        }
+
+        .team-choice.active {
+            background: var(--green);
+            color: var(--white);
+
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--dark);
+        }
+
+        .enter-btn {
+            width: 100%;
+            min-height: 52px;
+            margin-top: 16px;
+
+            border: 3px solid var(--dark);
+            border-radius: 15px;
+
+            background: var(--green);
+            color: var(--white);
+
+            box-shadow: 0 5px 0 var(--dark);
+
+            font-size: 1.05rem;
+            font-weight: 900;
+
+            cursor: pointer;
+        }
+
+        .enter-btn:active,
+        .power-btn:active:not(:disabled),
+        .back-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--dark);
+        }
+
+        .error {
+            min-height: 24px;
+            margin-top: 10px;
+
+            color: var(--danger);
+
+            font-size: 0.8rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        #playScreen {
+            display: none;
+        }
+
+        .player-card {
+            padding: 13px;
+
+            background: var(--white);
+
+            border: 2px solid var(--dark);
+            border-radius: 15px;
+
+            text-align: center;
+        }
+
+        .player-name {
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .selected-team {
+            margin-top: 4px;
+
+            color: var(--green);
+
+            font-size: 0.82rem;
+            font-weight: 900;
+        }
+
+        .powers-title {
+            margin: 16px 0 9px;
+
+            font-size: 0.9rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .powers {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .power-btn {
+            min-width: 0;
+            min-height: 58px;
+            padding: 8px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+
+            border: 2px solid var(--dark);
+            border-radius: 13px;
+
+            background: var(--white);
+            color: var(--dark);
+
+            box-shadow: 0 4px 0 var(--dark);
+
+            font-size: 0.74rem;
+            font-weight: 900;
+
+            cursor: pointer;
+        }
+
+        .power-btn b {
+            flex-shrink: 0;
+            font-size: 1.25rem;
+        }
+
+        .power-btn.freeze {
+            grid-column: 1 / -1;
+            background: var(--ice);
+        }
+
+        .power-btn:disabled,
+        .power-btn.used {
+            opacity: 0.38;
+            filter: grayscale(0.8);
+
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .buzzer-area {
+            margin-top: 18px;
+            text-align: center;
+        }
+
+        .buzz-btn {
+            width: min(66vw, 230px);
+            aspect-ratio: 1;
+
+            border: 6px solid var(--dark);
+            border-radius: 50%;
+
+            background: var(--green);
+            color: var(--white);
+
+            box-shadow:
+                inset 0 0 0 7px var(--cream),
+                0 10px 0 var(--dark),
+                0 18px 28px rgba(34, 34, 34, 0.16);
+
+            font-size: clamp(1.5rem, 8vw, 2.5rem);
+            font-weight: 900;
+
+            cursor: pointer;
+        }
+
+        .buzz-btn:active:not(:disabled) {
+            transform: translateY(6px);
+
+            box-shadow:
+                inset 0 0 0 7px var(--cream),
+                0 4px 0 var(--dark);
+        }
+
+        .buzz-btn:disabled {
+            opacity: 0.55;
+            filter: grayscale(0.9);
+            cursor: default;
+        }
+
+        .status {
+            margin-top: 16px;
+            padding: 10px 13px;
+
+            background: var(--white);
+
+            border: 2px solid var(--dark);
+            border-radius: 12px;
+
+            font-size: 0.85rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .status.winner {
+            background: var(--gold);
+        }
+
+        .status.loser {
+            background: #f4c3bd;
+        }
+
+        .back-btn {
+            width: 100%;
+            min-height: 42px;
+            margin-top: 14px;
+
+            border: 2px solid var(--dark);
+            border-radius: 12px;
+
+            background: var(--soft-green);
+            color: var(--dark);
+
+            box-shadow: 0 3px 0 var(--dark);
+
+            font-size: 0.78rem;
+            font-weight: 900;
+
+            cursor: pointer;
+        }
+
+        .note {
+            margin-top: 13px;
+
+            color: #6f6b5d;
+
+            font-size: 0.68rem;
+            font-weight: 900;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        @media (max-width: 390px) {
+            .card {
+                padding: 16px;
+            }
+
+            .power-btn span {
+                display: none;
+            }
+
+            .power-btn b {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+<meta name="robots" content="noindex,follow">
+</head>
+
+<body>
+
+    <main class="card">
+
+        <h1 class="title">
+            جرس
+            <span>فوازير رمضان</span>
+        </h1>
+
+        <div class="session">
+            رمز الجلسة:
+            <strong id="sessionCode">------</strong>
+        </div>
+
+        <!-- شاشة تسجيل الدخول -->
+        <section class="screen" id="loginScreen">
+
+            <h2 class="screen-title">
+                اكتب اسمك واختر فريقك
+            </h2>
+
+            <input
+                type="text"
+                id="playerNameInput"
+                class="player-input"
+                maxlength="25"
+                autocomplete="off"
+                placeholder="اسم اللاعب"
+            >
+
+            <div class="teams">
+
+                <button
+                    type="button"
+                    class="team-choice team-one active"
+                    id="teamChoice0"
+                    onclick="selectTeam(0)"
+                >
+                    الفريق الأول
+                </button>
+
+                <button
+                    type="button"
+                    class="team-choice team-two"
+                    id="teamChoice1"
+                    onclick="selectTeam(1)"
+                >
+                    الفريق الثاني
+                </button>
+
+            </div>
+
+            <button
+                type="button"
+                class="enter-btn"
+                onclick="enterGame()"
+            >
+                دخول الجرس
+            </button>
+
+            <div class="error" id="loginError"></div>
+
+        </section>
+
+        <!-- شاشة اللعب -->
+        <section class="screen" id="playScreen">
+
+            <div class="player-card">
+
+                <div
+                    class="player-name"
+                    id="playerNameLabel"
+                ></div>
+
+                <div
+                    class="selected-team"
+                    id="selectedTeamLabel"
+                ></div>
+
+            </div>
+
+            <div class="powers-title">
+                خصائص فريقك
+            </div>
+
+            <div class="powers">
+
+                <button
+                    type="button"
+                    class="power-btn"
+                    id="doublePowerBtn"
+                    onclick="activatePower('double')"
+                >
+                    <span>نقاط مضاعفة</span>
+                    <b>⭐</b>
+                </button>
+
+            <button
+    type="button"
+    class="power-btn"
+    id="stealPowerBtn"
+    onclick="activatePower('steal')"
+>
+    <span>سرقة الفرصة</span>
+    <b>🫳</b>
+</button>
+
+                <button
+                    type="button"
+                    class="power-btn freeze"
+                    id="freezePowerBtn"
+                    onclick="activatePower('freeze')"
+                >
+                    <span>تجميد الخصم</span>
+                    <b>❄️</b>
+                </button>
+
+            </div>
+
+            <div class="buzzer-area">
+
+                <button
+                    type="button"
+                    class="buzz-btn"
+                    id="buzzButton"
+                    onclick="pressBuzzer()"
+                >
+                    اضغط!
+                </button>
+
+            </div>
+
+            <div
+                class="status"
+                id="statusMessage"
+            >
+                الجرس جاهز
+            </div>
+
+            <button
+                type="button"
+                class="back-btn"
+                onclick="backToLogin()"
+            >
+                تغيير الاسم أو الفريق
+            </button>
+
+            <div class="note">
+                كل خاصية تُستخدم مرة واحدة للفريق أثناء الجولة.
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        /*
+         * ضع نفس إعدادات Firebase الموجودة
+         * في صفحة اللعبة الرئيسية.
+         */
+        const firebaseConfig = {
+            apiKey: "ضع-apiKey-الصحيح",
+            authDomain:
+                "horof-game-9934e.firebaseapp.com",
+            databaseURL:
+                "https://horof-game-9934e-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId:
+                "horof-game-9934e",
+            appId:
+                "1:44896634225:web:62a672d8c94be6e0d762d0"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(
+                firebaseConfig
+            );
+        }
+
+        const db =
+            firebase.database();
+
+        const urlParameters =
+            new URLSearchParams(
+                window.location.search
+            );
+
+        const sessionCode =
+            /^[A-Z0-9]{4,12}$/.test(urlParameters.get("session") || "") ? urlParameters.get("session") : null;
+
+        document.getElementById(
+            "sessionCode"
+        ).textContent =
+            sessionCode || "غير موجود";
+
+        const teamKeys = [
+            "c1",
+            "c2"
+        ];
+
+        let teamNames = {
+            c1: "الفريق الأول",
+            c2: "الفريق الثاني"
+        };
+
+      let selectedTeamIndex = 0;
+let playerName = "";
+let hasBuzzed = false;
+let isMyTeamFrozen = false;
+let currentBuzzerStatus = null;
+let currentFrozenData = null;
+/*
+ * يمنع تكرار رسالة التجميد.
+ */
+let freezeMessageShown = false;
+
+/*
+ * رقم السؤال الحالي، يبدأ من صفر.
+ */
+let currentQuestionIndex = null;
+let lastDoubleUsed = false;
+let lastStealUsed = false;
+let lastFreezeUsed = false;
+
+        /*
+
+         * إنشاء معرّف ثابت للجهاز.
+         */
+        let playerId =
+            localStorage.getItem(
+                "zamnBuzzerPlayerId"
+            );
+
+        if (!playerId) {
+            playerId =
+                `${Date.now()}-${Math.random()
+                    .toString(36)
+                    .substring(2, 9)}`;
+
+            localStorage.setItem(
+                "zamnBuzzerPlayerId",
+                playerId
+            );
+        }
+
+        function gameRef() {
+            if (!sessionCode) {
+                return null;
+            }
+
+            return db.ref(
+                `games/${sessionCode}`
+            );
+        }
+
+        /*
+         * اختيار الفريق.
+         */
+        function selectTeam(index) {
+            selectedTeamIndex =
+                index === 1 ? 1 : 0;
+
+            document
+                .getElementById(
+                    "teamChoice0"
+                )
+                .classList.toggle(
+                    "active",
+                    selectedTeamIndex === 0
+                );
+
+            document
+                .getElementById(
+                    "teamChoice1"
+                )
+                .classList.toggle(
+                    "active",
+                    selectedTeamIndex === 1
+                );
+        }
+
+        /*
+         * جلب أسماء الفرق من صفحة اللعبة.
+         */
+        function loadTeamNames() {
+            const reference =
+                gameRef();
+
+            if (!reference) {
+                return;
+            }
+
+            reference
+                .child(
+                    "settings/teamNames"
+                )
+                .on(
+                    "value",
+                    snapshot => {
+                        const value =
+                            snapshot.val();
+
+                        if (value) {
+                            teamNames.c1 =
+                                value.c1 ||
+                                teamNames.c1;
+
+                            teamNames.c2 =
+                                value.c2 ||
+                                teamNames.c2;
+                        }
+
+                        document.getElementById(
+                            "teamChoice0"
+                        ).textContent =
+                            teamNames.c1;
+
+                        document.getElementById(
+                            "teamChoice1"
+                        ).textContent =
+                            teamNames.c2;
+                    }
+                );
+        }
+
+        /*
+         * دخول اللاعب.
+         */
+        function enterGame() {
+            const errorElement =
+                document.getElementById(
+                    "loginError"
+                );
+
+            errorElement.textContent = "";
+
+            if (!sessionCode) {
+                errorElement.textContent =
+                    "رابط الجرس لا يحتوي على رمز جلسة.";
+
+                return;
+            }
+
+            const input =
+                document.getElementById(
+                    "playerNameInput"
+                );
+
+            playerName =
+                input.value.trim();
+
+            if (!playerName) {
+                errorElement.textContent =
+                    "اكتب اسمك أولًا.";
+
+                input.focus();
+                return;
+            }
+
+            document.getElementById(
+                "playerNameLabel"
+            ).textContent =
+                playerName;
+
+            document.getElementById(
+                "selectedTeamLabel"
+            ).textContent =
+                `الفريق: ${
+                    selectedTeamIndex === 0
+                        ? teamNames.c1
+                        : teamNames.c2
+                }`;
+
+            document.getElementById(
+                "loginScreen"
+            ).style.display =
+                "none";
+
+            document.getElementById(
+                "playScreen"
+            ).style.display =
+                "block";
+registerPlayer();
+listenToStatus();
+listenToTeamPowers();
+listenToCurrentQuestion();
+listenToFrozenTeam();
+listenToPowerResult();
+        }
+
+        /*
+         * تسجيل اللاعب في Firebase.
+         */
+        function registerPlayer() {
+            const reference =
+                gameRef();
+
+            if (!reference) {
+                return;
+            }
+
+            const playerReference =
+                reference.child(
+                    `players/${playerId}`
+                );
+
+            playerReference.set({
+                name: playerName,
+
+                team:
+                    teamKeys[
+                        selectedTeamIndex
+                    ],
+
+                joinedAt:
+                    firebase.database
+                        .ServerValue
+                        .TIMESTAMP
+            });
+
+            playerReference
+                .onDisconnect()
+                .remove();
+        }
+
+        /*
+         * الضغط على الجرس.
+         */function pressBuzzer() {
+    const reference =
+        gameRef();
+
+    if (
+        !reference ||
+        hasBuzzed ||
+        isMyTeamFrozen ||
+        currentBuzzerStatus?.locked === true
+    ) {
+        return;
+    }
+
+    hasBuzzed = true;
+
+    const button =
+        document.getElementById(
+            "buzzButton"
+        );
+
+    button.disabled = true;
+    button.textContent =
+        "تم الضغط";
+
+    reference
+        .child(
+            `buzzers/${playerId}`
+        )
+        .set({
+            name: playerName,
+
+            team:
+                teamKeys[
+                    selectedTeamIndex
+                ],
+
+            time:
+                firebase.database
+                    .ServerValue
+                    .TIMESTAMP
+        })
+        .catch(error => {
+            console.error(error);
+
+            hasBuzzed = false;
+            updateBuzzerState();
+
+            showStatus(
+                "تعذر تسجيل ضغطة الجرس.",
+                "loser"
+            );
+        });
+}
+        /*
+         * متابعة حالة الجرس.
+         */
+     function listenToStatus() {
+    const reference =
+        gameRef();
+
+    if (!reference) {
+        return;
+    }
+
+    reference
+        .child("status")
+        .off();
+
+    reference
+        .child("status")
+        .on("value", snapshot => {
+            currentBuzzerStatus =
+                snapshot.val();
+
+            updateBuzzerState();
+        });
+}
+
+
+function listenToCurrentQuestion() {
+    const reference = gameRef();
+
+    if (!reference) {
+        return;
+    }
+
+    const questionReference =
+        reference.child(
+            "hostState/questionNumber"
+        );
+
+    questionReference.off();
+
+    questionReference.on(
+        "value",
+        snapshot => {
+            const questionNumber =
+                Number(snapshot.val());
+
+            currentQuestionIndex =
+                Number.isFinite(questionNumber) &&
+                questionNumber > 0
+                    ? questionNumber - 1
+                    : null;
+
+            /*
+             * إعادة فحص التجميد بعد وصول
+             * رقم السؤال؛ لأن بيانات التجميد
+             * قد تصل قبل رقم السؤال.
+             */
+            updateFrozenState();
+        }
+    );
+}
+
+function listenToFrozenTeam() {
+    const reference = gameRef();
+
+    if (!reference) {
+        return;
+    }
+
+    const frozenReference =
+        reference.child("frozenTeam");
+
+    frozenReference.off();
+
+    frozenReference.on(
+        "value",
+        snapshot => {
+            currentFrozenData =
+                snapshot.val();
+
+            updateFrozenState();
+        }
+    );
+}
+
+function updateFrozenState() {
+    const myTeam =
+        teamKeys[selectedTeamIndex];
+
+    /*
+     * لا يوجد تجميد محفوظ.
+     */
+    if (!currentFrozenData) {
+        isMyTeamFrozen = false;
+        freezeMessageShown = false;
+        updateBuzzerState();
+        return;
+    }
+
+    const frozenQuestionIndex =
+        Number(
+            currentFrozenData.questionIndex
+        );
+
+    const hasValidQuestionIndex =
+        Number.isFinite(
+            frozenQuestionIndex
+        );
+
+    /*
+     * لا نقبل التجميد القديم أو التابع
+     * لسؤال مختلف.
+     */
+    const belongsToCurrentQuestion =
+        currentQuestionIndex !== null &&
+        hasValidQuestionIndex &&
+        frozenQuestionIndex ===
+            currentQuestionIndex;
+
+    isMyTeamFrozen =
+        belongsToCurrentQuestion &&
+        currentFrozenData.team === myTeam;
+
+    if (!isMyTeamFrozen) {
+        freezeMessageShown = false;
+    }
+
+    updateBuzzerState();
+}
+
+function updateBuzzerState() {
+    const button =
+        document.getElementById(
+            "buzzButton"
+        );
+
+    if (!button) {
+        return;
+    }
+
+    const status =
+        currentBuzzerStatus;
+
+    const myTeam =
+        teamKeys[selectedTeamIndex];
+
+    /*
+     * الفريق مجمّد.
+     */
+    if (
+        isMyTeamFrozen &&
+        currentQuestionIndex !== null
+    ) {
+        hasBuzzed = false;
+
+        button.disabled = true;
+        button.textContent =
+            "مجمّد ❄️";
+
+        if (!freezeMessageShown) {
+            showStatus(
+                "تم تجميد فريقك في هذا السؤال ❄️",
+                "loser"
+            );
+
+            freezeMessageShown = true;
+        }
+
+        return;
+    }
+
+    freezeMessageShown = false;
+
+    /*
+     * تمت سرقة الفرصة.
+     */
+    if (
+        status?.locked === true &&
+        status?.stolen === true
+    ) {
+        hasBuzzed = true;
+
+        button.disabled = true;
+
+        if (status.team === myTeam) {
+            button.textContent =
+                "الفرصة لفريقك";
+
+            showStatus(
+                "فريقك سرق فرصة الإجابة 🫳",
+                "winner"
+            );
+        } else {
+            button.textContent =
+                "تمت السرقة";
+
+            const stealingTeamName =
+                status.team === "c1"
+                    ? teamNames.c1
+                    : teamNames.c2;
+
+            showStatus(
+                `${stealingTeamName} سرق فرصة الإجابة`,
+                "loser"
+            );
+        }
+
+        return;
+    }
+
+    /*
+     * الجرس مفتوح.
+     */
+    if (
+        !status ||
+        status.locked !== true
+    ) {
+        hasBuzzed = false;
+
+        button.disabled = false;
+        button.textContent =
+            "اضغط!";
+
+        showStatus(
+            "الجرس جاهز",
+            ""
+        );
+
+        return;
+    }
+
+    /*
+     * الجرس مقفل بسبب ضغط أحد اللاعبين.
+     */
+    hasBuzzed = true;
+
+    button.disabled = true;
+    button.textContent =
+        "مقفل";
+
+    const isWinner =
+        status.winner === playerName &&
+        status.team === myTeam;
+
+    if (isWinner) {
+        button.textContent =
+            "أنت الأول";
+
+        showStatus(
+            "أنت أول من ضغط 🎉",
+            "winner"
+        );
+
+        return;
+    }
+
+    const winnerTeam =
+        status.team === "c1"
+            ? teamNames.c1
+            : teamNames.c2;
+
+    showStatus(
+        `${status.winner || "لاعب"} من ${winnerTeam} سبقك`,
+        "loser"
+    );
+}
+
+        function showStatus(
+            text,
+            cssClass
+        ) {
+            const element =
+                document.getElementById(
+                    "statusMessage"
+                );
+
+            element.textContent = text;
+
+            element.classList.remove(
+                "winner",
+                "loser"
+            );
+
+            if (cssClass) {
+                element.classList.add(
+                    cssClass
+                );
+            }
+        }
+
+        /*
+         * طلب استخدام خاصية الفريق.
+         */
+        function activatePower(
+            powerName
+        ) {
+           const allowedPowers = [
+    "double",
+    "steal",
+    "freeze"
+];
+
+            if (
+                !allowedPowers.includes(
+                    powerName
+                )
+            ) {
+                return;
+            }
+
+            const reference =
+                gameRef();
+
+            if (!reference) {
+                return;
+            }
+
+            const teamKey =
+                teamKeys[
+                    selectedTeamIndex
+                ];
+
+            const powerReference =
+                reference.child(
+                    `powerRequests/${teamKey}/${powerName}`
+                );
+
+            /*
+             * Transaction تمنع شخصين من
+             * استخدام الخاصية نفسها مرتين.
+             */
+            powerReference
+                .transaction(
+                    currentValue => {
+                        if (
+                            currentValue &&
+                            currentValue.used ===
+                                true
+                        ) {
+                            return;
+                        }
+
+                        return {
+                            used: true,
+
+                            requestedBy:
+                                playerName,
+
+                            playerId,
+
+                            time:
+                                firebase.database
+                                    .ServerValue
+                                    .TIMESTAMP
+                        };
+                    }
+                )
+              .then(result => {
+    if (!result.committed) {
+        showStatus(
+            "تم استخدام الخاصية مسبقًا.",
+            "loser"
+        );
+    }
+})
+                .catch(error => {
+                    console.error(
+                        error
+                    );
+
+                    showStatus(
+                        "حدث خطأ أثناء تفعيل الخاصية.",
+                        "loser"
+                    );
+                });
+        }
+
+        function getPowerMessage(
+            powerName
+        ) {
+            const messages = {
+                double:
+                    "تم طلب النقاط المضاعفة ⭐",
+
+              steal:
+    "تم طلب سرقة الفرصة 🫳",
+
+                freeze:
+                    "تم طلب تجميد الخصم ❄️"
+            };
+
+            return messages[powerName];
+        }
+
+        /*
+         * متابعة الخصائص التي استخدمها الفريق.
+         */
+        function listenToTeamPowers() {
+            const reference =
+                gameRef();
+
+            if (!reference) {
+                return;
+            }
+
+            const teamKey =
+                teamKeys[
+                    selectedTeamIndex
+                ];
+
+            const powersReference =
+                reference.child(
+                    `powerRequests/${teamKey}`
+                );
+
+            powersReference.off();
+
+
+powersReference.on(
+    "value",
+    snapshot => {
+        const powers =
+            snapshot.val() || {};
+
+        setPowerButton(
+            "doublePowerBtn",
+            powers.double
+        );
+
+        setPowerButton(
+            "stealPowerBtn",
+            powers.steal
+        );
+
+        setPowerButton(
+            "freezePowerBtn",
+            powers.freeze
+        );
+
+
+
+        lastDoubleUsed =
+            powers.double?.used === true;
+
+        lastStealUsed =
+            powers.steal?.used === true;
+
+        lastFreezeUsed =
+            powers.freeze?.used === true;
+    }
+);
+}
+
+
+
+        function setPowerButton(
+            buttonId,
+            powerValue
+        ) {
+            const button =
+                document.getElementById(
+                    buttonId
+                );
+
+            const isUsed =
+                powerValue?.used ===
+                true;
+
+            button.disabled =
+                isUsed;
+
+            button.classList.toggle(
+                "used",
+                isUsed
+            );
+        }
+
+        /*
+         * العودة لاختيار الاسم والفريق.
+         */
+   function backToLogin() {
+    const reference = gameRef();
+if (reference) {
+    const teamKey =
+        teamKeys[selectedTeamIndex];
+
+    reference
+        .child("status")
+        .off();
+
+    reference
+        .child(
+            `powerRequests/${teamKey}`
+        )
+        .off();
+
+    reference
+        .child(
+            `powerResult/${teamKey}`
+        )
+        .off();
+
+    reference
+        .child("frozenTeam")
+        .off();
+
+    reference
+        .child(
+            "hostState/questionNumber"
+        )
+        .off();
+}
+isMyTeamFrozen = false;
+currentFrozenData = null;
+freezeMessageShown = false;
+currentBuzzerStatus = null;
+currentQuestionIndex = null;
+hasBuzzed = false;
+    const buzzButton =
+        document.getElementById(
+            "buzzButton"
+        );
+
+    if (buzzButton) {
+        buzzButton.disabled = false;
+        buzzButton.textContent =
+            "اضغط!";
+    }
+
+    showStatus(
+        "الجرس جاهز",
+        ""
+    );
+
+    document.getElementById(
+        "playScreen"
+    ).style.display =
+        "none";
+
+    document.getElementById(
+        "loginScreen"
+    ).style.display =
+        "block";
+}
+function requestOpenBuzzer() {
+    const reference =
+        gameRef();
+
+    if (!reference) {
+        return;
+    }
+
+    reference
+        .child("hostCommand")
+        .set({
+            type: "openBuzzer",
+            id: Date.now(),
+
+            requestedBy:
+                playerName,
+
+            playerId:
+                playerId,
+
+            team:
+                teamKeys[
+                    selectedTeamIndex
+                ],
+
+            sentAt:
+                firebase.database
+                    .ServerValue
+                    .TIMESTAMP
+        })
+        .then(() => {
+            showStatus(
+                "تم فتح الجرس",
+                ""
+            );
+        })
+        .catch(error => {
+            console.error(error);
+
+            showStatus(
+                "تعذر فتح الجرس",
+                "loser"
+            );
+        });
+}
+
+function listenToPowerResult() {
+    const reference = gameRef();
+
+    if (!reference) {
+        return;
+    }
+
+    const teamKey =
+        teamKeys[selectedTeamIndex];
+
+    const resultReference =
+        reference.child(
+            `powerResult/${teamKey}`
+        );
+
+    resultReference.off();
+
+    resultReference.on(
+        "value",
+        snapshot => {
+            const result =
+                snapshot.val();
+
+            if (
+                !result ||
+                !result.power ||
+                !result.status
+            ) {
+                return;
+            }
+
+            const resultId =
+                `${result.power}-${result.status}-${result.time || ""}`;
+
+            const savedResultId =
+                sessionStorage.getItem(
+                    `powerResult-${sessionCode}-${teamKey}`
+                );
+
+            /*
+             * منع إظهار النتيجة نفسها أكثر من مرة.
+             */
+            if (savedResultId === resultId) {
+                return;
+            }
+
+            sessionStorage.setItem(
+                `powerResult-${sessionCode}-${teamKey}`,
+                resultId
+            );
+
+            const powerNames = {
+                double:
+                    "النقاط المضاعفة ⭐",
+
+                steal:
+                    "سرقة الفرصة 🫳",
+
+                freeze:
+                    "تجميد الخصم ❄️"
+            };
+
+            const powerName =
+                powerNames[result.power] ||
+                "الخاصية";
+
+      if (result.status === "approved") {
+    showStatus(
+        result.message ||
+        "تمت الموافقة على الخاصية",
+        "winner"
+    );
+
+    return;
+}
+
+if (result.status === "rejected") {
+    showStatus(
+        result.message ||
+        "تم رفض الخاصية",
+        "loser"
+    );
+}
+
+        }
+    );
+}
+        loadTeamNames();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1842 @@
+
+
+  </body><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>لوحة المضيف</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap"
+        rel="stylesheet"
+    >
+
+<style>
+
+:root {
+    --bg: #f8f0d9;
+    --cream: #fff4cf;
+    --white: #ffffff;
+    --dark: #222222;
+    --green: #58cf72;
+    --dark-green: #4a5d3f;
+    --orange: #ffb957;
+    --blue: #72c5f5;
+    --soft-green: #dfeec9;
+    --danger: #d9534f;
+
+    --border: 2px solid var(--dark);
+    --shadow: 0 3px 0 var(--dark);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100dvh;
+    padding: 10px;
+
+    background:
+        radial-gradient(
+            circle at 1px 1px,
+            rgba(197, 160, 89, 0.12) 1px,
+            transparent 0
+        ),
+        var(--bg);
+
+    background-size: 9px 9px;
+
+    color: var(--dark);
+    font-family: "Cairo", sans-serif;
+}
+
+button {
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+}
+
+/* =========================
+   الغلاف
+========================= */
+
+.host-wrapper {
+    width: min(100%, 620px);
+    margin: 0 auto;
+}
+
+/* =========================
+   الهيدر
+========================= */
+
+.host-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 10px;
+    padding: 4px 2px 9px;
+
+    border-bottom: 2px solid var(--dark);
+}
+
+.host-title {
+    font-size: clamp(1.05rem, 4vw, 1.45rem);
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    flex-shrink: 0;
+
+    font-size: 0.7rem;
+    font-weight: 900;
+}
+
+.connection-dot {
+    width: 10px;
+    height: 10px;
+
+    border: 1px solid var(--dark);
+    border-radius: 50%;
+
+    background: var(--danger);
+}
+
+.connection.connected .connection-dot {
+    background: #45ce70;
+}
+
+/* =========================
+   رمز الجلسة
+========================= */
+
+.session-box {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+
+    background: var(--white);
+    border: var(--border);
+    border-radius: 9px;
+
+    font-size: 0.68rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.session-box strong {
+    margin-right: 4px;
+
+    font-family: monospace;
+    font-size: 0.82rem;
+    letter-spacing: 1.5px;
+}
+
+/* =========================
+   بطاقة السؤال
+========================= */
+
+.question-card {
+    margin-bottom: 11px;
+    padding: 12px;
+
+    background: var(--cream);
+    border: 3px solid var(--dark);
+    border-radius: 15px;
+
+    box-shadow: 0 4px 0 var(--dark);
+}
+
+.question-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 9px;
+}
+
+.question-badge,
+.points-badge {
+    min-width: 64px;
+    min-height: 31px;
+    padding: 5px 9px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: var(--border);
+    border-radius: 999px;
+
+    box-shadow: 0 2px 0 var(--dark);
+
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.question-badge {
+    background: var(--blue);
+}
+
+.points-badge {
+    background: var(--orange);
+}
+
+.question-text {
+    min-height: 58px;
+    max-height: 130px;
+    padding: 7px 6px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow-y: auto;
+
+    font-size: clamp(0.88rem, 3.2vw, 1.18rem);
+    font-weight: 900;
+    line-height: 1.5;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+.correct-answer {
+    margin-top: 7px;
+    padding: 9px 10px;
+
+    background: var(--soft-green);
+    border: var(--border);
+    border-radius: 10px;
+
+    font-size: clamp(0.76rem, 2.8vw, 0.94rem);
+    font-weight: 900;
+    line-height: 1.45;
+
+    overflow-wrap: anywhere;
+}
+
+.correct-answer span {
+    color: var(--dark-green);
+}
+
+/* =========================
+   الوقت والجرس
+========================= */
+
+.status-grid {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px;
+
+    margin-bottom: 11px;
+}
+
+.status-box {
+    min-height: 74px;
+    padding: 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--white);
+    border: var(--border);
+    border-radius: 12px;
+
+    box-shadow: var(--shadow);
+
+    text-align: center;
+}
+
+.status-label {
+    margin-bottom: 3px;
+
+    color: #776f5f;
+
+    font-size: 0.6rem;
+    font-weight: 900;
+}
+
+.timer-value {
+    font-family: monospace;
+    font-size: clamp(1.35rem, 5vw, 1.8rem);
+    font-weight: 900;
+    line-height: 1;
+}
+
+.buzzer-value {
+    width: 100%;
+
+    font-size: clamp(0.74rem, 3vw, 0.98rem);
+    font-weight: 900;
+    line-height: 1.35;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================
+   أزرار التحكم
+========================= */
+
+.host-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.host-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 7px 6px;
+
+    border: var(--border);
+    border-radius: 11px;
+
+    box-shadow: var(--shadow);
+
+    color: var(--dark);
+
+    font-size: clamp(0.7rem, 2.8vw, 0.9rem);
+    font-weight: 900;
+    line-height: 1.2;
+
+    cursor: pointer;
+}
+
+.host-button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--dark);
+}
+
+.host-button:disabled {
+    opacity: 0.42;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+}
+
+.options-button {
+    background: #ffe59a;
+}
+
+.reveal-button {
+    background: var(--orange);
+}
+
+.next-button {
+    background: var(--green);
+}
+
+.previous-button {
+    background: var(--blue);
+}
+
+.open-buzzer-button {
+    background: var(--white);
+}
+
+/* زر فتح الجرس يأخذ عرض السطر */
+.open-buzzer-button {
+    grid-column: 1 / -1;
+}
+
+/* =========================
+   نافذة من جاوب
+========================= */
+
+.host-award-card {
+    display: none;
+
+    margin-top: 11px;
+    padding: 12px;
+
+    background: var(--cream);
+    border: 3px solid var(--dark);
+    border-radius: 14px;
+
+    box-shadow: 0 4px 0 var(--dark);
+}
+
+.host-award-card.show {
+    display: block;
+}
+
+.host-award-title {
+    margin-bottom: 2px;
+
+    font-size: 0.98rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.host-award-points {
+    margin-bottom: 10px;
+
+    color: #776f5f;
+
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.host-award-points strong {
+    color: var(--dark);
+    font-size: 0.86rem;
+}
+
+.host-award-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.host-award-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 6px;
+
+    border: var(--border);
+    border-radius: 10px;
+
+    box-shadow: var(--shadow);
+
+    color: var(--dark);
+
+    font-size: 0.72rem;
+    font-weight: 900;
+    line-height: 1.25;
+
+    cursor: pointer;
+
+    overflow-wrap: anywhere;
+}
+
+.host-award-button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--dark);
+}
+
+.host-team-one {
+    background: #ffe7a9;
+}
+
+.host-team-two {
+    background: #dfead6;
+}
+
+.host-nobody {
+    margin-top: 8px;
+
+    background: var(--white);
+    color: #934139;
+}
+
+.host-award-button:disabled {
+    opacity: 0.38;
+    cursor: default;
+    box-shadow: none;
+}
+
+/* =========================
+   بطاقة النقاط
+========================= */
+
+.score-card {
+    margin-top: 12px;
+    padding: 12px;
+
+    background: var(--cream);
+    border: 3px solid var(--dark);
+    border-radius: 14px;
+
+    box-shadow: 0 4px 0 var(--dark);
+}
+
+.score-title {
+    margin-bottom: 8px;
+
+    font-size: 0.92rem;
+    font-weight: 900;
+}
+
+.teams-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.team-score-card {
+    min-width: 0;
+    padding: 9px 7px;
+
+    border: var(--border);
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+.team-score-card:first-child {
+    background: #ffe7a9;
+}
+
+.team-score-card:last-child {
+    background: #dfead6;
+}
+
+.team-name {
+    overflow: hidden;
+
+    font-size: 0.68rem;
+    font-weight: 900;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.team-score {
+    margin-top: 4px;
+
+    font-size: 1.65rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.last-award {
+    margin-top: 8px;
+    padding: 7px;
+
+    background: var(--white);
+    border: 1px solid var(--dark);
+    border-radius: 8px;
+
+    font-size: 0.66rem;
+    font-weight: 900;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================
+   رسالة المضيف
+========================= */
+
+.host-message {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    z-index: 9999;
+
+    width: max-content;
+    max-width: calc(100% - 22px);
+    padding: 7px 11px;
+
+    background: var(--dark);
+    color: var(--white);
+
+    border-radius: 8px;
+    box-shadow: 0 3px 0 var(--orange);
+
+    font-size: 0.68rem;
+    font-weight: 900;
+    text-align: center;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transform: translateX(-50%) translateY(-12px);
+
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.host-message.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* =========================
+   الجوال
+========================= */
+
+@media (max-width: 520px) {
+    body {
+        padding: 7px;
+    }
+
+    .host-wrapper {
+        width: 100%;
+    }
+
+    .host-header {
+        margin-bottom: 7px;
+        padding-bottom: 7px;
+    }
+
+    .host-title {
+        font-size: 1rem;
+    }
+
+    .connection {
+        font-size: 0.58rem;
+    }
+
+    .session-box {
+        margin-bottom: 7px;
+        padding: 5px 7px;
+    }
+
+    .question-card {
+        margin-bottom: 8px;
+        padding: 9px;
+        border-width: 2px;
+        border-radius: 12px;
+        box-shadow: 0 3px 0 var(--dark);
+    }
+
+    .question-top {
+        margin-bottom: 5px;
+    }
+
+    .question-badge,
+    .points-badge {
+        min-width: 53px;
+        min-height: 27px;
+        padding: 4px 7px;
+
+        font-size: 0.6rem;
+    }
+
+    .question-text {
+        min-height: 48px;
+        max-height: 105px;
+        padding: 5px 3px;
+
+        font-size: clamp(0.72rem, 3.7vw, 0.92rem);
+        line-height: 1.4;
+    }
+
+    .correct-answer {
+        margin-top: 4px;
+        padding: 7px 8px;
+
+        font-size: clamp(0.62rem, 3.1vw, 0.78rem);
+    }
+
+    .status-grid {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .status-box {
+        min-height: 60px;
+        padding: 5px;
+
+        border-radius: 9px;
+    }
+
+    .status-label {
+        font-size: 0.52rem;
+    }
+
+    .timer-value {
+        font-size: 1.3rem;
+    }
+
+    .buzzer-value {
+        font-size: clamp(0.62rem, 3.2vw, 0.76rem);
+    }
+
+    .host-actions {
+        gap: 6px;
+    }
+
+    .host-button {
+        min-height: 38px;
+        padding: 5px 4px;
+
+        border-radius: 9px;
+
+        font-size: clamp(0.62rem, 3vw, 0.74rem);
+    }
+
+    .host-award-card,
+    .score-card {
+        margin-top: 8px;
+        padding: 9px;
+
+        border-width: 2px;
+        border-radius: 11px;
+        box-shadow: 0 3px 0 var(--dark);
+    }
+
+    .host-award-button {
+        min-height: 37px;
+        font-size: 0.62rem;
+    }
+
+    .team-score-card {
+        padding: 7px 5px;
+    }
+
+    .team-name {
+        font-size: 0.6rem;
+    }
+
+    .team-score {
+        font-size: 1.4rem;
+    }
+
+    .last-award {
+        font-size: 0.58rem;
+    }
+}
+
+/* الجوالات الضيقة جدًا */
+@media (max-width: 360px) {
+    .host-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .open-buzzer-button {
+        grid-column: auto;
+    }
+
+    .status-grid {
+        grid-template-columns: 68px minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+
+/* =========================
+   خصائص الفرق في الهوست
+========================= */
+
+.host-powers {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+
+    margin-top: 7px;
+}
+
+.host-power {
+    min-height: 24px;
+    padding: 4px 5px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.72);
+
+    border: 1px solid var(--dark);
+    border-radius: 7px;
+
+    font-size: 0.54rem;
+    font-weight: 900;
+    line-height: 1.2;
+    text-align: center;
+
+    opacity: 0.65;
+}
+
+.host-power.available {
+    background: rgba(255, 255, 255, 0.8);
+    opacity: 1;
+}
+
+.host-power.active {
+    background: var(--orange);
+    opacity: 1;
+}
+
+.host-power.used {
+    background: #d9d6cd;
+    opacity: 0.55;
+    text-decoration: line-through;
+}
+
+.host-power.blocked {
+    background: #f0bbb6;
+    opacity: 0.8;
+}
+
+@media (max-width: 520px) {
+    .host-powers {
+        gap: 3px;
+        margin-top: 5px;
+    }
+
+    .host-power {
+        min-height: 21px;
+        padding: 3px;
+
+        font-size: 0.46rem;
+    }
+}
+
+</style>
+
+
+
+
+
+<meta name="robots" content="noindex,follow">
+</head>
+
+<body>
+
+<div class="host-wrapper">
+
+    <header class="host-header">
+        <h1 class="host-title">
+            لوحة المضيف
+        </h1>
+
+        <div class="connection" id="connectionStatus">
+            <span class="connection-dot"></span>
+            <span id="connectionText">غير متصل</span>
+        </div>
+    </header>
+
+    <div class="session-box">
+        رمز الجلسة:
+        <strong id="sessionCodeText">------</strong>
+    </div>
+
+    <section class="question-card">
+
+        <div class="question-top">
+            <div class="question-badge" id="questionNumber">
+                س 1
+            </div>
+
+            <div class="points-badge" id="questionPoints">
+                1 نقطة
+            </div>
+        </div>
+
+        <div class="question-text" id="questionText">
+            في انتظار بدء اللعبة...
+        </div>
+
+        <div class="correct-answer">
+            <span>الإجابة الصحيحة:</span>
+            <strong id="correctAnswer">
+                —
+            </strong>
+        </div>
+
+    </section>
+
+    <section class="status-grid">
+
+        <div class="status-box">
+            <div class="status-label">
+                الوقت
+            </div>
+
+            <div class="timer-value" id="timerValue">
+                00:00
+            </div>
+        </div>
+
+        <div class="status-box">
+            <div class="status-label">
+                حالة الجرس
+            </div>
+
+            <div class="buzzer-value" id="buzzerStatus">
+                الجرس جاهز
+            </div>
+        </div>
+
+    </section>
+<section class="host-actions">
+
+    <button
+        type="button"
+        class="host-button options-button"
+        id="showOptionsButton"
+        onclick="sendHostCommand('showOptions')"
+    >
+        إظهار الخيارات
+    </button>
+
+    <button
+        type="button"
+        class="host-button reveal-button"
+        id="revealButton"
+        onclick="sendHostCommand('reveal')"
+    >
+        كشف الإجابة
+    </button>
+
+    <button
+        type="button"
+        class="host-button next-button"
+        id="nextButton"
+        onclick="handleNextQuestion()"
+    >
+        السؤال التالي
+    </button>
+
+    <button
+        type="button"
+        class="host-button previous-button"
+        onclick="sendHostCommand('previous')"
+    >
+        السؤال السابق
+    </button>
+
+    <button
+        type="button"
+        class="host-button open-buzzer-button"
+        onclick="sendHostCommand('openBuzzer')"
+    >
+        فتح الجرس
+    </button>
+
+</section>
+
+<!-- تظهر بعد كشف الإجابة والضغط على السؤال التالي -->
+<section class="host-award-card" id="hostAwardCard">
+
+    <div class="host-award-title">
+        من جاوب؟
+    </div>
+
+    <div class="host-award-points">
+        نقاط السؤال:
+        <strong id="hostAwardPoints">1</strong>
+    </div>
+
+    <div class="host-award-teams">
+
+        <button
+            type="button"
+            class="host-award-button host-team-one"
+            id="hostAwardTeam0"
+            onclick="awardFromHost(0)"
+        >
+            الفريق الأول
+        </button>
+
+        <button
+            type="button"
+            class="host-award-button host-team-two"
+            id="hostAwardTeam1"
+            onclick="awardFromHost(1)"
+        >
+            الفريق الثاني
+        </button>
+
+    </div>
+
+    <button
+        type="button"
+        class="host-award-button host-nobody"
+        onclick="awardFromHost(null)"
+    >
+        لا أحد جاوب
+    </button>
+
+</section>
+<section class="score-card">
+
+    <h2 class="score-title">
+        النقاط
+    </h2>
+<div class="teams-grid">
+
+    <div class="team-score-card">
+        <div
+            class="team-name"
+            id="hostTeamName0"
+        >
+            الفريق الأول
+        </div>
+
+        <div
+            class="team-score"
+            id="hostTeamScore0"
+        >
+            0
+        </div>
+
+        <div class="host-powers">
+            <div
+                class="host-power"
+                id="hostDoublePower0"
+            >
+                ⭐ مضاعفة — متاحة
+            </div>
+
+            <div
+                class="host-power"
+                id="hostStealPower0"
+            >
+                🥷 سرقة — متاحة
+            </div>
+
+            <div
+                class="host-power"
+                id="hostFreezePower0"
+            >
+                ❄️ تجميد — متاحة
+            </div>
+        </div>
+    </div>
+
+    <div class="team-score-card">
+        <div
+            class="team-name"
+            id="hostTeamName1"
+        >
+            الفريق الثاني
+        </div>
+
+        <div
+            class="team-score"
+            id="hostTeamScore1"
+        >
+            0
+        </div>
+
+        <div class="host-powers">
+            <div
+                class="host-power"
+                id="hostDoublePower1"
+            >
+                ⭐ مضاعفة — متاحة
+            </div>
+
+            <div
+                class="host-power"
+                id="hostStealPower1"
+            >
+                🥷 سرقة — متاحة
+            </div>
+
+            <div
+                class="host-power"
+                id="hostFreezePower1"
+            >
+                ❄️ تجميد — متاحة
+            </div>
+        </div>
+    </div>
+
+</div>
+    <div
+        class="last-award"
+        id="lastAward"
+    >
+        آخر فريق حصل على النقاط: —
+    </div>
+
+</section>
+</div>
+
+<div class="host-message" id="hostMessage"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyxxxxxxxxxxxxxxxxxxxx",
+    authDomain: "horof-game-9934e.firebaseapp.com",
+    databaseURL:
+        "https://horof-game-9934e-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "horof-game-9934e",
+    appId: "1:44896634225:web:62a672d8c94be6e0d762d0"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.database();
+
+const urlParameters =
+    new URLSearchParams(window.location.search);
+
+const sessionCode =
+    /^[A-Z0-9]{4,12}$/.test(urlParameters.get("session") || "") ? urlParameters.get("session") : null;
+
+const sessionCodeText =
+    document.getElementById("sessionCodeText");
+
+let hostMessageTimer = null;
+
+/*
+ * آخر حالة وصلت من صفحة اللعبة.
+ */
+let currentHostState = null;
+
+/*
+ * معرف صفحة اللعبة المتحكمة حاليًا.
+ */
+let activeControllerId = null;
+/*
+ * يمنع الضغط المتكرر أثناء توزيع النقاط.
+ */
+let awardingFromHost = false;
+if (!sessionCode) {
+    sessionCodeText.textContent = "غير موجود";
+
+    showHostMessage(
+        "افتح الصفحة باستخدام رابط يحتوي على رمز الجلسة"
+    );
+} else {
+    sessionCodeText.textContent = sessionCode;
+}
+
+const gameReference =
+    sessionCode
+        ? db.ref(`games/${sessionCode}`)
+        : null;
+
+function showHostMessage(message) {
+    const element =
+        document.getElementById("hostMessage");
+
+    clearTimeout(hostMessageTimer);
+
+    element.textContent = message;
+    element.classList.add("show");
+
+    hostMessageTimer = setTimeout(() => {
+        element.classList.remove("show");
+    }, 2200);
+}
+
+function setConnectionState(connected) {
+    const status =
+        document.getElementById(
+            "connectionStatus"
+        );
+
+    const text =
+        document.getElementById(
+            "connectionText"
+        );
+
+    status.classList.toggle(
+        "connected",
+        connected
+    );
+
+    text.textContent =
+        connected
+            ? "متصل"
+            : "غير متصل";
+
+}
+function renderHostPower(
+    elementId,
+    label,
+    used,
+    active,
+    blocked
+) {
+    const element =
+        document.getElementById(
+            elementId
+        );
+
+    if (!element) {
+        return;
+    }
+
+    element.classList.remove(
+        "available",
+        "active",
+        "used",
+        "blocked"
+    );
+
+    if (active === true) {
+        element.classList.add("active");
+        element.textContent =
+            `${label} — مفعّلة`;
+
+        return;
+    }
+
+    if (used === true) {
+        element.classList.add("used");
+        element.textContent =
+            `${label} — مستخدمة`;
+
+        return;
+    }
+
+    if (blocked === true) {
+        element.classList.add("blocked");
+        element.textContent =
+            `${label} — متوقفة`;
+
+        return;
+    }
+
+    element.classList.add("available");
+    element.textContent =
+        `${label} — متاحة`;
+}
+function renderHostState(state) {
+    if (!state) {
+        return;
+    }
+
+    currentHostState = state;
+
+    const questionNumber =
+        Number(state.questionNumber || 1);
+
+    const points =
+        Math.max(
+            1,
+            Number(state.points || 1)
+        );
+
+    const team0Name =
+        state.team0Name ||
+        "الفريق الأول";
+
+    const team1Name =
+        state.team1Name ||
+        "الفريق الثاني";
+
+    const questionNumberElement =
+        document.getElementById(
+            "questionNumber"
+        );
+
+    const questionPointsElement =
+        document.getElementById(
+            "questionPoints"
+        );
+
+    const questionTextElement =
+        document.getElementById(
+            "questionText"
+        );
+
+    const correctAnswerElement =
+        document.getElementById(
+            "correctAnswer"
+        );
+
+    const timerElement =
+        document.getElementById(
+            "timerValue"
+        );
+
+    const buzzerElement =
+        document.getElementById(
+            "buzzerStatus"
+        );
+
+    if (questionNumberElement) {
+        questionNumberElement.textContent =
+            `س ${questionNumber}`;
+    }
+
+    if (questionPointsElement) {
+        questionPointsElement.textContent =
+            points === 1
+                ? "1 نقطة"
+                : `${points} نقاط`;
+    }
+
+    if (questionTextElement) {
+        questionTextElement.textContent =
+            state.question ||
+            "في انتظار السؤال...";
+    }
+
+    if (correctAnswerElement) {
+        correctAnswerElement.textContent =
+            state.correctAnswer || "—";
+    }
+
+    if (timerElement) {
+        timerElement.textContent =
+            state.timer || "00:00";
+    }
+
+    if (buzzerElement) {
+        buzzerElement.textContent =
+            state.buzzerText ||
+            "الجرس جاهز";
+    }
+
+    const hostTeamName0 =
+        document.getElementById(
+            "hostTeamName0"
+        );
+
+    const hostTeamName1 =
+        document.getElementById(
+            "hostTeamName1"
+        );
+
+    const hostTeamScore0 =
+        document.getElementById(
+            "hostTeamScore0"
+        );
+
+    const hostTeamScore1 =
+        document.getElementById(
+            "hostTeamScore1"
+        );
+
+    const lastAward =
+        document.getElementById(
+            "lastAward"
+        );
+
+    if (hostTeamName0) {
+        hostTeamName0.textContent =
+            team0Name;
+    }
+
+    if (hostTeamName1) {
+        hostTeamName1.textContent =
+            team1Name;
+    }
+
+    if (hostTeamScore0) {
+        hostTeamScore0.textContent =
+            Number(state.team0Score || 0);
+    }
+
+    if (hostTeamScore1) {
+        hostTeamScore1.textContent =
+            Number(state.team1Score || 0);
+    }
+    const team0Powers =
+        state.team0Powers || {};
+
+    const team1Powers =
+        state.team1Powers || {};
+
+    const stealBlocked =
+        state.questionSpecialPower ===
+        "freeze";
+
+    const freezeBlocked =
+        state.questionSpecialPower ===
+        "steal";
+
+    renderHostPower(
+        "hostDoublePower0",
+        "⭐ مضاعفة",
+        team0Powers.doubleUsed === true,
+        team0Powers.doubleActive === true,
+        false
+    );
+
+    renderHostPower(
+        "hostStealPower0",
+        "🥷 سرقة",
+        team0Powers.stealUsed === true,
+        team0Powers.stealActive === true,
+        stealBlocked
+    );
+
+    renderHostPower(
+        "hostFreezePower0",
+        "❄️ تجميد",
+        team0Powers.freezeUsed === true,
+        state.frozenTeamIndex === 1,
+        freezeBlocked
+    );
+
+    renderHostPower(
+        "hostDoublePower1",
+        "⭐ مضاعفة",
+        team1Powers.doubleUsed === true,
+        team1Powers.doubleActive === true,
+        false
+    );
+
+    renderHostPower(
+        "hostStealPower1",
+        "🥷 سرقة",
+        team1Powers.stealUsed === true,
+        team1Powers.stealActive === true,
+        stealBlocked
+    );
+
+    renderHostPower(
+        "hostFreezePower1",
+        "❄️ تجميد",
+        team1Powers.freezeUsed === true,
+        state.frozenTeamIndex === 0,
+        freezeBlocked
+    );
+    if (lastAward) {
+        lastAward.textContent =
+            `آخر فريق حصل على النقاط: ${
+                state.lastAwardedTeam || "—"
+            }`;
+    }
+
+    const awardTeam0 =
+        document.getElementById(
+            "hostAwardTeam0"
+        );
+
+    const awardTeam1 =
+        document.getElementById(
+            "hostAwardTeam1"
+        );
+
+    const awardPoints =
+        document.getElementById(
+            "hostAwardPoints"
+        );
+
+    if (awardTeam0) {
+        awardTeam0.textContent =
+            team0Name;
+    }
+
+    if (awardTeam1) {
+        awardTeam1.textContent =
+            team1Name;
+    }
+
+    if (awardPoints) {
+        awardPoints.textContent =
+            points;
+    }
+
+    const optionsButton =
+        document.getElementById(
+            "showOptionsButton"
+        );
+
+    const revealButton =
+        document.getElementById(
+            "revealButton"
+        );
+
+    if (optionsButton) {
+        optionsButton.disabled =
+            state.optionsShown === true ||
+            state.answerRevealed === true;
+
+        optionsButton.textContent =
+            state.optionsShown === true ||
+            state.answerRevealed === true
+                ? "تم إظهار الخيارات"
+                : "إظهار الخيارات";
+    }
+
+    if (revealButton) {
+        revealButton.disabled =
+            state.answerRevealed === true;
+
+        revealButton.textContent =
+            state.answerRevealed === true
+                ? "تم كشف الإجابة"
+                : "كشف الإجابة";
+    }
+
+    const awardCard =
+        document.getElementById(
+            "hostAwardCard"
+        );
+
+    if (
+        awardCard &&
+        (
+            state.questionAwarded === true ||
+            state.answerRevealed !== true
+        )
+    ) {
+        awardCard.classList.remove(
+            "show"
+        );
+    }
+if (state.questionAwarded === true) {
+    awardingFromHost = false;
+    setAwardButtonsDisabled(false);
+}
+
+/*
+ * نهاية دالة renderHostState
+ */
+}
+
+function handleNextQuestion() {
+    if (!currentHostState) {
+        showHostMessage(
+            "لم تصل بيانات اللعبة بعد"
+        );
+        return;
+    }
+
+    /*
+     * لا ينتقل قبل كشف الإجابة.
+     */
+    if (
+        currentHostState.answerRevealed !== true
+    ) {
+        showHostMessage(
+            "اكشف الإجابة أولًا"
+        );
+        return;
+    }
+
+    /*
+     * إذا تم توزيع نقاط السؤال مسبقًا،
+     * ينتقل مباشرة.
+     */
+    if (
+        currentHostState.questionAwarded === true
+    ) {
+        sendHostCommand("next");
+        return;
+    }
+
+    /*
+     * بعد كشف الإجابة يظهر اختيار من جاوب،
+     * ولا ينتقل مباشرة.
+     */
+    openHostAwardCard();
+}
+
+function openHostAwardCard() {
+    const awardCard =
+        document.getElementById(
+            "hostAwardCard"
+        );
+
+    const team0Button =
+        document.getElementById(
+            "hostAwardTeam0"
+        );
+
+    const team1Button =
+        document.getElementById(
+            "hostAwardTeam1"
+        );
+
+    team0Button.disabled =
+        currentHostState?.frozenTeamIndex === 0;
+
+    team1Button.disabled =
+        currentHostState?.frozenTeamIndex === 1;
+
+    team0Button.textContent =
+        currentHostState?.team0Name ||
+        "الفريق الأول";
+
+    team1Button.textContent =
+        currentHostState?.team1Name ||
+        "الفريق الثاني";
+
+    if (
+        currentHostState?.frozenTeamIndex === 0
+    ) {
+        team0Button.textContent +=
+            " ❄️ مجمّد";
+    }
+
+    if (
+        currentHostState?.frozenTeamIndex === 1
+    ) {
+        team1Button.textContent +=
+            " ❄️ مجمّد";
+    }
+
+    awardCard.classList.add("show");
+
+    awardCard.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+function setAwardButtonsDisabled(disabled) {
+    const team0Button =
+        document.getElementById(
+            "hostAwardTeam0"
+        );
+
+    const team1Button =
+        document.getElementById(
+            "hostAwardTeam1"
+        );
+
+    const nobodyButton =
+        document.querySelector(
+            ".host-nobody"
+        );
+
+    if (team0Button) {
+        team0Button.disabled =
+            disabled ||
+            currentHostState
+                ?.frozenTeamIndex === 0;
+    }
+
+    if (team1Button) {
+        team1Button.disabled =
+            disabled ||
+            currentHostState
+                ?.frozenTeamIndex === 1;
+    }
+
+    if (nobodyButton) {
+        nobodyButton.disabled =
+            disabled;
+    }
+}
+function awardFromHost(teamIndex) {
+    if (
+        awardingFromHost ||
+        !gameReference
+    ) {
+        return;
+    }
+
+    awardingFromHost = true;
+    setAwardButtonsDisabled(true);
+
+    gameReference
+        .child("hostCommand")
+        .set({
+            type: "award",
+
+            /*
+             * Firebase لا يحفظ undefined،
+             * ونعتمد -1 للدلالة على لا أحد.
+             */
+            teamIndex:
+                teamIndex === null
+                    ? -1
+                    : teamIndex,
+
+            id: Date.now(),
+
+            sentAt:
+                firebase.database
+                    .ServerValue
+                    .TIMESTAMP
+        })
+        .then(() => {
+            document
+                .getElementById(
+                    "hostAwardCard"
+                )
+                .classList.remove("show");
+
+            showHostMessage(
+                teamIndex === null
+                    ? "لم يحصل أحد على النقاط"
+                    : "تم إرسال توزيع النقاط"
+            );
+
+            /*
+             * الانتقال يحصل من صفحة اللعبة
+             * بعد تنفيذ awardQuestionTo.
+             */
+        })
+        .catch(() => {
+            awardingFromHost = false;
+            setAwardButtonsDisabled(false);
+
+            showHostMessage(
+                "تعذر توزيع النقاط"
+            );
+        });
+}
+
+
+function sendHostCommand(type) {
+    if (!gameReference) {
+        showHostMessage(
+            "رمز الجلسة غير موجود"
+        );
+        return;
+    }
+
+    gameReference
+        .child("hostCommand")
+        .set({
+            type,
+            id: Date.now(),
+
+            sentAt:
+                firebase.database
+                    .ServerValue
+                    .TIMESTAMP
+        })
+        .then(() => {
+            const commandNames = {
+                showOptions:
+                    "تم إرسال أمر إظهار الخيارات",
+
+                reveal:
+                    "تم إرسال أمر كشف الإجابة",
+
+                next:
+                    "تم إرسال أمر السؤال التالي",
+
+                previous:
+                    "تم إرسال أمر السؤال السابق",
+
+                openBuzzer:
+                    "تم فتح الجرس"
+            };
+
+            showHostMessage(
+                commandNames[type] ||
+                "تم إرسال الأمر"
+            );
+        })
+        .catch(() => {
+            showHostMessage(
+                "تعذر إرسال الأمر"
+            );
+        });
+}
+
+if (gameReference) {
+    /*
+     * مراقبة اتصال Firebase.
+     */
+    db.ref(".info/connected")
+        .on("value", snapshot => {
+            setConnectionState(
+                snapshot.val() === true
+            );
+        });
+
+    /*
+     * معرفة صفحة اللعبة المتحكمة حاليًا.
+     */
+const activeControllerReference =
+    gameReference.child(
+        "activeController/id"
+    );
+
+const hostStateReference =
+    gameReference.child(
+        "hostState"
+    );
+
+/*
+ * عند معرفة المتحكم الحالي،
+ * اجلب حالة اللعبة مرة أخرى فورًا.
+ */
+activeControllerReference.on(
+    "value",
+    async snapshot => {
+        activeControllerId =
+            snapshot.val() || null;
+
+        if (!activeControllerId) {
+            return;
+        }
+
+        const stateSnapshot =
+            await hostStateReference.once(
+                "value"
+            );
+
+        const state =
+            stateSnapshot.val();
+
+        if (
+            !state ||
+            state.controllerId !==
+                activeControllerId
+        ) {
+            return;
+        }
+
+        renderHostState(state);
+    }
+);
+
+/*
+ * متابعة أي تحديث جديد للحالة.
+ */
+hostStateReference.on(
+    "value",
+    snapshot => {
+        const state =
+            snapshot.val();
+
+        if (
+            !state ||
+            !activeControllerId ||
+            state.controllerId !==
+                activeControllerId
+        ) {
+            return;
+        }
+
+        renderHostState(state);
+    }
+);
+
+
+
+}
+
+</script>
+
+</body>
+</html>
+</html>

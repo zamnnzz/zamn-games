@@ -1091,6 +1091,7 @@
     <div id="voteBox" class="hidden">
       <h3>اختر من تعتقد أنه الأطرش</h3>
       <div id="votePlayers"></div>
+      <p id="voteStatus" class="status" role="status"></p>
       <div id="voteWaiting" class="notice hidden center">
         تم تسجيل صوتك، بانتظار بقية اللاعبين...
       </div>
@@ -1163,6 +1164,9 @@ let currentPlayerName = null;
 let isHost = false;
 let roomListener = null;
 let rouletteStartedRound = null;
+const votingDuration = 15000;
+let votingFinalization = null;
+let votingRetryTimer = null;
 let gameTimerInterval = null;
 let activeTimerKey = null;
 let lastActivityTime = Date.now();
@@ -1544,9 +1548,9 @@ function startTimer(seconds, onExpire, timerKey){
   activeTimerKey = timerKey;
 
   const total = Math.max(1, Number(seconds) || 1);
-  let left = total;
+  const deadline = Date.now() + total * 1000;
 
-  timerText.textContent = left;
+  timerText.textContent = total;
 
   timerBar.style.transition = "none";
   timerBar.style.transform = "scaleX(1)";
@@ -1560,7 +1564,7 @@ function startTimer(seconds, onExpire, timerKey){
 
   gameTimerInterval = setInterval(()=>{
 
-    left--;
+    const left = Math.ceil((deadline - Date.now()) / 1000);
 
     timerText.textContent =
       Math.max(0, left);
@@ -1575,7 +1579,7 @@ function startTimer(seconds, onExpire, timerKey){
       timerBar.style.transform = "scaleX(0)";
 
       if(typeof onExpire === "function"){
-        onExpire();
+        Promise.resolve().then(onExpire).catch(error => console.error("تعذّر إنهاء المؤقت", error));
       }
 
     }
@@ -1837,6 +1841,9 @@ function listenRoom(){
   roomListener.on("value", snap => {
 
     if(!snap.exists()){
+      stopTimer();
+      clearTimeout(votingRetryTimer);
+      votingRetryTimer = null;
       showAlert("تم إغلاق الغرفة.","انتهت الغرفة").then(()=>{
         resetApp();
       });
@@ -1844,6 +1851,11 @@ function listenRoom(){
     }
 
     const room = snap.val();
+    if (room.status !== "voting") {
+      clearTimeout(votingRetryTimer);
+      votingRetryTimer = null;
+      document.getElementById("voteStatus").textContent = "";
+    }
 if(room.status === "closed"){
   if(hostHeartbeatInterval){
     clearInterval(hostHeartbeatInterval);
@@ -2258,31 +2270,25 @@ async function completeMissingAnswers(){
   }
 }
 
-async function startVoting(){
-  if(!isHost) return;
-
-  const roomRef = db.ref("rooms/"+currentRoom);
-  const snap = await roomRef.get();
-
-  if(!snap.exists()) return;
-
-  const room = snap.val();
-  const playersCount = Object.keys(room.players || {}).length;
-  const answersCount = Object.keys(room.answers || {}).length;
-
-  if(playersCount !== answersCount){
-    await showAlert(
-      "لم يرسل جميع اللاعبين إجاباتهم بعد.",
-      "لا يمكن بدء التصويت"
-    );
-    return;
+async function startVoting() {
+  if (!isHost || !currentRoom) return;
+  try {
+    await db.ref("rooms/" + currentRoom).transaction(room => {
+      if (!room || room.status !== "playing" || room.hostId !== currentPlayerId) return;
+      const players = Object.keys(room.players || {});
+      if (!players.length || !players.every(id => room.answers?.[id])) return;
+      return {
+        ...room,
+        status: "voting",
+        votes: null,
+        resultReady: false,
+        votingStartedAt: firebase.database.ServerValue.TIMESTAMP
+      };
+    }, undefined, false);
+  } catch (error) {
+    console.error(error);
+    await showAlert("تعذّر بدء التصويت. حاول مرة ثانية.", "حدث خطأ");
   }
-
-  await roomRef.update({
-    status:"voting",
-    votes:null,
-    votingStartedAt:firebase.database.ServerValue.TIMESTAMP
-  });
 }
 
 function showVoting(room){
@@ -2304,33 +2310,22 @@ function showVoting(room){
   const myVote = votes[currentPlayerId];
 
   const totalPlayers = Object.keys(players).length;
-  const totalVotes = Object.keys(votes).length;
+  const totalVotes = countValidVotes(room).length;
 
   document.getElementById("votesCount").textContent = `تم التصويت: ${totalVotes} / ${totalPlayers}`;
 
   const votePlayers = document.getElementById("votePlayers");
   const voteWaiting = document.getElementById("voteWaiting");
-if(isHost && room.votingStartedAt && !room.resultReady){
-
-  const elapsed =
-    Math.floor(
-      (Date.now() - room.votingStartedAt) / 1000
-    );
-
-  const remaining =
-    Math.max(0, 15 - elapsed);
-
-  startTimer(
-    remaining,
-    () => {
-      if(!room.resultReady){
-        finishVoting(room);
-      }
-    },
-    `voting-${room.votingStartedAt}`
-  );
-}
-
+  const remaining = Math.max(0, Math.ceil((votingDeadline(room) - Date.now()) / 1000));
+  if (isHost && !remaining) {
+    finishVoting(room);
+  } else if (remaining > 0 && (isHost || !myVote)) {
+    startTimer(remaining, () => {
+      if (isHost) return finishVoting(room);
+      votePlayers.querySelectorAll("button").forEach(button => button.disabled = true);
+      document.getElementById("voteStatus").textContent = "انتهى وقت التصويت. جاري إظهار النتيجة…";
+    }, `voting-${room.currentRound}-${room.votingStartedAt}`);
+  }
 
 if(myVote){
   if(!isHost){
@@ -2351,12 +2346,12 @@ if(myVote){
   votePlayers.innerHTML = Object.entries(players)
     .filter(([id])=>id !== currentPlayerId)
     .map(([id,player])=>`
-      <button class="vote-option" data-vote-id="${escapeHtml(id)}">
+      <button class="vote-option" data-vote-id="${escapeHtml(id)}" ${remaining ? "" : "disabled"}>
         ${escapeHtml(player.name)}
       </button>
     `).join("");
   votePlayers.querySelectorAll("[data-vote-id]").forEach(button => {
-    button.onclick = () => submitVote(button.dataset.voteId);
+    button.onclick = () => submitVote(button.dataset.voteId, room);
   });
 }
 
@@ -2365,127 +2360,98 @@ if(myVote){
 
 
 
-  if(totalPlayers > 0 && totalVotes === totalPlayers && isHost && !room.resultReady){
-    stopTimer();
-    finishVoting(room);
-  }
+  if (isHost && totalPlayers > 0 && totalVotes === totalPlayers) finishVoting(room);
 }
 
-async function submitVote(targetId){
-  if(!currentRoom || !currentPlayerId) return;
-
-  if(targetId === currentPlayerId){
-    await showAlert("لا تستطيع التصويت لنفسك.");
-    return;
-  }
-
-  const voteRef = db.ref(`rooms/${currentRoom}/votes/${currentPlayerId}`);
-  const oldVote = await voteRef.get();
-
-  if(oldVote.exists()){
-    await showAlert("لقد صوّت بالفعل.");
-    return;
-  }
-
-  try{
-
-
-    await voteRef.set({
-  voterId:currentPlayerId,
-  voterName:currentPlayerName,
-  targetId,
-  votedAt:firebase.database.ServerValue.TIMESTAMP
-});
-
-if(!isHost){
-  stopTimer();
+function votingDeadline(room) {
+  return (Number(room.votingStartedAt) || Number(room.startedAt) || 0) + votingDuration;
 }
 
-  }catch(error){
+function countValidVotes(room) {
+  const players = room.players || {};
+  return Object.entries(room.votes || {}).filter(([voterId, vote]) =>
+    Object.hasOwn(players, voterId) && vote && vote.targetId !== voterId &&
+    Object.hasOwn(players, vote.targetId)
+  );
+}
+
+async function submitVote(targetId, voteRoom) {
+  const roomCode = currentRoom;
+  const voterId = currentPlayerId;
+  if (!roomCode || !voterId || targetId === voterId) return;
+
+  try {
+    await db.ref("rooms/" + roomCode).transaction(room => {
+      if (!room || room.status !== "voting" || room.currentRound !== voteRoom.currentRound ||
+          room.votingStartedAt !== voteRoom.votingStartedAt || Date.now() >= votingDeadline(room)) return;
+      const voter = room.players?.[voterId];
+      if (!voter || !Object.hasOwn(room.players, targetId) || room.votes?.[voterId]) return;
+      return {
+        ...room,
+        votes: {
+          ...room.votes,
+          [voterId]: { voterId, voterName: voter.name, targetId, votedAt: firebase.database.ServerValue.TIMESTAMP }
+        }
+      };
+    }, undefined, false);
+  } catch (error) {
     console.error(error);
-    await showAlert("تعذر تسجيل التصويت.", "حدث خطأ");
+    await showAlert("تعذّر تسجيل التصويت. حاول مرة ثانية.", "حدث خطأ");
   }
 }
 
-async function finishVoting(room){
-  if(!isHost || room.resultReady) return;
+function resolveVoting(room, timestamp) {
+  const players = room.players || {};
+  const votes = countValidVotes(room);
+  const voteTotals = Object.fromEntries(Object.keys(players).map(id => [id, 0]));
+  for (const [,vote] of votes) voteTotals[vote.targetId]++;
 
-  const roomRef = db.ref("rooms/"+currentRoom);
+  const deafWasCaught = votes.length > 0 && Object.hasOwn(voteTotals, room.deafId) &&
+    voteTotals[room.deafId] === Math.max(...Object.values(voteTotals));
+  const awards = new Set(votes.filter(([,vote]) => vote.targetId === room.deafId).map(([id]) => id));
+  if (votes.length && !deafWasCaught && Object.hasOwn(players, room.deafId)) awards.add(room.deafId);
+  const scored = Object.fromEntries(Object.entries(players).map(([id, player]) => [
+    id, awards.has(id) ? { ...player, points: numberOrZero(player.points) + 1 } : player
+  ]));
+  return {
+    ...room, players: scored, votes: Object.fromEntries(votes),
+    status: "result", voteTotals, deafWasCaught, resultStartedAt: timestamp,
+    resultReady: true, scoresApplied: true
+  };
+}
 
-  const lock = await roomRef.child("resultReady").transaction(value=>{
-    if(value === true) return;
-    return true;
-  });
-
-  if(!lock.committed) return;
-
-  const freshSnap = await roomRef.get();
-  if(!freshSnap.exists()) return;
-
-  const freshRoom = freshSnap.val();
-  const players = freshRoom.players || {};
-  const votes = freshRoom.votes || {};
-
-  const voteTotals = Object.create(null);
-
-  Object.keys(players).forEach(playerId=>{
-    voteTotals[playerId] = 0;
-  });
-
-  Object.values(votes).forEach(vote=>{
-    if(vote.targetId && voteTotals[vote.targetId] !== undefined){
-      voteTotals[vote.targetId]++;
-    }
-  });
-
-  let highestVotes = -1;
-  let mostVotedIds = [];
-
-  Object.entries(voteTotals).forEach(([playerId,total])=>{
-    if(total > highestVotes){
-      highestVotes = total;
-      mostVotedIds = [playerId];
-    }else if(total === highestVotes){
-      mostVotedIds.push(playerId);
-    }
-  });
-
-  const deafWasCaught = mostVotedIds.includes(freshRoom.deafId);
-
-  const updates = {
-  status: "result",
-  voteTotals: voteTotals,
-  deafWasCaught: deafWasCaught,
-  resultStartedAt: firebase.database.ServerValue.TIMESTAMP,
-  scoresApplied: true
-};
-
-// كل لاعب صوّت على الأطرش يحصل على نقطة
-Object.entries(votes).forEach(([voterId, vote]) => {
-
-  if (vote.targetId === freshRoom.deafId) {
-
-    const oldPoints = numberOrZero(players[voterId]?.points);
-
-    updates[`players/${voterId}/points`] = oldPoints + 1;
-
+async function finishVoting(voteRoom) {
+  const roomCode = currentRoom;
+  const hostId = currentPlayerId;
+  if (!isHost || !roomCode || votingFinalization || votingRetryTimer) return;
+  clearInterval(gameTimerInterval);
+  gameTimerInterval = null;
+  document.getElementById("timerText").textContent = "0";
+  document.getElementById("voteStatus").textContent = "جاري إظهار النتيجة…";
+  const roomRef = db.ref("rooms/" + roomCode);
+  const promise = Promise.resolve().then(() => roomRef.transaction(room => {
+    if (!room || room.status !== "voting" || room.hostId !== hostId ||
+        room.currentRound !== voteRoom.currentRound || room.votingStartedAt !== voteRoom.votingStartedAt) return;
+    const playerCount = Object.keys(room.players || {}).length;
+    if (Date.now() < votingDeadline(room) && countValidVotes(room).length < playerCount) return;
+    // Commit the result and scores together. A stale resultReady flag cannot block a vote.
+    return resolveVoting(room, firebase.database.ServerValue.TIMESTAMP);
+  }, undefined, false));
+  votingFinalization = promise;
+  try {
+    await promise;
+  } catch (error) {
+    console.error("تعذّر إظهار النتيجة", error);
+    if (currentRoom !== roomCode) return;
+    document.getElementById("voteStatus").textContent = "انقطع الاتصال. جاري إعادة محاولة إظهار النتيجة…";
+    votingRetryTimer = setTimeout(() => {
+      votingRetryTimer = null;
+      if (currentRoom === roomCode) finishVoting(voteRoom);
+    }, 2000);
+  } finally {
+    if (votingFinalization === promise) votingFinalization = null;
   }
-
-});
-
-// إذا لم يتم كشف الأطرش يحصل الأطرش على نقطة
-if (!deafWasCaught) {
-
-  const deafOldPoints = numberOrZero(players[freshRoom.deafId]?.points);
-
-  updates[`players/${freshRoom.deafId}/points`] = deafOldPoints + 1;
-
 }
-
-await roomRef.update(updates);
-}
-
-
 
 function showResult(room){
   document.getElementById("lobbyCard").classList.add("hidden");
@@ -2704,9 +2670,9 @@ deafResult.innerHTML = `
           <strong>يحصل اللاعبون المصوتون له على نقطة.</strong>
         `
         : `
-          لم يتم كشف الأطرش.
-          <br>
-          <strong>يحصل الأطرش على نقطة.</strong>
+          ${Object.keys(votes).length
+            ? "لم يتم كشف الأطرش.<br><strong>يحصل الأطرش على نقطة.</strong>"
+            : "انتهى التصويت بدون أصوات. ما انحسبت نقاط في هذي الجولة."}
         `
     }
   </div>
