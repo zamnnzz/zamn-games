@@ -382,15 +382,15 @@
     if(game.slug==='guess-person'){
       sessionStorage.setItem('zamn-khmn-access',JSON.stringify({until:Date.now()+(entryType==='trial'?45000:12*60*60*1000)}));
     }
-    iframe.src=game.playLink;
-    registerGameEntry(game,entryType);
-    if(Number(game.id)===9 && entryType==="owned"){
+    if(game.slug==="alatrash" && entryType==="owned"){
       iframe.onload=()=>{
-        const origin="https://alatrash.oneapp.dev";
+        const origin=new URL(game.playLink,location.href).origin;
         const msg={type:"ZAMN_GAME_ACCESS",gameId:"deaf_party",role:"host"};
         [0,500,1500].forEach(ms=>setTimeout(()=>iframe.contentWindow?.postMessage(msg,origin),ms));
       };
     }else iframe.onload=null;
+    iframe.src=game.playLink;
+    registerGameEntry(game,entryType);
   }
 
   function closePlayer(restorePath=true){

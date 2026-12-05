@@ -1,0 +1,3258 @@
+
+
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>الأطرش في الزفة</title>
+<meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#111827" />
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&display=swap');
+
+  :root{
+    --cream:#fff7df;
+    --paper:#fffdf6;
+    --pink:#e92f68;
+    --pink-dark:#c91f55;
+    --yellow:#ffd73b;
+    --ink:#171717;
+    --green:#41d38a;
+    --muted:#6c665c;
+    --line:3px solid var(--ink);
+    --shadow:7px 7px 0 var(--ink);
+  }
+
+  *{
+    box-sizing:border-box;
+  }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Changa",Tahoma,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 10% 12%,rgba(255,215,59,.65) 0 5px,transparent 6px),
+      radial-gradient(circle at 90% 18%,rgba(233,47,104,.35) 0 7px,transparent 8px),
+      radial-gradient(circle at 18% 84%,rgba(65,211,138,.3) 0 6px,transparent 7px),
+      var(--cream);
+    background-size:90px 90px,120px 120px,110px 110px,auto;
+  }
+
+  body:before,
+  body:after{
+    content:"";
+    position:fixed;
+    z-index:-1;
+    width:220px;
+    height:220px;
+    border:var(--line);
+    border-radius:45% 55% 60% 40%;
+    opacity:.18;
+    transform:rotate(18deg);
+  }
+
+  body:before{
+    background:var(--pink);
+    top:-90px;
+    right:-70px;
+  }
+
+  body:after{
+    background:var(--yellow);
+    bottom:-110px;
+    left:-80px;
+  }
+
+  .wrap{
+    width:min(850px,92%);
+    margin:auto;
+    padding:24px 0 70px;
+  }
+
+  .brand{
+    text-align:center;
+    margin:8px auto 26px;
+  }
+
+  .brand h1{
+    display:inline-block;
+    margin:0;
+    padding:8px 18px 12px;
+    font-size:clamp(32px,8vw,62px);
+    line-height:1.05;
+    color:white;
+    background:var(--pink);
+    border:4px solid var(--ink);
+    border-radius:24px 34px 22px 32px;
+    box-shadow:8px 9px 0 var(--ink);
+    text-shadow:3px 3px 0 var(--ink);
+    transform:rotate(-1.2deg);
+  }
+
+  .brand h1:before{
+    content:"zamn";
+    display:block;
+    width:max-content;
+    margin:-25px auto 2px;
+    padding:2px 15px;
+    font-size:20px;
+    color:var(--ink);
+    text-shadow:none;
+    background:var(--yellow);
+    border:3px solid var(--ink);
+    border-radius:999px;
+    transform:rotate(4deg);
+  }
+
+  .brand p{
+    width:max-content;
+    max-width:90%;
+    margin:20px auto 0;
+    padding:5px 14px;
+    color:var(--ink);
+    font-weight:700;
+    background:var(--paper);
+    border:2px solid var(--ink);
+    border-radius:999px;
+  }
+
+  .card{
+    position:relative;
+    overflow:visible;
+    background:var(--paper);
+    border:var(--line);
+    border-radius:28px;
+    padding:clamp(18px,4vw,30px);
+    box-shadow:var(--shadow);
+    margin-bottom:25px;
+  }
+
+  .card:after{
+    content:"";
+    position:absolute;
+    width:18px;
+    height:18px;
+    background:var(--yellow);
+    border:2px solid var(--ink);
+    border-radius:50%;
+    top:14px;
+    left:15px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+  }
+
+  h2,
+  h3{
+    margin-top:0;
+    line-height:1.35;
+  }
+
+  h2{
+    font-size:27px;
+  }
+
+  h3{
+    font-size:21px;
+  }
+
+  label{
+    display:block;
+    margin:14px 0 7px;
+    font-weight:800;
+  }
+
+  input,
+  select,
+  textarea{
+    width:100%;
+    min-height:52px;
+    padding:11px 14px;
+    border:2.5px solid var(--ink);
+    border-radius:15px;
+    background:white;
+    color:var(--ink);
+    font:600 16px "Changa",Tahoma,sans-serif;
+    outline:none;
+    box-shadow:3px 3px 0 rgba(23,23,23,.18);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus{
+    border-color:var(--pink);
+    box-shadow:4px 4px 0 var(--yellow);
+  }
+
+  button{
+    min-height:49px;
+    border:2.5px solid var(--ink);
+    border-radius:14px;
+    padding:10px 19px;
+    font:800 16px "Changa",Tahoma,sans-serif;
+    cursor:pointer;
+    background:var(--pink);
+    color:white;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .12s,box-shadow .12s;
+  }
+
+  button:hover{
+    transform:translate(2px,2px);
+    box-shadow:2px 2px 0 var(--ink);
+  }
+
+  button:active{
+    transform:translate(4px,4px);
+    box-shadow:0 0 0 var(--ink);
+  }
+
+  button.secondary{
+    background:var(--yellow);
+    color:var(--ink);
+  }
+
+  button.success{
+    background:var(--green);
+    color:var(--ink);
+  }
+
+  button.danger{
+    background:#ff765f;
+    color:var(--ink);
+  }
+
+  button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  .actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:18px;
+  }
+
+  .actions button{
+    flex:1;
+  }
+
+  .hidden{
+    display:none!important;
+  }
+
+  .center{
+    text-align:center;
+  }
+
+  .room-code{
+    font-size:clamp(31px,8vw,50px);
+    font-weight:800;
+    letter-spacing:7px;
+    color:var(--ink);
+    padding:7px 18px;
+    background:var(--yellow);
+    border:var(--line);
+    border-radius:17px;
+    display:inline-block;
+    box-shadow:5px 5px 0 var(--ink);
+  }
+
+  #qrBox{
+    width:230px;
+    height:230px;
+    background:white;
+    margin:22px auto 15px;
+    padding:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:var(--line);
+    border-radius:20px;
+    box-shadow:5px 5px 0 var(--ink);
+  }
+
+  #qrBox img,
+  #qrBox canvas{
+    max-width:100%;
+    max-height:100%;
+  }
+
+  .player{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:white;
+    border:2px solid var(--ink);
+    border-radius:15px;
+    padding:11px 14px;
+    margin:10px 0;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+
+  .player:before{
+    content:"●";
+    color:var(--green);
+    margin-left:4px;
+  }
+
+  .badge{
+    font-size:12px;
+    font-weight:800;
+    background:var(--yellow);
+    color:var(--ink);
+    padding:3px 9px;
+    border:2px solid var(--ink);
+    border-radius:999px;
+  }
+
+  .notice{
+    padding:12px 14px;
+    border:2px solid var(--ink);
+    border-radius:14px;
+    background:var(--yellow);
+    color:var(--ink);
+    font-weight:700;
+    margin:13px 0;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+
+  .role{
+    font-size:clamp(25px,7vw,45px);
+    font-weight:800;
+    padding:32px 16px;
+    border-radius:24px;
+    background:white;
+    border:4px solid var(--ink);
+    box-shadow:8px 8px 0 var(--pink);
+    margin:22px 0 28px;
+  }
+
+  .word{
+    color:#14834e;
+  }
+
+  .deaf{
+    color:var(--pink-dark);
+  }
+
+  .small{
+    font-size:13px;
+    color:var(--muted);
+    font-weight:600;
+  }
+
+  .status{
+    min-height:24px;
+    color:var(--pink-dark);
+    font-weight:700;
+    margin-top:12px;
+  }
+
+  .tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    padding:6px;
+    margin-bottom:23px;
+    border:2px solid var(--ink);
+    border-radius:17px;
+    background:var(--yellow);
+  }
+
+  .tabs button{
+    box-shadow:none;
+    background:transparent;
+    color:var(--ink);
+    border-color:transparent;
+  }
+
+  .tabs button.active{
+    background:var(--pink);
+    color:white;
+    border-color:var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+  }
+
+  hr{
+    border:0;
+    border-top:2px dashed var(--ink);
+    margin:22px 0;
+  }
+
+  code{
+    direction:ltr;
+    display:inline-block;
+  }
+
+  #lobbyCard h3{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  #gameCard{
+    background:var(--yellow);
+  }
+
+  #gameCard:after{
+    background:var(--pink);
+  }
+
+  #gameModal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:10000;
+    padding:20px;
+  }
+
+  .modalCard{
+    width:min(420px,100%);
+    background:var(--paper);
+    border:3px solid var(--ink);
+    border-radius:24px;
+    padding:24px;
+    box-shadow:8px 8px 0 var(--ink);
+    text-align:center;
+  }
+
+  /* قائمة النقاط ثابتة في أعلى يمين الشاشة */
+  .score-board{
+  position:fixed;
+  top:20px;
+  right:20px;
+  width:240px;
+  max-height:calc(100vh - 40px);
+  overflow-y:auto;
+  background:#fff;
+  border:2px solid #ddd;
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.15);
+  z-index:9999;
+  text-align:center;
+}
+
+.score-board.hidden{
+  display:none;
+}
+
+@media (max-width:1100px){
+  .score-board{
+    position:static;
+    width:auto;
+    max-height:none;
+    margin:15px auto;
+  }
+}
+  .score-board h3{
+    margin:0 0 12px;
+    text-align:center;
+  }
+
+  .score-player{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:9px 10px;
+    margin:8px 0;
+    background:white;
+    border:2px solid var(--ink);
+    border-radius:12px;
+  }
+
+  .score-player:first-child{
+    background:var(--yellow);
+  }
+
+  .score-number{
+    min-width:34px;
+    padding:2px 7px;
+    text-align:center;
+    font-weight:800;
+    background:var(--pink);
+    color:white;
+    border:2px solid var(--ink);
+    border-radius:999px;
+  }
+
+  .vote-option{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:10px 0;
+    background:white;
+    color:var(--ink);
+  }
+
+  .vote-option.selected{
+    background:var(--green);
+  }
+
+  .vote-result-row{
+    padding:11px;
+    margin:10px 0;
+    background:white;
+    border:2px solid var(--ink);
+    border-radius:14px;
+  }
+
+  .roulette-running{
+    animation:roulettePulse .25s infinite alternate;
+  }
+
+  .timer-badge{
+    display:inline-block;
+    float:left;
+    background:var(--pink);
+    color:white;
+    padding:4px 12px;
+    border-radius:999px;
+    border:2px solid var(--ink);
+    font-size:16px;
+  }
+
+  .final-celebration{
+    text-align:center;
+    overflow:hidden;
+    padding:20px 5px;
+  }
+
+  .final-title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:30px;
+    animation:finalTitlePop 1s ease both;
+  }
+
+  .podium{
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap:10px;
+    min-height:330px;
+    margin:20px auto 35px;
+  }
+
+  .podium-player{
+    width:30%;
+    max-width:150px;
+    opacity:0;
+    transform:translateY(400px);
+    animation:podiumRise 1.2s cubic-bezier(.17,.89,.32,1.28) forwards;
+  }
+
+  .podium-1{
+    order:2;
+    animation-delay:1.2s;
+  }
+
+  .podium-2{
+    order:1;
+    animation-delay:.6s;
+  }
+
+  .podium-3{
+    order:3;
+    animation-delay:.9s;
+  }
+
+  .podium-medal{
+    font-size:50px;
+    animation:medalBounce 1s infinite alternate;
+  }
+
+  .podium-name{
+    font-size:20px;
+    font-weight:900;
+    margin:8px 0;
+    word-break:break-word;
+  }
+
+  .podium-points{
+    font-weight:bold;
+    margin-bottom:8px;
+  }
+
+  .podium-step{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:42px;
+    font-weight:900;
+    border-radius:18px 18px 0 0;
+    background:linear-gradient(180deg,#fbbf24,#f97316);
+    box-shadow:0 0 30px rgba(251,191,36,.45);
+  }
+
+  .podium-1 .podium-step{
+    height:180px;
+  }
+
+  .podium-2 .podium-step{
+    height:125px;
+  }
+
+  .podium-3 .podium-step{
+    height:85px;
+  }
+
+  .final-ranking-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin:8px 0;
+    padding:12px;
+    border-radius:14px;
+    background:rgba(255,255,255,.08);
+    opacity:0;
+    transform:translateY(80px);
+    animation:rankingRise .7s ease forwards;
+  }
+
+  .confetti-container{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    pointer-events:none;
+    overflow:hidden;
+  }
+
+  .confetti-container span{
+    position:absolute;
+    top:-50px;
+    animation:confettiFall linear forwards;
+  }
+
+  @keyframes roulettePulse{
+    from{
+      transform:scale(.96) rotate(-1deg);
+    }
+
+    to{
+      transform:scale(1.04) rotate(1deg);
+    }
+  }
+
+  @keyframes podiumRise{
+    0%{
+      opacity:0;
+      transform:translateY(400px) scale(.6);
+    }
+
+    70%{
+      opacity:1;
+      transform:translateY(-20px) scale(1.08);
+    }
+
+    100%{
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+  }
+
+  @keyframes finalTitlePop{
+    0%{
+      opacity:0;
+      transform:scale(.2) rotate(-10deg);
+    }
+
+    70%{
+      transform:scale(1.2) rotate(4deg);
+    }
+
+    100%{
+      opacity:1;
+      transform:scale(1) rotate(0);
+    }
+  }
+
+  @keyframes medalBounce{
+    from{
+      transform:translateY(0) rotate(-5deg);
+    }
+
+    to{
+      transform:translateY(-12px) rotate(5deg);
+    }
+  }
+
+  @keyframes rankingRise{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  @keyframes confettiFall{
+    0%{
+      transform:translateY(-80px) rotate(0deg);
+      opacity:1;
+    }
+
+    100%{
+      transform:translateY(110vh) rotate(720deg);
+      opacity:0;
+    }
+  }
+
+  /* الجوال */
+  @media(max-width:650px){
+    .grid{
+      grid-template-columns:1fr;
+    }
+
+    .wrap{
+      width:min(94%,520px);
+    }
+
+    .score-board{
+      top:10px !important;
+      right:10px !important;
+      width:170px;
+      max-height:45vh;
+      padding:10px;
+      font-size:13px;
+    }
+
+    .score-board h3{
+      font-size:16px;
+      margin-bottom:8px;
+    }
+
+    .score-player{
+      padding:6px 7px;
+      margin:6px 0;
+    }
+
+    .score-number{
+      min-width:28px;
+      padding:1px 5px;
+    }
+  }
+
+  @media(max-width:600px){
+    .podium{
+      gap:5px;
+    }
+
+    .podium-player{
+      width:32%;
+    }
+
+    .podium-name{
+      font-size:15px;
+    }
+
+    .podium-medal{
+      font-size:38px;
+    }
+  }
+
+  /* الشاشات الكبيرة */
+  @media(min-width:1100px){
+    .wrap{
+      width:min(850px,calc(100% - 310px));
+      margin:auto;
+      padding:30px 0 50px;
+    }
+
+    .card{
+      min-height:620px;
+      padding:32px 38px;
+    }
+
+    #homeCard,
+    #lobbyCard,
+    #gameCard,
+    #resultCard{
+      width:100%;
+      max-width:850px;
+      margin-left:auto;
+      margin-right:auto;
+    }
+
+    #gameCard{
+      min-height:620px;
+    }
+
+    .grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:24px;
+    }
+  }
+
+
+  #resultScoreBoard{
+  margin-top:20px;
+}
+
+.score-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:10px 12px;
+  margin:8px 0;
+  border-radius:10px;
+  background:rgba(0,0,0,.05);
+  text-align:right;
+}
+
+
+
+
+
+
+
+
+
+
+.round-options{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+  margin-top:10px;
+  padding:8px;
+  background:var(--yellow);
+  border:2.5px solid var(--ink);
+  border-radius:17px;
+}
+
+.round-btn{
+  min-width:0;
+  padding:10px 8px;
+  border:2.5px solid transparent;
+  border-radius:13px;
+  background:transparent;
+  color:var(--ink);
+  font-size:17px;
+  font-weight:800;
+  box-shadow:none;
+}
+
+.round-btn:hover{
+  transform:none;
+  box-shadow:none;
+  background:rgba(255,255,255,.45);
+}
+
+.round-btn:active{
+  transform:none;
+  box-shadow:none;
+}
+
+.round-btn.active{
+  background:var(--pink);
+  color:white;
+  border-color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.timer-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:10px 0 8px;
+  font-weight:800;
+}
+
+#timerText{
+  color:var(--pink);
+  font-size:20px;
+}
+
+.timer-progress{
+  width:100%;
+  height:14px;
+  background:#ececec;
+  border:2px solid var(--ink);
+  border-radius:999px;
+  overflow:hidden;
+}
+.timer-progress-bar{
+  width:100%;
+  height:100%;
+  background:var(--pink);
+  transform:scaleX(1);
+  transform-origin:right center;
+  transition:none;
+  will-change:transform;
+}
+
+
+
+
+
+
+
+.progress-counter {
+  display: block;
+  margin: 12px auto;
+  padding: 6px 14px;
+  border: 2px solid #23151a;
+  border-radius: 10px;
+  background: #fff092;
+  color: #23151a;
+  font: inherit;
+  font-weight: 800;
+  white-space: pre-line;
+}
+.progress-counter[aria-disabled="true"] {
+  cursor: default;
+}
+#resultProgressNotice {
+  margin: 4px 0 12px;
+  font-weight: 800;
+}
+.round-options button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+</style>
+
+</head>
+<body>
+
+
+
+
+
+
+
+
+
+
+
+<div class="wrap">
+
+
+  <header class="brand">
+    <h1>🎉 الأطرش في الزفة</h1>
+<p id="mainSubTitle">أنشئ غرفة، شارك الباركود، واكشف الأطرش.</p>
+  </header>
+
+  <section id="setupCard" class="card">
+    <div class="tabs">
+      <button id="hostTab" class="active" onclick="showMode('host')">أنا المضيف</button>
+      <button id="playerTab" class="secondary" onclick="showMode('player')">أنا لاعب</button>
+    </div>
+
+<div id="hostSetup">
+  <h2>إنشاء غرفة</h2>
+
+  <div>
+    <label for="hostName">اسم المضيف</label>
+    <input id="hostName" maxlength="20" placeholder="مثال: أحمد" />
+  </div>
+
+  <div>
+
+
+    <button class="progress-counter" id="progressCounter" type="button" onclick="resetAccountProgress()" aria-live="polite" aria-disabled="true">جاري تحميل الأسئلة المتبقية…</button>
+    <label>عدد الجولات</label>
+
+<div class="round-options" id="roundOptions">
+  <button type="button" class="round-btn active" onclick="selectRounds(this,3)">3</button>
+  <button type="button" class="round-btn" onclick="selectRounds(this,5)">5</button>
+  <button type="button" class="round-btn" onclick="selectRounds(this,9)">9</button>
+  <button type="button" class="round-btn" onclick="selectRounds(this,12)">12</button>
+  <button type="button" class="round-btn" onclick="selectRounds(this,15)">15</button>
+</div>
+
+<input type="hidden" id="roundCount" value="3">
+  </div>
+
+  <div class="actions">
+    <button onclick="createRoom()">إنشاء الغرفة والباركود</button>
+  </div>
+</div>
+    <div id="playerSetup" class="hidden">
+      <h2>الانضمام إلى غرفة</h2>
+      <div class="grid">
+        <div>
+          <label for="playerName">اسمك</label>
+          <input id="playerName" maxlength="20" placeholder="اكتب اسمك" />
+        </div>
+        <div>
+          <label for="roomInput">رمز الغرفة</label>
+          <input id="roomInput" maxlength="6" placeholder="مثال: 482931" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="actions">
+        <button onclick="joinRoom()">انضمام</button>
+      </div>
+    </div>
+    <div id="setupStatus" class="status"></div>
+  </section>
+
+  <section id="lobbyCard" class="card hidden">
+    <div class="grid">
+      <div class="center">
+        <h2>غرفة الانتظار</h2>
+        <div id="roomCode" class="room-code">------</div>
+        <div id="qrBox"></div>
+        <p class="small">امسح الباركود أو افتح الرابط من هاتف آخر.</p>
+        <button class="secondary" onclick="copyJoinLink()">نسخ رابط الانضمام</button>
+      </div>
+      <div>
+        <h3>اللاعبون <span id="playerCount" class="badge">0</span></h3>
+        <div id="playersList"></div>
+
+        <div id="hostControls" class="hidden">
+          <hr>
+          <div class="actions">
+            <button class="success" id="startBtn" onclick="startGame()">ابدأ الجولة</button>
+            <button class="danger" onclick="closeRoom()">إغلاق الغرفة</button>
+          </div>
+          <p class="small">يجب وجود 3 لاعبين على الأقل، بمن فيهم المضيف.</p>
+        </div>
+        <div id="lobbyStatus" class="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameCard" class="card hidden">
+
+   <h2>
+  <span id="questionTitle">سؤال الجولة</span>
+</h2>
+
+<div id="timerBox" class="hidden">
+
+  <div class="timer-header">
+    <span>الوقت المتبقي</span>
+
+    <strong>
+      <span id="timerText">15</span> ثانية
+    </strong>
+  </div>
+
+  <div class="timer-progress">
+    <div id="timerProgressBar" class="timer-progress-bar"></div>
+  </div>
+
+</div>
+
+    <div class="notice" id="questionText"></div>
+
+    <textarea id="answerInput" rows="3" placeholder="اكتب إجابتك هنا"></textarea>
+
+    <div class="actions">
+      <button class="success" id="submitAnswerBtn" onclick="submitAnswer()">إرسال الإجابة</button>
+    </div>
+
+    <div id="waitingBox" class="hidden center">
+      <h3>بانتظار بقية اللاعبين...</h3>
+      <div id="answersCount">0 / 0</div>
+    </div>
+
+    <div id="answersBox" class="hidden">
+      <h3>الإجابات</h3>
+      <div id="answersList"></div>
+      <div id="hostVoteControls" class="actions hidden">
+        <button class="success" onclick="startVoting()">بدء التصويت</button>
+      </div>
+    </div>
+
+    <div id="voteBox" class="hidden">
+      <h3>اختر من تعتقد أنه الأطرش</h3>
+      <div id="votePlayers"></div>
+      <div id="voteWaiting" class="notice hidden center">
+        تم تسجيل صوتك، بانتظار بقية اللاعبين...
+      </div>
+      <div id="votesCount" class="center small"></div>
+    </div>
+
+    <div id="resultBox" class="hidden">
+<h2></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+      <div id="rouletteBox" class="hidden center">
+        <h3>من هو الأطرش؟</h3>
+        <div id="rouletteName" class="role">...</div>
+      </div>
+      <div id="finalResultContent" class="hidden">
+  <div id="voteResults"></div>
+  <div id="deafResult"></div>
+
+  <div id="resultScoreBoard" class="notice center">
+    <h3>🏆 قائمة النقاط</h3>
+    <div id="scoreList"></div>
+  </div>
+</div>
+    </div>
+
+    <div id="hostGameControls" class="actions hidden">
+      <button onclick="newRound()">جولة جديدة</button>
+      <button class="danger" onclick="closeRoom()">إنهاء اللعبة</button>
+    </div>
+  </section>
+</div>
+
+
+
+
+
+
+
+
+
+<!-- Firebase + QRCode -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCgwvqKj2BQ4nepbUk1gJ9Yb4o3hJWUwOs",
+  authDomain: "horof-game-9934e.firebaseapp.com",
+  databaseURL: "https://horof-game-9934e-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "horof-game-9934e",
+  appId: "1:44896634225:web:62a672d8c94be6e0d762d0"
+};
+
+let db;
+let currentRoom = null;
+let currentPlayerId = null;
+let currentPlayerName = null;
+let isHost = false;
+let roomListener = null;
+let rouletteStartedRound = null;
+let gameTimerInterval = null;
+let activeTimerKey = null;
+let lastActivityTime = Date.now();
+let hostHeartbeatInterval = null;
+
+let hasHostAccess = false;
+let hostProgress;
+let hostAccountLoading;
+let changingRound = false;
+let creatingRoom = false;
+let resettingProgress = false;
+let savedRound = '';
+let pendingSave;
+const progressModule = import('./account-progress.js?v=questions-80');
+const playableRoundCounts = [3, 5, 9, 12, 15];
+
+function renderAccountProgress() {
+  const counter = document.getElementById('progressCounter');
+  if (!hostProgress) {
+    counter.textContent = 'تعذّر تحميل المتبقي. اضغط للمحاولة';
+    counter.setAttribute('aria-disabled', 'false');
+    return;
+  }
+  const remaining = questionCount - hostProgress.completed.length;
+  counter.textContent = remaining ? `المتبقي ${remaining}` : 'تم نفاد الأسئلة\nاضغط لإعادة الأسئلة';
+  counter.setAttribute('aria-disabled', String(remaining > 0));
+
+  const input = document.getElementById('roundCount');
+  const options = [...playableRoundCounts];
+  if (remaining > 0 && remaining < 15 && !options.includes(remaining)) options.push(remaining);
+  options.sort((a, b) => a - b);
+  const previous = Number(input.value);
+  const playable = options.filter(number => number <= remaining);
+  const selected = playable.includes(previous) ? previous
+    : previous > remaining ? playable.at(-1) || previous
+    : playable[0] || previous;
+  input.value = selected;
+  const row = document.getElementById('roundOptions');
+  row.replaceChildren(...options.map(number => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'round-btn' + (number === selected ? ' active' : '');
+    button.textContent = number;
+    button.disabled = number > remaining;
+    button.onclick = () => selectRounds(button, number);
+    return button;
+  }));
+}
+let questionCount = 0;
+
+async function refreshAccountProgress() {
+  const { questions, requestProgress } = await progressModule;
+  hostProgress = await requestProgress('read', hostProgress ? { owner: hostProgress.owner } : {});
+  questionCount = questions.length;
+  renderAccountProgress();
+  return hostProgress;
+}
+
+async function resetAccountProgress() {
+  const counter = document.getElementById('progressCounter');
+  if (!hasHostAccess || resettingProgress || counter.getAttribute('aria-disabled') === 'true') return;
+  resettingProgress = true;
+  counter.setAttribute('aria-disabled', 'true');
+  try {
+    await refreshAccountProgress();
+    if (hostProgress.completed.length !== questionCount) return;
+    const { requestProgress } = await progressModule;
+    hostProgress = await requestProgress('reset', { owner: hostProgress.owner, cycle: hostProgress.cycle });
+  } catch (error) {
+    await showAlert(error.message, 'تنبيه');
+  } finally {
+    resettingProgress = false;
+    renderAccountProgress();
+  }
+}
+
+async function savePlayedRound(room) {
+  if (!isHost || room.status !== 'result' || !room.questionId) return;
+  const roundKey = currentRoom + ':' + room.currentRound;
+  if (roundKey === savedRound) return;
+  if (pendingSave?.key === roundKey) return pendingSave.promise;
+  const promise = (async () => {
+    const { requestProgress, storageKey } = await progressModule;
+    const owner = localStorage.getItem(storageKey);
+    hostProgress = await requestProgress('complete', {
+      owner, questionId: room.questionId, cycle: room.questionProgressCycle,
+    });
+    savedRound = roundKey;
+    renderAccountProgress();
+    const notice = document.getElementById('resultProgressNotice');
+    if (notice) notice.textContent = questionCount === hostProgress.completed.length
+      ? 'تم نفاد الأسئلة'
+      : `المتبقي ${questionCount - hostProgress.completed.length}`;
+  })();
+  pendingSave = { key: roundKey, promise };
+  try {
+    await promise;
+  } finally {
+    if (pendingSave?.promise === promise) pendingSave = null;
+  }
+}
+
+function showSaveError(error) {
+  const notice = document.getElementById('resultProgressNotice');
+  if (notice) notice.textContent = error.message + ' اضغط الزر مرة ثانية لإعادة المحاولة.';
+}
+
+window.addEventListener("message", (event) => {
+  if (window.parent === window || event.source !== window.parent || !ALLOWED_MAIN_SITE_ORIGINS.includes(event.origin)) {
+    console.log("مصدر غير مسموح:", event.origin);
+    return;
+  }
+
+  const data = event.data || {};
+
+  if (
+    data.type === "ZAMN_GAME_ACCESS" &&
+    data.gameId === "deaf_party" &&
+    data.role === "host"
+  ) {
+    if (hasHostAccess) return;
+    hasHostAccess = true;
+
+    console.log("تم تفعيل صلاحية المضيف");
+
+    if (!joinedFromInvite) {
+      enableHostMode();
+      if (!hostAccountLoading) {
+        hostAccountLoading = (async () => {
+          try {
+            const state = await refreshAccountProgress();
+            const { storageKey } = await progressModule;
+            if (localStorage.getItem('az_isHost') !== '1') return;
+            if (localStorage.getItem(storageKey) === state.owner) await restoreSession();
+            else ['az_room', 'az_playerId', 'az_playerName', 'az_isHost'].forEach(key => localStorage.removeItem(key));
+          } catch {
+            renderAccountProgress();
+          }
+        })();
+      }
+    }
+  }
+});
+
+const pageParams = new URLSearchParams(window.location.search);
+const joinedFromInvite = Boolean(pageParams.get("room"));
+
+const ALLOWED_MAIN_SITE_ORIGINS = [
+  window.location.origin,
+  "https://zamn.games",
+  "https://zamn-games.vercel.app",
+  "https://zamncom1.oneapp.dev",
+  "https://zamn11.oneapp.dev"
+];
+
+function sendGameReady() {
+  if (window.parent === window) return;
+
+  const message = {
+    type: "ZAMN_GAME_READY",
+    gameId: "deaf_party"
+  };
+
+  ALLOWED_MAIN_SITE_ORIGINS.forEach((origin) => {
+    window.parent.postMessage(message, origin);
+  });
+}
+
+sendGameReady();
+
+setTimeout(sendGameReady, 500);
+setTimeout(sendGameReady, 1500);
+setTimeout(sendGameReady, 3000);
+// تحديث وقت النشاط عند حركة الماوس أو اللمس
+function trackActivity() {
+  lastActivityTime = Date.now();
+}
+
+window.addEventListener("mousemove", trackActivity);
+window.addEventListener("keydown", trackActivity);
+window.addEventListener("touchstart", trackActivity);
+window.addEventListener("click", trackActivity);
+
+// دالة فحص خمول المضيف (5 دقائق)
+
+function startHostHeartbeat(){
+  if(hostHeartbeatInterval){
+    clearInterval(hostHeartbeatInterval);
+  }
+
+  hostHeartbeatInterval = setInterval(async ()=>{
+    if(!isHost || !currentRoom) return;
+
+    try{
+      await db
+        .ref(`rooms/${currentRoom}/lastHostActive`)
+        .set(firebase.database.ServerValue.TIMESTAMP);
+
+    }catch(error){
+      console.error(
+        "تعذر تحديث اتصال المضيف:",
+        error
+      );
+    }
+
+  },30000)
+};
+
+function status(id, text, isError=false){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.style.color = isError ? "#fca5a5" : "#fbbf24";
+}
+
+function showAlert(message,title="تنبيه"){
+    const modal=document.getElementById("gameModal");
+    document.getElementById("modalTitle").textContent=title;
+    document.getElementById("modalText").textContent=message;
+    document.getElementById("modalCancelBtn").classList.add("hidden");
+    document.getElementById("modalInputBox").classList.add("hidden");
+    modal.classList.remove("hidden");
+
+    return new Promise(resolve=>{
+        document.getElementById("modalOkBtn").onclick=function(){
+            modal.classList.add("hidden");
+            resolve(true);
+        };
+    });
+}
+
+function showConfirm(message,title="تأكيد"){
+    const modal=document.getElementById("gameModal");
+    document.getElementById("modalTitle").textContent=title;
+    document.getElementById("modalText").textContent=message;
+    document.getElementById("modalInputBox").classList.add("hidden");
+    document.getElementById("modalCancelBtn").classList.remove("hidden");
+    modal.classList.remove("hidden");
+
+    return new Promise(resolve=>{
+        document.getElementById("modalOkBtn").onclick=function(){
+            modal.classList.add("hidden");
+            resolve(true);
+        };
+        document.getElementById("modalCancelBtn").onclick=function(){
+            modal.classList.add("hidden");
+            resolve(false);
+        };
+    });
+}
+
+function firebaseReady(){
+  if(firebaseConfig.apiKey.includes("ضع_")){
+    status("setupStatus","يجب أولاً وضع إعدادات Firebase داخل الملف.",true);
+    return false;
+  }
+  if(!db){
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+  }
+  return true;
+}
+
+
+
+function disableHostMode() {
+  const hostTab = document.getElementById("hostTab");
+  const hostSetup = document.getElementById("hostSetup");
+  const playerTab = document.getElementById("playerTab");
+
+  if (hostTab) {
+    hostTab.classList.add("hidden");
+  }
+
+  if (hostSetup) {
+    hostSetup.classList.add("hidden");
+  }
+
+  if (playerTab) {
+    playerTab.classList.add("active");
+  }
+
+  showMode("player");
+}
+
+function enableHostMode() {
+  if (joinedFromInvite) return;
+
+  const hostTab = document.getElementById("hostTab");
+  const hostSetup = document.getElementById("hostSetup");
+
+  if (hostTab) {
+    hostTab.classList.remove("hidden");
+  }
+
+  if (hostSetup) {
+    hostSetup.classList.remove("hidden");
+  }
+
+  showMode("host");
+}
+function showMode(mode) {
+  const params = new URLSearchParams(location.search);
+  const roomCodeFromLink = params.get("room");
+
+  // منع فتح وضع المضيف بدون تصريح من موقع زامن
+  if (mode === "host" && !hasHostAccess) {
+    mode = "player";
+  }
+
+  // من دخل عبر رابط غرفة لا يمكنه الرجوع لوضع المضيف
+  if (roomCodeFromLink) {
+    mode = "player";
+  }
+
+  document
+    .getElementById("hostSetup")
+    .classList.toggle("hidden", mode !== "host");
+
+  document
+    .getElementById("playerSetup")
+    .classList.toggle("hidden", mode !== "player");
+
+  document
+    .getElementById("hostTab")
+    .classList.toggle("active", mode === "host");
+
+  document
+    .getElementById("playerTab")
+    .classList.toggle("active", mode === "player");
+
+  const roomInput = document.getElementById("roomInput");
+
+  if (mode === "player" && roomCodeFromLink) {
+    roomInput.value = roomCodeFromLink;
+    roomInput.readOnly = true;
+    roomInput.style.opacity = "0.6";
+    roomInput.style.cursor = "not-allowed";
+  } else if (roomInput) {
+    roomInput.readOnly = false;
+    roomInput.style.opacity = "1";
+    roomInput.style.cursor = "text";
+  }
+}
+
+
+function makeRoomCode(){
+  return String(Math.floor(100000 + Math.random()*900000));
+}
+
+function makeId(){
+  if(crypto.randomUUID) return crypto.randomUUID();
+  return "p_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+}
+
+function startTimer(seconds, onExpire, timerKey){
+
+  const timerBox =
+    document.getElementById("timerBox");
+
+  const timerText =
+    document.getElementById("timerText");
+
+  const timerBar =
+    document.getElementById("timerProgressBar");
+
+  if(!timerBox || !timerText || !timerBar){
+    return;
+  }
+
+  timerBox.classList.remove("hidden");
+
+  // إذا كان نفس مؤقت الجولة يعمل، لا تعِد تشغيل الشريط
+  if(activeTimerKey === timerKey && gameTimerInterval){
+    return;
+  }
+
+  clearInterval(gameTimerInterval);
+
+  activeTimerKey = timerKey;
+
+  const total = Math.max(1, Number(seconds) || 1);
+  let left = total;
+
+  timerText.textContent = left;
+
+  timerBar.style.transition = "none";
+  timerBar.style.transform = "scaleX(1)";
+
+  void timerBar.offsetWidth;
+
+  timerBar.style.transition =
+    `transform ${total}s linear`;
+
+  timerBar.style.transform = "scaleX(0)";
+
+  gameTimerInterval = setInterval(()=>{
+
+    left--;
+
+    timerText.textContent =
+      Math.max(0, left);
+
+    if(left <= 0){
+
+      clearInterval(gameTimerInterval);
+      gameTimerInterval = null;
+      activeTimerKey = null;
+
+      timerBar.style.transition = "none";
+      timerBar.style.transform = "scaleX(0)";
+
+      if(typeof onExpire === "function"){
+        onExpire();
+      }
+
+    }
+
+  },1000);
+}
+
+
+function stopTimer(){
+
+  clearInterval(gameTimerInterval);
+
+  gameTimerInterval = null;
+  activeTimerKey = null;
+
+  const timerBox =
+    document.getElementById("timerBox");
+
+  const timerBar =
+    document.getElementById("timerProgressBar");
+
+  if(timerBox){
+    timerBox.classList.add("hidden");
+  }
+
+  if(timerBar){
+    timerBar.style.transition = "none";
+    timerBar.style.transform = "scaleX(1)";
+  }
+}
+
+
+
+
+async function createRoom() {
+  if (creatingRoom || resettingProgress) return;
+  if (!hasHostAccess) {
+    await showAlert(
+      "إنشاء الغرف متاح فقط عند تشغيل اللعبة من مكتبة ألعاب زامن.",
+      "غير مصرح"
+    );
+    return;
+  }
+
+  if (joinedFromInvite) {
+    await showAlert(
+      "رابط الدعوة مخصص للانضمام إلى الغرفة فقط.",
+      "غير مسموح"
+    );
+    return;
+  }
+
+  if (!firebaseReady()) return;
+
+  const hostName = document
+    .getElementById("hostName")
+    .value
+    .trim();
+
+
+  if (!hostName) {
+    status(
+      "setupStatus",
+      "اكتب اسم المضيف.",
+      true
+    );
+    return;
+  }
+
+  status(
+    "setupStatus",
+    "جارٍ إنشاء الغرفة..."
+  );
+
+  creatingRoom = true;
+  try {
+    await hostAccountLoading;
+    if (isHost && currentRoom) return;
+    const progress = await refreshAccountProgress();
+    const remaining = questionCount - progress.completed.length;
+    if (!remaining) {
+      status("setupStatus", "تم نفاد الأسئلة. اضغط على العداد لإعادتها.", true);
+      return;
+    }
+    const maxRounds = Number(document.getElementById("roundCount").value);
+    if (maxRounds < 1 || maxRounds > remaining) {
+      status("setupStatus", "اختر عدد جولات يناسب الأسئلة المتبقية.", true);
+      return;
+    }
+    const { storageKey } = await progressModule;
+    let code;
+    let snap;
+
+    do {
+      code = makeRoomCode();
+      snap = await db
+        .ref("rooms/" + code)
+        .get();
+    } while (snap.exists());
+
+    const hostId = makeId();
+
+    await db.ref("rooms/" + code).set({
+      status: "lobby",
+      hostId: hostId,
+      maxRounds: maxRounds,
+      currentRound: 0,
+      questionOrder: [],
+      createdAt:
+        firebase.database.ServerValue.TIMESTAMP,
+
+      players: {
+        [hostId]: {
+          name: hostName,
+          joinedAt:
+            firebase.database.ServerValue.TIMESTAMP,
+          isHost: true,
+          points: 0
+        }
+      }
+    });
+
+    currentRoom = code;
+    currentPlayerId = hostId;
+    currentPlayerName = hostName;
+    isHost = true;
+
+    localStorage.setItem(
+      "az_room",
+      code
+    );
+
+    localStorage.setItem(
+      "az_playerId",
+      currentPlayerId
+    );
+
+    localStorage.setItem(
+      "az_playerName",
+      hostName
+    );
+
+    localStorage.setItem(
+      "az_isHost",
+      "1"
+    );
+
+    localStorage.setItem(storageKey, progress.owner);
+    openLobby();
+
+  } catch (error) {
+    console.error(error);
+
+    status(
+      "setupStatus",
+      error.message || "فشل إنشاء الغرفة. حاول مرة ثانية.",
+      true
+    );
+  } finally {
+    creatingRoom = false;
+  }
+}
+
+
+
+async function joinRoom(){
+  if(!firebaseReady()) return;
+  const name = document.getElementById("playerName").value.trim();
+  const code = document.getElementById("roomInput").value.trim();
+  if(!name || !/^\d{6}$/.test(code)){
+    status("setupStatus","اكتب اسمك ورمز غرفة صحيحاً من 6 أرقام.",true); return;
+  }
+
+  status("setupStatus","جارٍ الانضمام...");
+  try{
+    const roomSnap = await db.ref("rooms/"+code).get();
+    if(!roomSnap.exists()){
+      status("setupStatus","الغرفة غير موجودة.",true); return;
+    }
+    if(roomSnap.val().status !== "lobby"){
+      status("setupStatus","بدأت الجولة بالفعل ولا يمكن الانضمام الآن.",true); return;
+    }
+
+    const roomData = roomSnap.val();
+    const existingPlayers = roomData.players || {};
+
+    // 💡 الفحص: التأكد مما إذا كان الاسم مستخدماً بالفعل داخل الغرفة
+    const isNameTaken = Object.values(existingPlayers).some(
+      player => player.name.trim().toLowerCase() === name.toLowerCase()
+    );
+
+    if(isNameTaken){
+      status("setupStatus", "هذا الاسم مستخدم بالفعل في الغرفة، اختر اسماً آخر.", true);
+      await showAlert("هذا الاسم مستخدم بالفعل داخل هذه الغرفة، يُرجى كتابة اسم آخر.", "الاسم مستخدم");
+      return;
+    }
+
+    currentRoom = code;
+    currentPlayerId = makeId();
+    currentPlayerName = name;
+    isHost = false;
+
+    await db.ref(`rooms/${code}/players/${currentPlayerId}`).set({
+      name,
+      joinedAt:firebase.database.ServerValue.TIMESTAMP,
+      isHost:false,
+      points:0
+    });
+
+    localStorage.setItem("az_room",code);
+    localStorage.setItem("az_playerId",currentPlayerId);
+    localStorage.setItem("az_playerName",name);
+    localStorage.setItem("az_isHost","0");
+
+    openLobby();
+  }catch(e){
+    console.error(e);
+    status("setupStatus","تعذر الانضمام. تحقق من الاتصال وإعدادات Firebase.",true);
+  }
+}
+
+
+
+function openLobby(){
+  document.getElementById("setupCard").classList.add("hidden");
+  document.getElementById("lobbyCard").classList.remove("hidden");
+  document.getElementById("roomCode").textContent=currentRoom;
+  document.getElementById("hostControls").classList.toggle("hidden",!isHost);
+  document.getElementById("hostGameControls").classList.toggle("hidden",!isHost);
+
+  // 💡 إخفاء النص التعريفي فور الانضمام للغرفة
+  const mainSubTitle = document.getElementById("mainSubTitle");
+  if(mainSubTitle) mainSubTitle.classList.add("hidden");
+
+  const link = `${location.origin}${location.pathname}?room=${currentRoom}`;
+  document.getElementById("qrBox").innerHTML="";
+  new QRCode(document.getElementById("qrBox"),{
+    text:link,width:210,height:210,
+    correctLevel:QRCode.CorrectLevel.H
+  });
+
+  if (isHost) {
+    lastActivityTime = Date.now();
+    startHostHeartbeat();
+  }
+
+  listenRoom();
+}
+
+
+
+
+
+function listenRoom(){
+  if(roomListener) roomListener.off();
+
+  roomListener = db.ref("rooms/" + currentRoom);
+
+  roomListener.on("value", snap => {
+
+    if(!snap.exists()){
+      showAlert("تم إغلاق الغرفة.","انتهت الغرفة").then(()=>{
+        resetApp();
+      });
+      return;
+    }
+
+    const room = snap.val();
+if(room.status === "closed"){
+  if(hostHeartbeatInterval){
+    clearInterval(hostHeartbeatInterval);
+  }
+
+  showAlert(
+    "قام المضيف بإغلاق الغرفة.",
+    "الغرفة مغلقة"
+  ).then(()=>{
+    resetApp();
+  });
+
+  return;
+}
+
+
+renderPlayers(room.players || {});
+if(room.status === "result"){
+  renderScoreBoard(room.players || {});
+}if(room.status === "playing"){
+  showGame(room);
+
+}else if(room.status === "voting"){
+  showVoting(room);
+
+}else if(room.status === "result"){
+  stopTimer();
+  showResult(room);
+  savePlayedRound(room).catch(showSaveError);
+
+}else if(room.status === "finished"){
+  stopTimer();
+  showFinalStandings(room);
+
+}else{
+  stopTimer();
+  document.getElementById("gameCard").classList.add("hidden");
+  document.getElementById("lobbyCard").classList.remove("hidden");
+}
+
+});
+}
+
+
+function renderPlayers(players){
+  const entries = Object.entries(players).sort((a,b)=>(a[1].joinedAt||0)-(b[1].joinedAt||0));
+  document.getElementById("playerCount").textContent=entries.length;
+  document.getElementById("playersList").innerHTML = entries.map(([id,p])=>`
+    <div class="player">
+      <strong>${escapeHtml(p.name)}</strong>
+      <span class="badge">${p.isHost ? "المضيف" : "لاعب"}</span>
+    </div>
+  `).join("");
+  document.getElementById("startBtn").disabled = entries.length < 3;
+}
+
+
+function renderScoreBoard(players){
+  const scoreList = document.getElementById("scoreList");
+  if(!scoreList) return;
+
+  const sortedPlayers = Object.entries(players).sort((a,b)=>{
+    const pointsDifference = (b[1].points || 0) - (a[1].points || 0);
+    if(pointsDifference !== 0){
+      return pointsDifference;
+    }
+    return (a[1].joinedAt || 0) - (b[1].joinedAt || 0);
+  });
+
+  if(sortedPlayers.length === 0){
+    scoreList.innerHTML = "<div class='center'>لا توجد نقاط بعد.</div>";
+    return;
+  }
+
+  scoreList.innerHTML = sortedPlayers.map(([id,player],index)=>`
+    <div class="score-player">
+      <span>
+        ${index === 0 ? "👑 " : ""}
+        ${escapeHtml(player.name)}
+      </span>
+      <span class="score-number">
+        ${numberOrZero(player.points)}
+      </span>
+    </div>
+  `).join("");
+}
+
+async function startGame() {
+  if (!isHost || changingRound) return;
+  changingRound = true;
+  try {
+    await beginRound();
+  } catch (error) {
+    await showAlert(error.message, 'تعذّر بدء الجولة');
+  } finally {
+    changingRound = false;
+  }
+}
+
+async function beginRound() {
+
+  const roomRef = db.ref("rooms/" + currentRoom);
+  const snap = await roomRef.get();
+
+  if(!snap.exists()) return;
+
+  const room = snap.val();
+  if (room.status !== "lobby" && room.status !== "result") return;
+  const players = Object.keys(room.players || {});
+  const maxRounds = numberOrZero(room.maxRounds) || 3;
+  const currentRound = numberOrZero(room.currentRound);
+
+if(players.length < 3){
+  status(
+    "lobbyStatus",
+    "يجب وجود 3 لاعبين على الأقل، بمن فيهم المضيف.",
+    true
+  );
+  return;
+}
+
+  if(currentRound >= maxRounds){
+    showFinalStandings(room);
+    return;
+  }
+
+  const { availableQuestions, requestProgress, storageKey } = await progressModule;
+  const owner = localStorage.getItem(storageKey);
+  hostProgress = await requestProgress("read", { owner });
+  const questionOrder = (room.questionOrder || []).slice(0, currentRound);
+  if (hostProgress.completed.length === questionCount) {
+    const replay = await showConfirm("تم نفاد الأسئلة. هل تبي تعيدها؟", "إعادة الأسئلة");
+    if (!replay) {
+      if (currentRound) await finishGame();
+      return;
+    }
+    hostProgress = await requestProgress("reset", { owner, cycle: hostProgress.cycle });
+  }
+  const pool = availableQuestions(hostProgress, questionOrder);
+  const question = pool[Math.floor(Math.random() * pool.length)];
+  if (!question) throw new Error("ما بقيت أسئلة متاحة لهذه الغرفة.");
+  questionOrder.push(question.index);
+
+  const deafId =
+    players[Math.floor(Math.random() * players.length)];
+
+  await roomRef.update({
+    status:"playing",
+    questionId:question.id,
+    questionProgressCycle:hostProgress.cycle,
+    citizenQuestion:question.citizen,
+    deafQuestion:question.deaf,
+    deafId:deafId,
+    answers:null,
+    votes:null,
+    voteTotals:null,
+    resultReady:false,
+    scoresApplied:false,
+    deafWasCaught:null,
+    questionOrder:questionOrder,
+    currentRound:currentRound + 1,
+    round:currentRound + 1,
+    startedAt:firebase.database.ServerValue.TIMESTAMP
+  });
+}
+
+
+
+
+
+function showGame(room){
+  document.getElementById("lobbyCard").classList.add("hidden");
+  document.getElementById("gameCard").classList.remove("hidden");
+  document.getElementById("questionText").classList.remove("hidden");
+
+  const title = document.getElementById("questionTitle");
+  const text = document.getElementById("questionText");
+  const answerInput = document.getElementById("answerInput");
+  const submitBtn = document.getElementById("submitAnswerBtn");
+  const waitingBox = document.getElementById("waitingBox");
+  const answersBox = document.getElementById("answersBox");
+  const answersList = document.getElementById("answersList");
+  const answersCount = document.getElementById("answersCount");
+  const hostVoteControls = document.getElementById("hostVoteControls");
+  const hostGameControls = document.getElementById("hostGameControls"); // أزرار تحكم المضيف
+
+  const players = room.players || {};
+  const answers = room.answers || {};
+
+  const totalPlayers = Object.keys(players).length;
+  const totalAnswers = Object.keys(answers).length;
+  const myAnswer = answers[currentPlayerId];
+
+  document.getElementById("voteBox").classList.add("hidden");
+  document.getElementById("resultBox").classList.add("hidden");
+
+  // 💡 إخفاء أزرار (إنهاء اللعبة والسؤال الجديد) أثناء مرحلة الإجابة
+  if(hostGameControls) hostGameControls.classList.add("hidden");
+
+
+title.textContent = "سؤال الجولة";
+
+if(currentPlayerId === room.deafId){
+  text.textContent = room.deafQuestion || "";
+}else{
+  text.textContent = room.citizenQuestion || "";
+}
+
+  answersCount.textContent = `${totalAnswers} / ${totalPlayers}`;
+
+if(myAnswer){
+  if(!isHost){
+    stopTimer();
+  }else if(room.startedAt && totalAnswers < totalPlayers){
+
+    const elapsed =
+      Math.floor((Date.now() - room.startedAt) / 1000);
+
+    const remaining =
+      Math.max(0, 15 - elapsed);
+
+    startTimer(
+      remaining,
+      async () => {
+        await completeMissingAnswers();
+      },
+      `answer-${room.startedAt}`
+    );
+  }
+
+  answerInput.value = myAnswer.answer || "";
+  answerInput.disabled = true;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "تم إرسال الإجابة";
+
+  waitingBox.classList.remove("hidden");
+}else{
+    if (answerInput.disabled) {
+      answerInput.value = "";
+      answerInput.disabled = false;
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "إرسال الإجابة";
+
+    waitingBox.classList.add("hidden");
+
+    if(room.startedAt){
+      const elapsed = Math.floor((Date.now() - room.startedAt) / 1000);
+      const remaining = Math.max(0, 15 - elapsed);
+
+  startTimer(
+  remaining,
+  async () => {
+    const answerInput =
+      document.getElementById("answerInput");
+
+    if(answerInput && !answerInput.disabled){
+      await autoSubmitAnswer();
+    }
+
+    if(isHost){
+      await completeMissingAnswers();
+    }
+  },
+  `answer-${room.startedAt}`
+);
+
+    }
+  }
+
+  if(totalPlayers > 0 && totalAnswers === totalPlayers){
+    stopTimer();
+    answerInput.classList.add("hidden");
+    submitBtn.parentElement.classList.add("hidden");
+    waitingBox.classList.add("hidden");
+    answersBox.classList.remove("hidden");
+
+    answersList.innerHTML = Object.entries(answers).map(([playerId,data])=>`
+      <div class="player">
+        <strong>${escapeHtml(data.name || "لاعب")}</strong>
+        <span>${escapeHtml(data.answer || "")}</span>
+      </div>
+    `).join("");
+
+    hostVoteControls.classList.toggle("hidden",!isHost);
+  }else{
+    answerInput.classList.remove("hidden");
+    submitBtn.parentElement.classList.remove("hidden");
+    answersBox.classList.add("hidden");
+    hostVoteControls.classList.add("hidden");
+  }
+}
+
+
+
+
+
+
+async function autoSubmitAnswer(){
+  const answerInput = document.getElementById("answerInput");
+
+  if(!answerInput || answerInput.disabled) return;
+
+  let val = answerInput.value.trim();
+
+  if(!val){
+    val = "(لم يكتب إجابة)";
+  }
+
+  try{
+    await db.ref(
+      `rooms/${currentRoom}/answers/${currentPlayerId}`
+    ).set({
+      name: currentPlayerName,
+      answer: val,
+      submittedAt:
+        firebase.database.ServerValue.TIMESTAMP
+    });
+
+    answerInput.value = val;
+    answerInput.disabled = true;
+
+    const submitBtn =
+      document.getElementById("submitAnswerBtn");
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "تم إرسال الإجابة";
+
+    document
+      .getElementById("waitingBox")
+      .classList.remove("hidden");
+
+  }catch(error){
+    console.error(error);
+  }
+}
+
+async function submitAnswer(){
+  const answerInput = document.getElementById("answerInput");
+  const submitBtn = document.getElementById("submitAnswerBtn");
+  const answer = answerInput.value.trim();
+
+  if(!answer){
+    await showAlert("اكتب إجابتك أولاً.", "الإجابة فارغة");
+    return;
+  }
+
+  if(!currentRoom || !currentPlayerId){
+    await showAlert("تعذر تحديد الغرفة أو اللاعب.", "حدث خطأ");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "جارٍ الإرسال...";
+
+  try{
+    await db.ref(`rooms/${currentRoom}/answers/${currentPlayerId}`).set({
+      name: currentPlayerName,
+      answer: answer,
+      submittedAt: firebase.database.ServerValue.TIMESTAMP
+    });
+
+    // 💡 تم حذف stopTimer() لكي يستمر المؤقت بالعد التنازلي لبقية اللاعبين
+    answerInput.disabled = true;
+    submitBtn.textContent = "تم إرسال الإجابة";
+
+    document.getElementById("waitingBox").classList.remove("hidden");
+  }catch(error){
+    console.error(error);
+    submitBtn.disabled = false;
+    submitBtn.textContent = "إرسال الإجابة";
+
+    await showAlert(
+      "تعذر إرسال الإجابة. تحقق من اتصال الإنترنت وقواعد Firebase.",
+      "فشل الإرسال"
+    );
+  }
+}
+
+async function completeMissingAnswers(){
+  if(!isHost || !currentRoom) return;
+
+  const roomRef = db.ref("rooms/" + currentRoom);
+  const snap = await roomRef.get();
+
+  if(!snap.exists()) return;
+
+  const room = snap.val();
+
+  if(room.status !== "playing") return;
+
+  const players = room.players || {};
+  const answers = room.answers || {};
+  const updates = {};
+
+  Object.entries(players).forEach(([playerId, player]) => {
+    if(!answers[playerId]){
+      updates[`answers/${playerId}`] = {
+        name: player.name || "لاعب",
+        answer: "(لم يكتب إجابة)",
+        submittedAt:
+          firebase.database.ServerValue.TIMESTAMP,
+        autoSubmitted: true
+      };
+    }
+  });
+
+  if(Object.keys(updates).length > 0){
+    await roomRef.update(updates);
+  }
+}
+
+async function startVoting(){
+  if(!isHost) return;
+
+  const roomRef = db.ref("rooms/"+currentRoom);
+  const snap = await roomRef.get();
+
+  if(!snap.exists()) return;
+
+  const room = snap.val();
+  const playersCount = Object.keys(room.players || {}).length;
+  const answersCount = Object.keys(room.answers || {}).length;
+
+  if(playersCount !== answersCount){
+    await showAlert(
+      "لم يرسل جميع اللاعبين إجاباتهم بعد.",
+      "لا يمكن بدء التصويت"
+    );
+    return;
+  }
+
+  await roomRef.update({
+    status:"voting",
+    votes:null,
+    votingStartedAt:firebase.database.ServerValue.TIMESTAMP
+  });
+}
+
+function showVoting(room){
+  document.getElementById("lobbyCard").classList.add("hidden");
+  document.getElementById("gameCard").classList.remove("hidden");
+
+  document.getElementById("answerInput").classList.add("hidden");
+  document.getElementById("submitAnswerBtn").parentElement.classList.add("hidden");
+  document.getElementById("waitingBox").classList.add("hidden");
+  document.getElementById("answersBox").classList.add("hidden");
+  document.getElementById("resultBox").classList.add("hidden");
+  document.getElementById("voteBox").classList.remove("hidden");
+
+  document.getElementById("questionTitle").textContent = "مرحلة التصويت";
+  document.getElementById("questionText").textContent = "اختر اللاعب الذي تعتقد أنه الأطرش.";
+
+  const players = room.players || {};
+  const votes = room.votes || {};
+  const myVote = votes[currentPlayerId];
+
+  const totalPlayers = Object.keys(players).length;
+  const totalVotes = Object.keys(votes).length;
+
+  document.getElementById("votesCount").textContent = `تم التصويت: ${totalVotes} / ${totalPlayers}`;
+
+  const votePlayers = document.getElementById("votePlayers");
+  const voteWaiting = document.getElementById("voteWaiting");
+if(isHost && room.votingStartedAt && !room.resultReady){
+
+  const elapsed =
+    Math.floor(
+      (Date.now() - room.votingStartedAt) / 1000
+    );
+
+  const remaining =
+    Math.max(0, 15 - elapsed);
+
+  startTimer(
+    remaining,
+    () => {
+      if(!room.resultReady){
+        finishVoting(room);
+      }
+    },
+    `voting-${room.votingStartedAt}`
+  );
+}
+
+
+if(myVote){
+  if(!isHost){
+    stopTimer();
+  }
+
+  voteWaiting.classList.remove("hidden");
+
+  votePlayers.innerHTML = Object.entries(players).map(([id,player])=>`
+    <button class="vote-option ${myVote.targetId === id ? "selected" : ""}" disabled>
+      <span>${escapeHtml(player.name)}</span>
+      <span>${myVote.targetId === id ? "✓" : ""}</span>
+    </button>
+  `).join("");
+}else{
+  voteWaiting.classList.add("hidden");
+
+  votePlayers.innerHTML = Object.entries(players)
+    .filter(([id])=>id !== currentPlayerId)
+    .map(([id,player])=>`
+      <button class="vote-option" data-vote-id="${escapeHtml(id)}">
+        ${escapeHtml(player.name)}
+      </button>
+    `).join("");
+  votePlayers.querySelectorAll("[data-vote-id]").forEach(button => {
+    button.onclick = () => submitVote(button.dataset.voteId);
+  });
+}
+
+
+
+
+
+
+  if(totalPlayers > 0 && totalVotes === totalPlayers && isHost && !room.resultReady){
+    stopTimer();
+    finishVoting(room);
+  }
+}
+
+async function submitVote(targetId){
+  if(!currentRoom || !currentPlayerId) return;
+
+  if(targetId === currentPlayerId){
+    await showAlert("لا تستطيع التصويت لنفسك.");
+    return;
+  }
+
+  const voteRef = db.ref(`rooms/${currentRoom}/votes/${currentPlayerId}`);
+  const oldVote = await voteRef.get();
+
+  if(oldVote.exists()){
+    await showAlert("لقد صوّت بالفعل.");
+    return;
+  }
+
+  try{
+
+
+    await voteRef.set({
+  voterId:currentPlayerId,
+  voterName:currentPlayerName,
+  targetId,
+  votedAt:firebase.database.ServerValue.TIMESTAMP
+});
+
+if(!isHost){
+  stopTimer();
+}
+
+  }catch(error){
+    console.error(error);
+    await showAlert("تعذر تسجيل التصويت.", "حدث خطأ");
+  }
+}
+
+async function finishVoting(room){
+  if(!isHost || room.resultReady) return;
+
+  const roomRef = db.ref("rooms/"+currentRoom);
+
+  const lock = await roomRef.child("resultReady").transaction(value=>{
+    if(value === true) return;
+    return true;
+  });
+
+  if(!lock.committed) return;
+
+  const freshSnap = await roomRef.get();
+  if(!freshSnap.exists()) return;
+
+  const freshRoom = freshSnap.val();
+  const players = freshRoom.players || {};
+  const votes = freshRoom.votes || {};
+
+  const voteTotals = Object.create(null);
+
+  Object.keys(players).forEach(playerId=>{
+    voteTotals[playerId] = 0;
+  });
+
+  Object.values(votes).forEach(vote=>{
+    if(vote.targetId && voteTotals[vote.targetId] !== undefined){
+      voteTotals[vote.targetId]++;
+    }
+  });
+
+  let highestVotes = -1;
+  let mostVotedIds = [];
+
+  Object.entries(voteTotals).forEach(([playerId,total])=>{
+    if(total > highestVotes){
+      highestVotes = total;
+      mostVotedIds = [playerId];
+    }else if(total === highestVotes){
+      mostVotedIds.push(playerId);
+    }
+  });
+
+  const deafWasCaught = mostVotedIds.includes(freshRoom.deafId);
+
+  const updates = {
+  status: "result",
+  voteTotals: voteTotals,
+  deafWasCaught: deafWasCaught,
+  resultStartedAt: firebase.database.ServerValue.TIMESTAMP,
+  scoresApplied: true
+};
+
+// كل لاعب صوّت على الأطرش يحصل على نقطة
+Object.entries(votes).forEach(([voterId, vote]) => {
+
+  if (vote.targetId === freshRoom.deafId) {
+
+    const oldPoints = numberOrZero(players[voterId]?.points);
+
+    updates[`players/${voterId}/points`] = oldPoints + 1;
+
+  }
+
+});
+
+// إذا لم يتم كشف الأطرش يحصل الأطرش على نقطة
+if (!deafWasCaught) {
+
+  const deafOldPoints = numberOrZero(players[freshRoom.deafId]?.points);
+
+  updates[`players/${freshRoom.deafId}/points`] = deafOldPoints + 1;
+
+}
+
+await roomRef.update(updates);
+}
+
+
+
+function showResult(room){
+  document.getElementById("lobbyCard").classList.add("hidden");
+  document.getElementById("gameCard").classList.remove("hidden");
+
+  document.getElementById("answerInput").classList.add("hidden");
+  document.getElementById("submitAnswerBtn").parentElement.classList.add("hidden");
+  document.getElementById("waitingBox").classList.add("hidden");
+  document.getElementById("answersBox").classList.add("hidden");
+  document.getElementById("voteBox").classList.add("hidden");
+  document.getElementById("resultBox").classList.remove("hidden");
+
+document.getElementById("questionTitle").textContent = "";
+document.getElementById("questionText").textContent = "";
+document.getElementById("questionText").classList.add("hidden");
+  const currentRound = room.round || 0;
+
+  if(rouletteStartedRound !== currentRound){
+    rouletteStartedRound = currentRound;
+    runRoulette(room);
+  }
+}
+
+function runRoulette(room){
+  const players = room.players || {};
+  const playerEntries = Object.entries(players);
+
+  const rouletteBox = document.getElementById("rouletteBox");
+  const rouletteName = document.getElementById("rouletteName");
+  const finalContent = document.getElementById("finalResultContent");
+
+  rouletteBox.classList.remove("hidden");
+  finalContent.classList.add("hidden");
+  rouletteName.classList.add("roulette-running");
+
+  let index = 0;
+
+  const interval = setInterval(()=>{
+    if(playerEntries.length === 0) return;
+    const player = playerEntries[index % playerEntries.length][1];
+    rouletteName.textContent = player.name;
+    index++;
+  },120);
+
+  setTimeout(()=>{
+    clearInterval(interval);
+    const deafPlayer = players[room.deafId];
+
+    rouletteName.classList.remove("roulette-running");
+    rouletteName.textContent = deafPlayer
+      ? `🎭 ${deafPlayer.name}`
+      : "الأطرش";
+
+    setTimeout(()=>{
+      renderFinalResult(room);
+    },1000);
+  },5000);
+}
+
+
+
+function renderFinalResult(room){
+  const players = room.players || {};
+  const votes = room.votes || {};
+  const voteTotals = room.voteTotals || {};
+
+  const rouletteBox =
+    document.getElementById("rouletteBox");
+
+  const finalContent =
+    document.getElementById("finalResultContent");
+
+  const voteResults =
+    document.getElementById("voteResults");
+
+  const deafResult =
+    document.getElementById("deafResult");
+
+  rouletteBox.classList.add("hidden");
+  finalContent.classList.remove("hidden");
+
+const resultScoreBoard =
+  document.getElementById("resultScoreBoard");
+
+if(resultScoreBoard){
+  resultScoreBoard.classList.remove("hidden");
+}
+
+renderScoreBoard(players);
+  const sortedTotals = Object.entries(voteTotals)
+    .sort((a,b)=>b[1] - a[1]);
+
+  const totalsHtml = sortedTotals.map(([playerId,total])=>{
+
+    const playerName =
+      players[playerId]?.name || "لاعب";
+
+    const voterNames = Object.entries(votes)
+      .filter(([voterId,vote])=>{
+        return vote.targetId === playerId;
+      })
+      .map(([voterId,vote])=>{
+        return players[voterId]?.name ||
+               vote.voterName ||
+               "لاعب";
+      });
+
+    const votersHtml = voterNames.length
+      ? voterNames.map(name=>`
+          <span class="badge">
+            ${escapeHtml(name)}
+          </span>
+        `).join(" ")
+      : `
+          <span class="small">
+            لم يصوّت له أحد
+          </span>
+        `;
+
+    return `
+      <div class="vote-result-row">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <strong>${escapeHtml(playerName)}</strong>
+
+          <span class="badge">
+            ${numberOrZero(total)} صوت
+          </span>
+        </div>
+
+        <div style="margin-top:10px">
+          <span class="small">صوّت له:</span>
+          <br>
+          ${votersHtml}
+        </div>
+
+      </div>
+    `;
+  }).join("");
+
+  const correctVoters = Object.entries(votes)
+    .filter(([voterId,vote])=>{
+      return vote.targetId === room.deafId;
+    })
+    .map(([voterId,vote])=>{
+      return players[voterId]?.name ||
+             vote.voterName ||
+             "لاعب";
+    });
+
+  const correctVotersHtml = correctVoters.length
+    ? correctVoters.map(name=>`
+        <span class="badge">
+          ${escapeHtml(name)} +1
+        </span>
+      `).join(" ")
+    : `
+      <div class="notice">
+        لم يصوّت أحد على الأطرش.
+      </div>
+    `;
+
+voteResults.innerHTML = `
+  <h3>أسئلة الجولة</h3>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;text-align:center;">
+<div class="notice center">
+        <strong>سؤال اللاعبين:</strong>
+      <br><br>
+      ${escapeHtml(room.citizenQuestion || "غير موجود")}
+    </div>
+
+<div class="notice center" style="color:#e53935;">
+        <strong style="color:#e53935;">سؤال الأطرش:</strong>
+      <br><br>
+      ${escapeHtml(room.deafQuestion || "غير موجود")}
+    </div>
+
+  </div>
+
+  <hr>
+
+  <h3>عدد الأصوات</h3>
+
+  ${
+    totalsHtml || `
+      <div class="notice">
+        لم يتم تسجيل أصوات.
+      </div>
+    `
+  }
+
+  <hr>
+
+  <h3>الحاصلون على نقطة</h3>
+
+  <div class="notice center">
+    ${correctVotersHtml}
+  </div>
+`;
+
+const deafName =
+  players[room.deafId]?.name || "غير معروف";
+
+deafResult.innerHTML = `
+  <div class="role deaf center">
+    <strong>🎭 الأطرش هو:</strong> ${escapeHtml(deafName)}
+  </div>
+
+  <div class="notice center">
+    ${
+      room.deafWasCaught
+        ? `
+          تم كشف الأطرش.
+          <br>
+          <strong>يحصل اللاعبون المصوتون له على نقطة.</strong>
+        `
+        : `
+          لم يتم كشف الأطرش.
+          <br>
+          <strong>يحصل الأطرش على نقطة.</strong>
+        `
+    }
+  </div>
+`;
+
+const hostControls =
+  document.getElementById("hostGameControls");
+
+if(!isHost){
+
+  hostControls.classList.add("hidden");
+
+}else{
+
+  hostControls.classList.remove("hidden");
+
+  const currentRound = numberOrZero(room.currentRound);
+  const maxRounds = numberOrZero(room.maxRounds) || 3;
+  const remaining = hostProgress ? questionCount - hostProgress.completed.length : null;
+  const progressText = savedRound === currentRoom + ':' + currentRound && remaining !== null
+    ? (remaining ? `المتبقي ${remaining}` : "تم نفاد الأسئلة")
+    : "جاري حفظ نتيجة الجولة…";
+  const progressNotice = `<p id="resultProgressNotice" role="status">${progressText}</p>`;
+
+  if(currentRound < maxRounds){
+
+    hostControls.innerHTML = `${progressNotice}
+      <button onclick="newRound()">
+        السؤال التالي
+        (${currentRound + 1} من ${maxRounds})
+      </button>
+    `;
+
+  }else{
+
+    hostControls.innerHTML = `${progressNotice}
+      <button onclick="finishGame()">
+        عرض النتيجة النهائية
+      </button>
+    `;
+
+  }
+
+}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function newRound() {
+  if (!isHost || changingRound) return;
+  changingRound = true;
+  try {
+    const snap = await db.ref("rooms/" + currentRoom).get();
+    const room = snap.val();
+    if (room?.status !== "result") return;
+    await savePlayedRound(room);
+    rouletteStartedRound = null;
+    const answerInput = document.getElementById("answerInput");
+    answerInput.value = "";
+    answerInput.disabled = false;
+    const submitBtn = document.getElementById("submitAnswerBtn");
+    submitBtn.disabled = false;
+    submitBtn.textContent = "إرسال الإجابة";
+    await beginRound();
+  } catch (error) {
+    showSaveError(error);
+  } finally {
+    changingRound = false;
+  }
+}
+
+async function finishGame() {
+  if (!isHost) return;
+  try {
+    const roomRef = db.ref("rooms/" + currentRoom);
+    const room = (await roomRef.get()).val();
+    if (!room) return;
+    if (room.status !== "result") return;
+    await savePlayedRound(room);
+    await roomRef.update({ status: "finished" });
+  } catch (error) {
+    showSaveError(error);
+  }
+}
+
+async function closeRoom(){
+  if(!isHost) return;
+
+  const confirmed = await showConfirm(
+    "هل تريد إغلاق الغرفة نهائيًا؟",
+    "إغلاق الغرفة"
+  );
+
+  if(!confirmed) return;
+
+  try{
+    await db.ref("rooms/" + currentRoom).remove();
+  }catch(error){
+    console.error(error);
+    await showAlert("تعذر إغلاق الغرفة.", "حدث خطأ");
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function copyJoinLink(){
+
+  const link =
+    `${location.origin}${location.pathname}?room=${currentRoom}`;
+
+  const message =
+`جالسين نلعب الأطرش حياك معنا
+
+${link}`;
+
+  await showCopyBox(message);
+}
+async function showCopyBox(text){
+
+  const modal = document.getElementById("gameModal");
+  const modalInput = document.getElementById("modalInput");
+  const copyBtn = document.getElementById("modalOkBtn");
+  const closeBtn = document.getElementById("modalCancelBtn");
+
+  document.getElementById("modalTitle").textContent = "مشاركة الدعوة";
+  document.getElementById("modalText").textContent = "";
+
+  document.getElementById("modalInputBox").classList.remove("hidden");
+
+  modalInput.value = text;
+
+  copyBtn.textContent = "📋 نسخ";
+  closeBtn.textContent = "إغلاق";
+  closeBtn.classList.remove("hidden");
+
+  modal.classList.remove("hidden");
+
+  return new Promise(resolve=>{
+
+    copyBtn.onclick = async ()=>{
+
+      let copied = false;
+
+      try{
+
+        if(navigator.clipboard && window.isSecureContext){
+
+          await navigator.clipboard.writeText(text);
+          copied = true;
+
+        }
+
+      }catch(error){
+        console.error(error);
+      }
+
+      if(!copied){
+
+        modalInput.removeAttribute("readonly");
+        modalInput.focus();
+        modalInput.select();
+        modalInput.setSelectionRange(0, modalInput.value.length);
+
+        copied = document.execCommand("copy");
+
+        modalInput.setAttribute("readonly", true);
+
+      }
+
+      copyBtn.textContent = copied
+        ? "✅ تم النسخ"
+        : "تعذر النسخ";
+
+    };
+
+    closeBtn.onclick = ()=>{
+
+      modal.classList.add("hidden");
+
+      copyBtn.textContent = "موافق";
+      closeBtn.textContent = "إلغاء";
+
+      resolve();
+
+    };
+
+  });
+
+}
+
+
+
+
+
+
+
+async function showFinalStandings(roomData){
+
+  let room = roomData;
+
+  if(!room){
+    const snap = await db
+      .ref("rooms/" + currentRoom)
+      .get();
+
+    if(!snap.exists()) return;
+
+    room = snap.val();
+  }
+
+  // 💡 إخفاء حقل الإجابة وزر الإرسال عند النتيجة النهائية
+  const answerInput = document.getElementById("answerInput");
+  const submitBtn = document.getElementById("submitAnswerBtn");
+  if(answerInput) answerInput.classList.add("hidden");
+  if(submitBtn && submitBtn.parentElement) submitBtn.parentElement.classList.add("hidden");
+
+  const players = Object.entries(room.players || {})
+    .sort((a,b)=>{
+      const pointsDifference =
+        (b[1].points || 0) -
+        (a[1].points || 0);
+
+      if(pointsDifference !== 0){
+        return pointsDifference;
+      }
+
+      return (a[1].joinedAt || 0) -
+             (b[1].joinedAt || 0);
+    });
+
+  document
+    .getElementById("lobbyCard")
+    .classList.add("hidden");
+
+  document
+    .getElementById("gameCard")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("voteBox")
+    .classList.add("hidden");
+
+  document
+    .getElementById("answersBox")
+    .classList.add("hidden");
+
+  document
+    .getElementById("rouletteBox")
+    .classList.add("hidden");
+
+  document
+    .getElementById("resultBox")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("finalResultContent")
+    .classList.remove("hidden");
+
+  document.getElementById("questionTitle").textContent =
+    "🏆 النتيجة النهائية";
+
+  document.getElementById("questionText").classList.add("hidden");
+
+  const first = players[0];
+  const second = players[1];
+  const third = players[2];
+
+  const podiumPlayer = (entry,position,medal)=>{
+    if(!entry) return "";
+
+    return `
+      <div class="podium-player podium-${position}">
+        <div class="podium-medal">${medal}</div>
+
+        <div class="podium-name">
+          ${escapeHtml(entry[1].name)}
+        </div>
+
+        <div class="podium-points">
+          ${numberOrZero(entry[1].points)} نقطة
+        </div>
+
+        <div class="podium-step">
+          ${position}
+        </div>
+      </div>
+    `;
+  };
+
+  document.getElementById("voteResults").innerHTML = `
+    <div class="final-celebration">
+      <div class="final-title">
+        🎉 أبطال اللعبة 🎉
+      </div>
+
+      <div class="podium">
+        ${podiumPlayer(second,2,"🥈")}
+        ${podiumPlayer(first,1,"🥇")}
+        ${podiumPlayer(third,3,"🥉")}
+      </div>
+
+      <div class="all-rankings">
+        ${players.map(([id,player],index)=>`
+          <div
+            class="final-ranking-row"
+            style="animation-delay:${2.5 + index * 0.15}s"
+          >
+            <strong>
+              ${index + 1}. ${escapeHtml(player.name)}
+            </strong>
+
+            <span class="badge">
+              ${numberOrZero(player.points)} نقطة
+            </span>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("deafResult").innerHTML = "";
+
+  const hostControls =
+    document.getElementById("hostGameControls");
+
+  if(isHost){
+    hostControls.classList.remove("hidden");
+
+    hostControls.innerHTML = `
+      <button
+        class="secondary"
+        onclick="closeRoom()"
+      >
+        إنهاء اللعبة وإغلاق الغرفة
+      </button>
+    `;
+  }else{
+    hostControls.classList.add("hidden");
+  }
+
+  launchConfetti();
+}
+
+
+
+
+
+
+
+
+function launchConfetti(){
+
+  const oldConfetti =
+    document.querySelector(".confetti-container");
+
+  if(oldConfetti){
+    oldConfetti.remove();
+  }
+
+  const container = document.createElement("div");
+  container.className = "confetti-container";
+
+  const symbols = [
+    "🎉","✨","🎊","⭐","🏆","🔥"
+  ];
+
+  for(let i = 0; i < 70; i++){
+
+    const piece = document.createElement("span");
+
+    piece.textContent =
+      symbols[Math.floor(Math.random() * symbols.length)];
+
+    piece.style.left =
+      Math.random() * 100 + "%";
+
+    piece.style.animationDelay =
+      Math.random() * 2 + "s";
+
+    piece.style.animationDuration =
+      2 + Math.random() * 3 + "s";
+
+    piece.style.fontSize =
+      15 + Math.random() * 20 + "px";
+
+    container.appendChild(piece);
+  }
+
+  document.body.appendChild(container);
+
+  setTimeout(()=>{
+    container.remove();
+  },7000);
+}
+function numberOrZero(value) {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number >= 0 ? number : 0;
+}
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g, ch=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[ch]));
+}
+
+function resetApp(){
+  localStorage.removeItem("az_room");
+  localStorage.removeItem("az_playerId");
+  localStorage.removeItem("az_playerName");
+  localStorage.removeItem("az_isHost");
+  localStorage.removeItem("zamn-alatrash-progress-owner");
+  location.href=location.pathname;
+}
+
+
+async function restoreSession(){
+  const params=new URLSearchParams(location.search);
+  if(params.get("room")){
+    showMode("player");
+    document.getElementById("roomInput").value=params.get("room");
+  }
+
+  const room=localStorage.getItem("az_room");
+  const pid=localStorage.getItem("az_playerId");
+  const pname=localStorage.getItem("az_playerName");
+  if(!room || !pid || !pname || !firebaseReady()) return;
+
+  try{
+    const snap=await db.ref(`rooms/${room}/players/${pid}`).get();
+    if(snap.exists()){
+      currentRoom=room;
+      currentPlayerId=pid;
+      currentPlayerName=pname;
+const savedAsHost =
+  localStorage.getItem("az_isHost") === "1";
+
+isHost =
+  savedAsHost &&
+  hasHostAccess &&
+  !joinedFromInvite;
+
+  if (savedAsHost && !isHost) {
+  localStorage.removeItem("az_room");
+  localStorage.removeItem("az_playerId");
+  localStorage.removeItem("az_playerName");
+  localStorage.removeItem("az_isHost");
+  return;
+}
+
+      // 💡 إذا كان المضيف يسوي تحديث للصفحة: تخييره بكلمات صريحة
+      if(isHost){
+        const okBtn = document.getElementById("modalOkBtn");
+        const cancelBtn = document.getElementById("modalCancelBtn");
+
+        // تغيير نصوص الأزرار مؤقتاً لهذه النافذة
+        const oldOkText = okBtn.textContent;
+        const oldCancelText = cancelBtn.textContent;
+        okBtn.textContent = "العودة لها";
+        cancelBtn.textContent = "إغلاقها";
+
+        const rejoin = await showConfirm(
+          "لديك جلسة قائمة، هل تريد العودة لها أم إغلاقها؟",
+          "تنبيه المضيف"
+        );
+
+        // إعادة نصوص الأزرار لاصلها
+        okBtn.textContent = oldOkText;
+        cancelBtn.textContent = oldCancelText;
+
+        if(rejoin){
+          openLobby();
+        } else {
+          // إغلاق الجلسة ومسح الغرفة من Firebase
+          try {
+            await db.ref(`rooms/${currentRoom}`).remove();
+          } catch(err) {
+            console.error("فشل حذف الغرفة:", err);
+          }
+          resetApp();
+        }
+      } else {
+        // اللاعب العادي يدخل مباشرة بدون سؤال
+        openLobby();
+      }
+    }
+  }catch(e){ console.warn("Session restore failed",e); }
+}
+
+window.addEventListener("beforeunload",()=>{});
+// الوضع الافتراضي هو لاعب فقط
+disableHostMode();
+if (joinedFromInvite || localStorage.getItem("az_isHost") !== "1") restoreSession();
+
+function selectRounds(btn,value){
+
+  document
+    .querySelectorAll(".round-btn")
+    .forEach(b=>b.classList.remove("active"));
+
+  btn.classList.add("active");
+
+  document.getElementById("roundCount").value=value;
+
+}
+</script>
+
+<div id="gameModal" class="hidden">
+  <div class="modalCard">
+    <h2 id="modalTitle">تنبيه</h2>
+    <p id="modalText"></p>
+    <div id="modalInputBox" class="hidden">
+      <input id="modalInput" readonly>
+    </div>
+    <div class="actions">
+      <button id="modalOkBtn">موافق</button>
+      <button id="modalCancelBtn" class="secondary hidden">إلغاء</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
