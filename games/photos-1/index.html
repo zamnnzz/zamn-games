@@ -3719,6 +3719,7 @@ button,input,select{
         العودة للجلسة
       </button>
 
+      <button id="photosGroupReplay" type="button" hidden>تم نفاد الأسئلة · اضغط لإعادة الأسئلة</button>
       <p id="groupMessage" class="group-message" aria-live="polite"></p>
     </form>
   </section>
@@ -3953,6 +3954,7 @@ button,input,select{
         <input id="questionCountInput" class="setting-input" type="number" min="10" max="141" value="10" aria-describedby="photosRemainingCount" />
         <small id="photosRemainingCount" aria-live="polite">١٤١ من ١٤١ المتبقي</small>
       </label>
+      <button id="photosSettingsReplay" type="button" hidden>تم نفاد الأسئلة · اضغط لإعادة الأسئلة</button>
   </section>
 
   <section class="settings-column">
@@ -4041,7 +4043,7 @@ button,input,select{
     </div>
   </div>
 
-<script src="/js/zamn-question-progress.js?v=1"></script>
+<script src="/js/zamn-question-progress.js?v=replay-1"></script>
   <script>
     const homePage = document.getElementById("homePage");
     const levelsPage = document.getElementById("levelsPage");
@@ -4269,12 +4271,16 @@ button,input,select{
     let remainingPhotoQuestions = new Set(questionBank.map((_,index) => index + 1));
     let groupQuestionOrder = null;
     let groupProgressOwner = null;
+    let groupProgressRevision = 0;
     let progressRead = null;
 
     function renderRemainingPhotos(){
       const label = document.getElementById("photosRemainingCount");
       label.textContent = photoCountFormat.format(remainingPhotoQuestions.size) +
         " من " + photoCountFormat.format(questionBank.length) + " المتبقي";
+      for(const id of ["photosGroupReplay","photosSettingsReplay"]){
+        document.getElementById(id).hidden = remainingPhotoQuestions.size !== 0 || !photosProgress.owner();
+      }
     }
 
     function refreshPhotosProgress(){
@@ -4286,6 +4292,19 @@ button,input,select{
       }).finally(() => { progressRead = null; });
       return progressRead;
     }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      for(const [id,status] of [["photosGroupReplay","groupMessage"],["photosSettingsReplay","settingsNote"]]){
+        window.bindZamnQuestionReplay(document.getElementById(id), async () => {
+          await progressRead;
+          const indices = await photosProgress.reset(photosProgressBank);
+          remainingPhotoQuestions = new Set(indices.map(index => index + 1));
+          renderRemainingPhotos();
+          updateQuestionCountSetting();
+          if(!indices.length) throw new Error("Still exhausted");
+        }, document.getElementById(status));
+      }
+    });
 
     function applyGroupPlan(state){
       const order = state.questionOrder;
@@ -4731,6 +4750,7 @@ button,input,select{
 
     async function createRoom(event){
       event.preventDefault();
+      if(document.getElementById("photosGroupReplay").disabled) return;
 
       const teamOne = document.getElementById("teamOne").value.trim();
       const teamTwo = document.getElementById("teamTwo").value.trim();
@@ -6502,9 +6522,10 @@ async function applyCommand(command) {
     const didRender = renderGameAnswerImage(!answerIsVisible);
     if(didRender && !answerIsVisible && groupProgressOwner && groupProgressOwner === photosProgress.owner()){
       const question = getGroupQuestion();
-      photosProgress.markAnswerOpened(question.imageUrl);
-      remainingPhotoQuestions.delete(groupQuestionOrder?.[currentQuestion - 1] ?? currentQuestion);
-      renderRemainingPhotos();
+      if(photosProgress.markAnswerOpened(question.imageUrl, groupProgressRevision)){
+        remainingPhotoQuestions.delete(groupQuestionOrder?.[currentQuestion - 1] ?? currentQuestion);
+        renderRemainingPhotos();
+      }
     }
     await syncCurrentQuestionToFirebase();
     return;
@@ -6638,6 +6659,7 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
 
       applyGroupPlan(savedState);
       groupProgressOwner = localStorage.getItem("zamnPhotosSessionOwner:" + savedId);
+      groupProgressRevision = Number(localStorage.getItem("zamnPhotosSessionRevision:" + savedId)) || 0;
       if(groupProgressOwner) await refreshPhotosProgress().catch(() => {});
       localStorage.setItem("activeGroupQuestion", String(currentQuestion));
 
@@ -6663,6 +6685,7 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
   }
   if(!questionOrder.length) throw new Error("خلصت كل أسئلة تحدّي الصور في حسابك.");
   const owner = photosProgress.owner();
+  const progressRevision = photosProgress.revision();
   const firstQuestion = getQuestionByNumber(questionOrder[0]);
   const plan = {
     question: 1,
@@ -6710,10 +6733,15 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
   applyGroupPlan(plan);
   localStorage.setItem("activeGroupQuestion", "1");
   groupProgressOwner = owner;
+  groupProgressRevision = progressRevision;
   if(owner) {
     const previousId = localStorage.getItem("activeFirebaseSessionId");
-    if(previousId) localStorage.removeItem("zamnPhotosSessionOwner:" + previousId);
+    if(previousId) {
+      localStorage.removeItem("zamnPhotosSessionOwner:" + previousId);
+      localStorage.removeItem("zamnPhotosSessionRevision:" + previousId);
+    }
     localStorage.setItem("zamnPhotosSessionOwner:" + newSessionId, owner);
+    localStorage.setItem("zamnPhotosSessionRevision:" + newSessionId, String(progressRevision));
   }
   attachSessionListeners(newSessionId);
 
@@ -6753,6 +6781,7 @@ async function restoreSession(savedId){
 
   applyGroupPlan(state);
   groupProgressOwner = localStorage.getItem("zamnPhotosSessionOwner:" + savedId);
+  groupProgressRevision = Number(localStorage.getItem("zamnPhotosSessionRevision:" + savedId)) || 0;
   if(groupProgressOwner) await refreshPhotosProgress().catch(() => {});
   localStorage.setItem("activeGroupQuestion", String(currentQuestion));
 

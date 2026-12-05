@@ -40,6 +40,7 @@
             <small class="hint">من متسابق واحد إلى 12 متسابقًا</small>
             <div class="names-head"><b>أسماء المتسابقين</b><small id="namesProgress">0 من 2</small></div>
             <div id="playerNames" class="names"></div>
+            <button id="millionReplay" type="button" hidden>تم نفاد الأسئلة · اضغط لإعادة الأسئلة</button>
             <p id="formError" class="error" role="alert" hidden></p>
             <button class="gold-btn" type="submit">اعتماد المتسابقين <span>←</span></button>
           </form>
@@ -109,11 +110,11 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="questions.js"></script>
-  <script src="question-history.js?v=resolved"></script>
+  <script src="question-history.js?v=replay-1"></script>
   <script src="sound.js"></script>
   <script src="game-ui.js"></script>
-  <script src="/js/zamn-question-progress.js?v=1"></script>
-  <script src="app.js?v=remaining-2"></script>
+  <script src="/js/zamn-question-progress.js?v=replay-1"></script>
+  <script src="app.js?v=replay-1"></script>
   <script src="vendor/qrcode.js"></script>
   <script src="peer-link.js"></script><script src="host-display.js"></script>
 </body>

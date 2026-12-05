@@ -12,10 +12,6 @@ window.MillionQuestionHistory = (() => {
   function show({bank,used,target,preferred,render}) {
     const history=read(new Set(bank.map(q=>q.id)));
     const seen=new Set(history.seen);
-    if (seen.size === bank.length) {
-      seen.clear();
-      write({ ...history, cycle: history.cycle + 1, seen: [] });
-    }
     let available=bank.filter(q=>!seen.has(q.id) && !used.has(q.id));
     if(!available.length)available=bank.filter(q=>!seen.has(q.id));
     const recent=new Set(history.recent.slice(-25));
@@ -42,5 +38,10 @@ window.MillionQuestionHistory = (() => {
       recent: [...history.recent.filter(recent => recent !== id), id].slice(-50)
     });
   }
-  return { show, remaining, record };
+  function reset(bank) {
+    const history = read(new Set(bank.map(q => q.id)));
+    if (history.seen.length !== bank.length) return;
+    write({ ...history, cycle: history.cycle + 1, seen: [] });
+  }
+  return { show, remaining, record, reset };
 })();

@@ -240,7 +240,7 @@ body { background:radial-gradient(ellipse at 50% 35%,#103672 0%,#050e25 55%,#010
   
   <script src="questions.js"></script>
 <script src="script.js"></script>
-<script src="/js/zamn-question-progress.js?v=1"></script>
+<script src="/js/zamn-question-progress.js?v=replay-1"></script>
 <script src="account-progress.js?v=2"></script>
   <script>
    
@@ -441,7 +441,13 @@ function updateCountButtons() {
         button.setAttribute('aria-pressed',String(selected));
     });
 }
+function renderFeudRemaining(remaining) {
+    document.getElementById('bankSizeLabel').textContent = 'المتبقي ' + remaining.length + ' من ' + game.length;
+    document.getElementById('feudReplay').hidden = remaining.length > 0;
+}
+
 async function prepareGame() {
+    if (document.getElementById('feudReplay').disabled) return;
     const button = document.getElementById('prepareButton');
     const error = document.getElementById('welcomeError');
     button.disabled = true;
@@ -475,6 +481,7 @@ async function prepareGame() {
     }
     try {
         const remaining = await FeudProgress.remaining(game);
+        renderFeudRemaining(remaining);
         if (!remaining.length) {
             currentScreen = 'menu';
             error.textContent = 'خلصت كل أسئلة فاميلي فيود في حسابك.';
@@ -849,6 +856,7 @@ function copyLink(type){
         <input id="questionCount" type="number" value="10" min="1" step="1" aria-label="عدد الأسئلة" oninput="updateCountButtons()">
       </div>
     </section>
+    <button id="feudReplay" type="button" hidden>تم نفاد الأسئلة · اضغط لإعادة الأسئلة</button>
     <p id="welcomeError" role="status"></p>
     <button id="prepareButton" class="welcome-start" onclick="prepareGame()">ابدأ اللعب <span aria-hidden="true">←</span></button>
 
@@ -921,6 +929,16 @@ pointer-events:none;
 (function () {
     document.getElementById('questionCount').max = game.length;
     document.getElementById('bankSizeLabel').textContent = 'حتى ' + game.length + ' سؤال';
+    const replay = document.getElementById('feudReplay');
+    const message = document.getElementById('welcomeError');
+    window.bindZamnQuestionReplay(replay, async () => {
+        const remaining = await FeudProgress.reset(game);
+        renderFeudRemaining(remaining);
+        if (!remaining.length) throw new Error('Still exhausted');
+    }, message);
+    FeudProgress.remaining(game).then(remaining => {
+        if (currentScreen === 'menu') renderFeudRemaining(remaining);
+    }).catch(() => {});
     updateCountButtons();
     const board = document.querySelector('.main-layout');
     const viewport = document.createElement('div');

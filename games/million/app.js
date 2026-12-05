@@ -7,12 +7,14 @@ const accountProgress = window.createZamnQuestionProgress({
 });
 const progressBank = questionBank.map(({ id }) => ({ q: id }));
 const remainingLabels = document.querySelectorAll('[data-million-remaining]');
+const replayButton = $('#millionReplay');
 const numberFormat = new Intl.NumberFormat('ar-SA-u-nu-arab');
 let accountQuestions = null;
 let loadingProgress;
 
 function renderRemaining() {
   const remaining = accountQuestions?.size ?? window.MillionQuestionHistory.remaining(questionBank);
+  replayButton.hidden = remaining !== 0;
   const label = 'المتبقي ' + numberFormat.format(remaining) + ' من ' +
     numberFormat.format(questionBank.length) + ' سؤال';
   for (const element of remainingLabels) {
@@ -377,11 +379,11 @@ async function submitPlayers(event) {
   }
   const groups=[];for(let i=0;i<names.length;i+=state.groupSize)groups.push(names.slice(i,i+state.groupSize).map((_,j)=>i+j));
   const start = els.form.querySelector('button[type="submit"]');
-  if (start.disabled) return false;
+  if (start.disabled || replayButton.disabled) return false;
   start.disabled = true;
   try {
     await refreshProgress();
-    if (accountQuestions?.size === 0) {
+    if ((accountQuestions?.size ?? window.MillionQuestionHistory.remaining(questionBank)) === 0) {
       els.error.textContent = 'خلصت كل أسئلة المليون في حسابك.';
       els.error.hidden = false;
       return false;
@@ -501,7 +503,12 @@ async function loadQuestion() {
     if(!state.started || generation!==state.generation)return;
     const contestant=currentContestant();
     if (!accountQuestions) {
-      window.MillionQuestionHistory.show({bank:questionBank,used:state.usedQuestions,target:contestant.level+1,preferred:contestant.deck[contestant.level],render:renderQuestion});
+      if (!window.MillionQuestionHistory.remaining(questionBank)) {
+        showToast('خلصت كل أسئلة المليون.');
+        endTurn();
+      } else {
+        window.MillionQuestionHistory.show({bank:questionBank,used:state.usedQuestions,target:contestant.level+1,preferred:contestant.deck[contestant.level],render:renderQuestion});
+      }
       renderRemaining();
       return;
     }
@@ -718,6 +725,23 @@ els.fullscreen.addEventListener("click", toggleFullscreen);
 document.querySelector(".brand").addEventListener("click", (event) => { event.preventDefault(); restart(); });
 renderNames();
 renderRemaining();
+window.bindZamnQuestionReplay(replayButton, async () => {
+  await loadingProgress;
+  if (accountQuestions) {
+    const indices = await accountProgress.reset(progressBank);
+    accountQuestions = new Set(indices.map(i => questionBank[i].id));
+  } else {
+    window.MillionQuestionHistory.reset(questionBank);
+  }
+  renderRemaining();
+  if (!replayButton.hidden) throw new Error('Still exhausted');
+  els.error.hidden = true;
+}, {
+  set textContent(message) {
+    els.error.textContent = message;
+    els.error.hidden = !message;
+  }
+});
 refreshProgress().catch(() => {});
 
 if (new URLSearchParams(window.location.search).get("demo") === "1") {
