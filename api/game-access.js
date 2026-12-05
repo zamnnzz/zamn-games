@@ -14,7 +14,7 @@ module.exports=async function(req,res){
   if(origin){let host;try{host=new URL(origin).host;}catch{return reply(res,403,{ok:false,error:'forbidden'});}if(host!==req.headers.host)return reply(res,403,{ok:false,error:'forbidden'});}
   const body=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
   const {action}=body;
-  if(!['library','activate','recover-purchases','skip-recovery','baynana-progress','baynana-rounds'].includes(action)){
+  if(!['library','activate','recover-purchases','skip-recovery','baynana-progress','baynana-rounds','family-feud-progress','photos-progress'].includes(action)){
    return reply(res,422,{ok:false,error:'invalid_action'});
   }
   const session=readSession(req);
@@ -24,6 +24,11 @@ module.exports=async function(req,res){
   const db=emailDatabase();
   if(!await isCurrentSession(db,session))return reply(res,401,{ok:false,error:'login_required'});
   const emailId=session.id;
+  if(action==='family-feud-progress'||action==='photos-progress'){
+   const {questionProgress}=require('./_lib/zamn-question-progress');
+   const result=await questionProgress(db,emailId,action,body.owner,body.questions);
+   return reply(res,result.status,result.body);
+  }
   if(action==='skip-recovery')return reply(res,200,{ok:true});
   if(action==='recover-purchases'){
    const phone=normalizePurchasePhone(body.phone);

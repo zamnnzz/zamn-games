@@ -646,6 +646,12 @@
       cursor:pointer;
     }
 
+    #photosRemainingCount{
+      color:#375847;
+      font-size:.9em;
+      font-weight:700;
+    }
+
     .setting-field{
       display:block;
       margin-bottom:18px;
@@ -3628,48 +3634,10 @@ button,input,select{
   <section id="homePage" class="page active">
     <div class="home-content">
       <div class="logo-wrap" aria-label="شعار اللعبة">
-        <svg class="logo" viewBox="0 0 160 160" role="img" aria-label="رجل ملتحٍ يرتدي قبعة">
-          <defs>
-            <linearGradient id="capGreen" x1="0" x2="1">
-              <stop offset="0" stop-color="#5ea58f"/>
-              <stop offset="1" stop-color="#84b9a6"/>
-            </linearGradient>
-            <linearGradient id="beardGreen" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#476d62"/>
-              <stop offset="1" stop-color="#31534d"/>
-            </linearGradient>
-            <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="4" stdDeviation="2.2" flood-color="#000" flood-opacity=".18"/>
-            </filter>
-          </defs>
-
-          <circle cx="80" cy="91" r="55" fill="#9d9aaa" opacity=".8"/>
-          <g filter="url(#softShadow)" stroke="#2e5853" stroke-width="3" stroke-linejoin="round">
-            <path d="M42 62c2-25 19-38 42-40 20-2 34 6 41 18 7 12 3 25-6 31-11 7-62 5-77-9z" fill="url(#capGreen)"/>
-            <path d="M70 23c16-1 34 4 45 16l-2 15-41-5z" fill="#d8dcdf"/>
-            <path d="M73 24l-4 25M91 23l7 29M110 34l-13 17" fill="none" stroke="#8b9195" stroke-width="2" stroke-dasharray="4 3"/>
-            <path d="M38 56c19-9 51-11 80-3 12 3 17 8 14 14-3 7-12 7-22 5-31-7-50-4-69 2z" fill="#73aa97"/>
-            <path d="M53 68c4-15 17-23 30-23 17 0 31 11 33 28l-4 28-28 18-29-17z" fill="#f1e7de"/>
-            <path d="M52 79c-7 1-9 10-5 16 3 4 8 5 12 1M115 79c7 1 9 10 5 16-3 4-8 5-12 1" fill="#f1e7de"/>
-            <path d="M61 75c7-5 14-5 21-1M91 74c7-4 14-3 20 1" fill="none" stroke="#355e56" stroke-width="5" stroke-linecap="round"/>
-            <path d="M62 84c5 4 11 4 17 0M93 84c5 4 11 4 16 0" fill="none" stroke="#355e56" stroke-width="3" stroke-linecap="round"/>
-            <path d="M84 77l-3 15 8 1" fill="none" stroke="#9c7468" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M61 96c10-10 19-8 25-1 7-7 17-9 27 1-7 8-17 10-27 6-10 4-18 2-25-6z" fill="#3e625a"/>
-            <path d="M53 92c-4 16 1 41 15 52 4-4 8-6 12-6 5 8 11 12 16 12 6-1 9-6 11-12 6 1 10 3 14 7 10-13 13-35 6-51-7 15-17 22-30 19-8 3-19-2-27-17-6 3-11 2-17-4z" fill="url(#beardGreen)"/>
-          </g>
-        </svg>
+        <img class="logo" src="img/logo.png" alt="شخصية الواجهة">
       </div>
 
       <div class="actions">
-        <button class="mode-btn single" type="button" disabled aria-disabled="true" style="position:relative;cursor:not-allowed;opacity:.78;">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="7" r="4"/>
-            <path d="M4 21v-2c0-4.4 3.6-8 8-8s8 3.6 8 8v2z"/>
-          </svg>
-          <span>فردي</span>
-          <span style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#111;color:#fff;border:2px solid #fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.28);">قريبًا</span>
-        </button>
-
         <button class="mode-btn group" type="button" onclick="openGroupSetup()">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 7l4 3 5-6 5 6 4-3-2 11H5L3 7z"/>
@@ -3982,7 +3950,8 @@ button,input,select{
           <input id="settingsTeamTwo" class="setting-input" type="text" maxlength="24" />
         </label><label class="setting-field" for="questionCountInput">
         عدد الأسئلة
-        <input id="questionCountInput" class="setting-input" type="number" min="10" max="50" value="10" />
+        <input id="questionCountInput" class="setting-input" type="number" min="10" max="141" value="10" aria-describedby="photosRemainingCount" />
+        <small id="photosRemainingCount" aria-live="polite">١٤١ من ١٤١ المتبقي</small>
       </label>
   </section>
 
@@ -4072,6 +4041,7 @@ button,input,select{
     </div>
   </div>
 
+<script src="/js/zamn-question-progress.js?v=1"></script>
   <script>
     const homePage = document.getElementById("homePage");
     const levelsPage = document.getElementById("levelsPage");
@@ -4290,10 +4260,66 @@ button,input,select{
 
 
     
-    function getConfiguredGroupQuestionCount(){
-      const maximum = Math.max(1, questionBank.length);
+    const photosProgress = window.createZamnQuestionProgress({
+      action: "photos-progress",
+      prefix: "zamn-photos-pending:"
+    });
+    const photosProgressBank = questionBank.map(({imageUrl}) => ({q:imageUrl}));
+    const photoCountFormat = new Intl.NumberFormat("ar-SA-u-nu-arab");
+    let remainingPhotoQuestions = new Set(questionBank.map((_,index) => index + 1));
+    let groupQuestionOrder = null;
+    let groupProgressOwner = null;
+    let progressRead = null;
+
+    function renderRemainingPhotos(){
+      const label = document.getElementById("photosRemainingCount");
+      label.textContent = photoCountFormat.format(remainingPhotoQuestions.size) +
+        " من " + photoCountFormat.format(questionBank.length) + " المتبقي";
+    }
+
+    function refreshPhotosProgress(){
+      if(progressRead) return progressRead;
+      progressRead = photosProgress.remaining(photosProgressBank).then(indices => {
+        remainingPhotoQuestions = new Set(indices.map(index => index + 1));
+        renderRemainingPhotos();
+        return [...remainingPhotoQuestions];
+      }).finally(() => { progressRead = null; });
+      return progressRead;
+    }
+
+    function applyGroupPlan(state){
+      const order = state.questionOrder;
+      const validOrder = Array.isArray(order) && order.length &&
+        order.every(number => Number.isInteger(number) && number >= 1 && number <= questionBank.length) &&
+        new Set(order).size === order.length;
+      groupQuestionOrder = validOrder ? order : null;
+      const available = groupQuestionOrder?.length ?? questionBank.length;
+      totalQuestions = Math.min(available, Math.max(1,
+        Math.trunc(Number(state.totalQuestions)) || getConfiguredGroupQuestionCount(available)
+      ));
+      currentQuestion = Math.min(totalQuestions, Math.max(1, Math.trunc(Number(state.question)) || 1));
+    }
+
+    function countLimit(){
+      if(window.firebaseGame?.sessionId) return groupQuestionOrder?.length ?? questionBank.length;
+      return remainingPhotoQuestions.size;
+    }
+
+    function updateQuestionCountSetting(){
+      const input = document.getElementById("questionCountInput");
+      const maximum = countLimit();
+      const activeQuestion = window.firebaseGame?.sessionId ? currentQuestion : 1;
+      input.disabled = maximum === 0;
+      input.min = String(Math.min(maximum, Math.max(10, activeQuestion)));
+      input.max = String(maximum);
+      const configured = window.firebaseGame?.sessionId ? totalQuestions : getConfiguredGroupQuestionCount(maximum);
+      input.value = String(Math.max(Number(input.min), Math.min(maximum, configured)));
+    }
+
+    function getConfiguredGroupQuestionCount(limit = questionBank.length){
+      const maximum = Math.max(1, limit);
       const minimum = Math.min(10, maximum);
-      const stored = Number(localStorage.getItem("groupQuestionCount")) || minimum;
+      const stored = Math.trunc(Number(localStorage.getItem("groupQuestionCount"))) || minimum;
 
       return Math.min(
         maximum,
@@ -4302,11 +4328,12 @@ button,input,select{
     }
 
     function saveConfiguredGroupQuestionCount(value){
-      const maximum = Math.max(1, questionBank.length);
-      const minimum = Math.min(10, maximum);
+      const maximum = Math.max(1, countLimit());
+      const activeQuestion = window.firebaseGame?.sessionId ? currentQuestion : 1;
+      const minimum = Math.min(maximum, Math.max(10,activeQuestion));
       const safeValue = Math.min(
         maximum,
-        Math.max(minimum, Number(value) || minimum)
+        Math.max(minimum, Math.trunc(Number(value)) || minimum)
       );
 
       localStorage.setItem("groupQuestionCount", String(safeValue));
@@ -4369,11 +4396,11 @@ button,input,select{
     function getActiveQuestion(){
       return currentGameMode === "single"
         ? getQuestionByNumber(currentLevel)
-        : getQuestionByNumber(currentQuestion);
+        : getGroupQuestion();
     }
 
     function getGroupQuestion(){
-      return getQuestionByNumber(currentQuestion);
+      return getQuestionByNumber(groupQuestionOrder?.[currentQuestion - 1] ?? currentQuestion);
     }
 
     function renderCurrentQuestion(){
@@ -4405,6 +4432,7 @@ button,input,select{
         : buildQuestionVisual(getGroupQuestion()).trim();
 
       currentVisual.replaceWith(wrapper.firstElementChild);
+      return true;
     }
 
     let totalQuestions = Math.max(1, questionBank.length);
@@ -4724,15 +4752,18 @@ button,input,select{
       let restoredExistingSession = false;
 
       if(window.firebaseGame){
+        const submit = event.currentTarget.querySelector('[type="submit"]');
+        if(submit?.disabled) return;
+        if(submit) submit.disabled = true;
         try{
-          const sessionResult =
-            await window.firebaseGame.createSession(teamOne, teamTwo, true);
-
+          await window.firebaseGame.createSession(teamOne, teamTwo, true);
           restoredExistingSession = false;
         }catch(error){
           message.style.color = "#b42318";
-          message.textContent = "تعذر إنشاء جلسة Firebase: " + error.message;
+          message.textContent = error.message;
           return;
+        }finally{
+          if(submit) submit.disabled = false;
         }
       }
       // الجلسة محفوظة للعودة إليها لاحقًا.
@@ -4855,7 +4886,7 @@ button,input,select{
       }
       if(mode === "group"){
         const savedQuestion = Number(localStorage.getItem("activeGroupQuestion")) || 1;
-        totalQuestions = getConfiguredGroupQuestionCount();
+        if(!window.firebaseGame?.sessionId) totalQuestions = getConfiguredGroupQuestionCount();
         currentQuestion = Math.min(
           totalQuestions,
           Math.max(1, savedQuestion)
@@ -5068,7 +5099,7 @@ button,input,select{
 
       return {
         question: Number(currentQuestion) || 1,
-        totalQuestions: getConfiguredGroupQuestionCount(),
+        totalQuestions,
         visualHtml: buildQuestionVisual(question),
         answerVisualHtml: createAnswerVisualHtml(question.answer),
         answer: question.answer,
@@ -5594,7 +5625,6 @@ button,input,select{
       const overlay = document.getElementById("settingsOverlay");
       const teamOneInput = document.getElementById("settingsTeamOne");
       const teamTwoInput = document.getElementById("settingsTeamTwo");
-      const questionCountInput = document.getElementById("questionCountInput");
 
       teamOneInput.value =
         localStorage.getItem("teamOne") ||
@@ -5606,13 +5636,13 @@ button,input,select{
         document.getElementById("gameTeamTwo").textContent ||
         "الفريق الثاني";
 
-      questionCountInput.min = String(Math.min(10, questionBank.length));
-      questionCountInput.max = String(questionBank.length);
-      questionCountInput.value = String(
-        currentGameMode === "group"
-          ? getConfiguredGroupQuestionCount()
-          : getConfiguredGroupQuestionCount()
-      );
+      updateQuestionCountSetting();
+      refreshPhotosProgress().then(() => {
+        const input = document.getElementById("questionCountInput");
+        if(document.activeElement !== input) updateQuestionCountSetting();
+      }).catch(() => {
+        document.getElementById("photosRemainingCount").textContent = "تعذّر تحديث المتبقي حاليًا";
+      });
 
       const buzzerEnabledInput = document.getElementById("buzzerEnabledInput");
       const storedBuzzerEnabled = localStorage.getItem("buzzerEnabled");
@@ -5683,9 +5713,7 @@ button,input,select{
     function saveSettings(){
       const note = document.getElementById("settingsNote");
       const countInput = document.getElementById("questionCountInput");
-      const newCount = saveConfiguredGroupQuestionCount(
-        countInput.value
-      );
+      const newCount = countInput.disabled ? totalQuestions : saveConfiguredGroupQuestionCount(countInput.value);
 
       if(currentGameMode === "group"){
         totalQuestions = newCount;
@@ -6471,7 +6499,13 @@ async function applyCommand(command) {
     const answerIsVisible =
       Boolean(document.querySelector("#gamePage .answer-image-visual"));
 
-    renderGameAnswerImage(!answerIsVisible);
+    const didRender = renderGameAnswerImage(!answerIsVisible);
+    if(didRender && !answerIsVisible && groupProgressOwner && groupProgressOwner === photosProgress.owner()){
+      const question = getGroupQuestion();
+      photosProgress.markAnswerOpened(question.imageUrl);
+      remainingPhotoQuestions.delete(groupQuestionOrder?.[currentQuestion - 1] ?? currentQuestion);
+      renderRemainingPhotos();
+    }
     await syncCurrentQuestionToFirebase();
     return;
   }
@@ -6534,22 +6568,9 @@ function attachSessionListeners(activeId){
     const state = snapshot.val();
     if(!state) return;
 
-    totalQuestions = Math.min(
-      questionBank.length,
-      Math.max(
-        Math.min(10, questionBank.length),
-        Number(state.totalQuestions) || getConfiguredGroupQuestionCount()
-      )
-    );
-
-    const incomingQuestion = Math.min(
-      totalQuestions,
-      Math.max(1, Number(state.question) || 1)
-    );
-
-    currentQuestion = incomingQuestion;
-    hostQuestionIndex = incomingQuestion;
-    localStorage.setItem("activeGroupQuestion", String(incomingQuestion));
+    applyGroupPlan(state);
+    hostQuestionIndex = currentQuestion;
+    localStorage.setItem("activeGroupQuestion", String(currentQuestion));
 
     const progress = document.getElementById("questionProgress");
     if(progress) progress.textContent = currentQuestion + "/" + totalQuestions;
@@ -6615,18 +6636,9 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
         hostConnectionHandled = false;
         attachSessionListeners(savedId);
 
-      totalQuestions = Math.min(
-        questionBank.length,
-        Math.max(
-          Math.min(10, questionBank.length),
-          Number(savedState.totalQuestions) || getConfiguredGroupQuestionCount()
-        )
-      );
-
-      currentQuestion = Math.min(
-        totalQuestions,
-        Math.max(1, Number(savedState.question) || 1)
-      );
+      applyGroupPlan(savedState);
+      groupProgressOwner = localStorage.getItem("zamnPhotosSessionOwner:" + savedId);
+      if(groupProgressOwner) await refreshPhotosProgress().catch(() => {});
       localStorage.setItem("activeGroupQuestion", String(currentQuestion));
 
       // النبضة الحديثة فقط تعني أن صفحة الهوست مفتوحة.
@@ -6643,9 +6655,24 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
     }
   }
 
+  let questionOrder;
+  try {
+    questionOrder = await refreshPhotosProgress();
+  } catch {
+    throw new Error("تعذّر تحميل تقدّمك. حاول مرة ثانية.");
+  }
+  if(!questionOrder.length) throw new Error("خلصت كل أسئلة تحدّي الصور في حسابك.");
+  const owner = photosProgress.owner();
+  const firstQuestion = getQuestionByNumber(questionOrder[0]);
+  const plan = {
+    question: 1,
+    totalQuestions: getConfiguredGroupQuestionCount(questionOrder.length),
+    questionOrder
+  };
+
   hostConnectionHandled = false;
-  sessionId = randomSessionId();
-  const sessionRef = ref(db, "sessions/" + sessionId);
+  const newSessionId = randomSessionId();
+  const sessionRef = ref(db, "sessions/" + newSessionId);
 
   await set(sessionRef, {
     createdAt: serverTimestamp(),
@@ -6657,8 +6684,7 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
       two: { name: teamTwo, score: 0 }
     },
     state: {
-      question: 1,
-      totalQuestions: Math.max(1, questionBank.length),
+      ...plan,
       answerVisible: false,
       completed: false,
       buzzerEnabled: localStorage.getItem("buzzerEnabled") !== "false",
@@ -6666,9 +6692,9 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
         10,
         Math.max(1, Number(localStorage.getItem("buzzerLockSeconds")) || 3)
       ),
-      visualHtml: buildQuestionVisual(questionBank[0]),
-      answerVisualHtml: createAnswerVisualHtml(questionBank[0].answer),
-      answer: questionBank[0].answer
+      visualHtml: buildQuestionVisual(firstQuestion),
+      answerVisualHtml: createAnswerVisualHtml(firstQuestion.answer),
+      answer: firstQuestion.answer
     },
     command: null,
     buzzer: {
@@ -6681,7 +6707,15 @@ async function createSession(teamOne, teamTwo, forceNew = false) {
     }
   });
 
-  attachSessionListeners(sessionId);
+  applyGroupPlan(plan);
+  localStorage.setItem("activeGroupQuestion", "1");
+  groupProgressOwner = owner;
+  if(owner) {
+    const previousId = localStorage.getItem("activeFirebaseSessionId");
+    if(previousId) localStorage.removeItem("zamnPhotosSessionOwner:" + previousId);
+    localStorage.setItem("zamnPhotosSessionOwner:" + newSessionId, owner);
+  }
+  attachSessionListeners(newSessionId);
 
   setTimeout(() => {
     if(typeof window.updateReturnSessionButton === "function"){
@@ -6717,7 +6751,9 @@ async function restoreSession(savedId){
   const data = snapshot.val() || {};
   const state = data.state || {};
 
-  currentQuestion = Math.min(Math.max(1, Number(state.totalQuestions) || questionBank.length), Math.max(1, Number(state.question) || 1));
+  applyGroupPlan(state);
+  groupProgressOwner = localStorage.getItem("zamnPhotosSessionOwner:" + savedId);
+  if(groupProgressOwner) await refreshPhotosProgress().catch(() => {});
   localStorage.setItem("activeGroupQuestion", String(currentQuestion));
 
   const onlineNow = heartbeatIsRecent(data.lastHostHeartbeat);

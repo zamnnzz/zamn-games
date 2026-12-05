@@ -240,6 +240,8 @@ body { background:radial-gradient(ellipse at 50% 35%,#103672 0%,#050e25 55%,#010
   
   <script src="questions.js"></script>
 <script src="script.js"></script>
+<script src="/js/zamn-question-progress.js?v=1"></script>
+<script src="account-progress.js?v=2"></script>
   <script>
    
         const game = window.FEUD_QUESTIONS;
@@ -342,7 +344,13 @@ function renderBoard(){
 
         grid.appendChild(slot);
     });
-    document.getElementById('qArea').innerText = saved.completed || saved.show ? currentQuestion().q : '';
+    renderSavedQuestion(saved);
+}
+
+function renderSavedQuestion(saved) {
+    const question = currentQuestion();
+    document.getElementById('qArea').innerText = saved.completed || saved.show ? question.q : '';
+    if (Object.values(saved.revealed || {}).some(Boolean)) FeudProgress.markAnswerOpened(question.q);
 }
 
         function reveal() {
@@ -465,10 +473,17 @@ async function prepareGame() {
         button.disabled = false;
         return;
     }
-    const selectedQuestions = FeudRules.pickQuestions(game.length,count);
     try {
+        const remaining = await FeudProgress.remaining(game);
+        if (!remaining.length) {
+            currentScreen = 'menu';
+            error.textContent = 'خلصت كل أسئلة فاميلي فيود في حسابك.';
+            return;
+        }
+        const roundCount = Math.min(count, remaining.length);
+        const selectedQuestions = FeudRules.pickQuestions(remaining.length, roundCount).map(index => remaining[index]);
         await db.ref('games/' + session).update({
-            settings: { teamNames: names, questionCount:count },
+            settings: { teamNames: names, questionCount:roundCount },
             questionOrder:selectedQuestions,
             lifecycle: { started:false, time:Date.now() },
             state: { index:0, show:false },
@@ -490,7 +505,9 @@ async function prepareGame() {
         openSettings();
     } catch (e) {
         currentScreen = 'menu';
-        error.textContent = 'تعذر تجهيز اللعبة، حاول مرة ثانية';
+        error.textContent = e.code === 'progress_unavailable'
+            ? 'تعذّر تحميل تقدّمك. حاول مرة ثانية.'
+            : 'تعذر تجهيز اللعبة، حاول مرة ثانية';
     } finally {
         button.disabled = false;
     }
@@ -584,7 +601,7 @@ db.ref('games/' + session + '/rounds').on('value', snap => {
     document.querySelectorAll('.answer-slot').forEach((slot,i) => {
         slot.classList.toggle('open', !!(saved.completed || saved.revealed?.[i]));
     });
-    document.getElementById('qArea').innerText = saved.completed || saved.show ? currentQuestion().q : '';
+    renderSavedQuestion(saved);
 });
 db.ref('games/' + session + '/questionOrder').on('value', snap => {
     const saved = snap.val();

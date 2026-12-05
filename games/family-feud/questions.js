@@ -1,5 +1,5 @@
 // Question bank shared by the display and host.
-window.FEUD_QUESTIONS = [
+const feudQuestions = [
   {
     "q": "أشياء تجدها في المطبخ",
     "a": [
@@ -3909,3 +3909,6 @@ window.FEUD_QUESTIONS = [
     ]
   }
 ];
+
+if (typeof module === 'object' && module.exports) module.exports = feudQuestions;
+else window.FEUD_QUESTIONS = feudQuestions;
