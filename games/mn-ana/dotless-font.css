@@ -1,0 +1,19 @@
+@font-face {
+  font-family: "Gulzar";
+  src: url("./fonts/Gulzar-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+#freeView #freeText.free,
+#questionText.round1-handwriting {
+  font-family: "Gulzar", serif !important;
+  font-weight: 400 !important;
+  font-size: clamp(33px, 3.4vw, 52px) !important;
+  line-height: 1.85 !important;
+  word-spacing: .28em;
+  text-wrap: balance;
+  -webkit-text-stroke: .022em currentColor;
+  letter-spacing: 0 !important;
+}

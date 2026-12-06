@@ -265,6 +265,12 @@ input::placeholder{
 
 
 .question-count-card{text-align:center}
+.question-progress-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:14px 0}
+.question-progress-item{display:grid;align-content:start;gap:5px;padding:8px;border:1px solid currentColor;border-radius:12px}
+.question-progress-item span{font-size:.88em}
+.question-progress-item button,#progressRetry{font:inherit;color:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;padding:6px}
+.question-progress-item button[hidden],#progressRetry[hidden],.question-count-btn[hidden]{display:none}
+.question-count-btn:disabled,#startBtn:disabled{opacity:.5;cursor:default}
 .round-count-note{
   margin:4px 0 14px;
   font-size:15px;
@@ -344,16 +350,24 @@ input::placeholder{
   <section class="card question-count-card">
     <h2>• اختر عدد الأسئلة</h2>
     <div class="round-count-note">عدد الجولات: <strong>3</strong></div>
-    <div class="question-count-options" role="radiogroup" aria-label="عدد الأسئلة في كل جولة">
+    <div class="question-progress-list" id="questionProgress">
+      <div class="question-progress-item" data-round="1"><strong>بدون نقاط</strong><span>جاري تحميل المتبقي…</span><button type="button" hidden>خلصت أسئلة الفقرة. اضغط عشان تعيد لعبها</button></div>
+      <div class="question-progress-item" data-round="2"><strong>من أنا؟</strong><span>جاري تحميل المتبقي…</span><button type="button" hidden>خلصت أسئلة الفقرة. اضغط عشان تعيد لعبها</button></div>
+      <div class="question-progress-item" data-round="3"><strong>من القائل؟</strong><span>جاري تحميل المتبقي…</span><button type="button" hidden>خلصت أسئلة الفقرة. اضغط عشان تعيد لعبها</button></div>
+    </div>
+    <p id="progressStatus" role="status"></p>
+    <button type="button" id="progressRetry" hidden>إعادة محاولة تحميل التقدّم</button>
+    <div class="question-count-options" role="group" aria-label="عدد الأسئلة في كل جولة">
       <button type="button" class="question-count-btn" data-count="3">3</button>
       <button type="button" class="question-count-btn active" data-count="5">5</button>
       <button type="button" class="question-count-btn" data-count="7">7</button>
       <button type="button" class="question-count-btn" data-count="10">10</button>
+      <button type="button" class="question-count-btn" id="extraCount" hidden></button>
     </div>
     <div class="question-count-hint">العدد المختار يطبق على كل جولة</div>
   </section>
 
-  <button id="startBtn" class="start">ابدأ الجولة!</button>
+  <button id="startBtn" class="start" disabled>ابدأ الجولة!</button>
   <a class="exit-btn" href="https://zamn-games.vercel.app/" target="_self">خروج</a>
   <div id="status" class="status">جاري الاتصال…</div>
 </main>
@@ -388,6 +402,9 @@ input::placeholder{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script src="./firebase-config.js"></script>
+<script src="/js/zamn-question-progress.js?v=replay-1"></script>
+<script src="./questions.js?v=90-1"></script>
+<script src="./account-progress.js?v=90-1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
@@ -405,13 +422,76 @@ const t2 = document.getElementById("team2");
 const firstTimer = document.getElementById("firstTimer");
 const secondTimer = document.getElementById("secondTimer");
 const questionCountButtons=[...document.querySelectorAll(".question-count-btn")];
+const progressItems=[...document.querySelectorAll("#questionProgress [data-round]")];
+const progressStatus=document.getElementById("progressStatus");
+const progressRetry=document.getElementById("progressRetry");
+const startButton=document.getElementById("startBtn");
+const extraCount=document.getElementById("extraCount");
+const progress=window.MnAnaProgress;
+let available=null;
+let progressBusy=false;
+let creating=false;
 let questionsPerRound=5;
+
+function updateQuestionPicker(){
+  const max=available ? Math.min(10,...Object.values(available).map(items=>items.length)) : 0;
+  const canEdit=Boolean(available) && !progressBusy && !creating;
+  extraCount.hidden=max===0 || [3,5,7,10].includes(max);
+  extraCount.dataset.count=max;
+  extraCount.textContent=max;
+  for(const button of questionCountButtons){
+    button.disabled=!canEdit || Number(button.dataset.count)>max;
+    button.classList.toggle("active",!button.hidden && Number(button.dataset.count)===questionsPerRound);
+    button.setAttribute("aria-pressed",String(button.classList.contains("active")));
+  }
+  for(const row of progressItems){
+    const remaining=available?.[row.dataset.round]?.length;
+    const reset=row.querySelector("button");
+    row.querySelector("span").textContent=remaining===undefined
+      ? "المتبقي غير متاح"
+      : `المتبقي ${remaining} من ${window.MnAnaRounds[row.dataset.round].length}`;
+    reset.hidden=remaining!==0;
+    reset.disabled=!canEdit;
+  }
+  startButton.disabled=!canEdit || questionsPerRound>max || max===0;
+}
+function setAvailable(pool){
+  available=pool;
+  const max=Math.min(10,...Object.values(pool).map(items=>items.length));
+  questionsPerRound=Math.min(questionsPerRound,max) || Math.min(5,max) || 5;
+}
+async function refreshProgress(resetRound){
+  if(progressBusy || creating) return;
+  progressBusy=true;
+  progressStatus.textContent="";
+  progressRetry.hidden=true;
+  updateQuestionPicker();
+  try{
+    setAvailable(await (resetRound ? progress.reset(resetRound) : progress.load()));
+    if(resetRound && available[resetRound].length===0){
+      progressStatus.textContent="تعذّرت إعادة أسئلة الفقرة. حدّث التقدّم وحاول مرة ثانية.";
+      progressRetry.hidden=false;
+    }
+  }catch{
+    available=null;
+    progressStatus.textContent="تعذّر تحميل تقدّم اللعبة.";
+    progressRetry.hidden=false;
+  }finally{
+    progressBusy=false;
+    updateQuestionPicker();
+  }
+}
 questionCountButtons.forEach(btn=>{
   btn.addEventListener("click",()=>{
-    questionsPerRound=Number(btn.dataset.count||5);
-    questionCountButtons.forEach(b=>b.classList.toggle("active",b===btn));
+    questionsPerRound=Number(btn.dataset.count);
+    updateQuestionPicker();
   });
 });
+for(const row of progressItems){
+  row.querySelector("button").addEventListener("click",()=>refreshProgress(row.dataset.round));
+}
+progressRetry.addEventListener("click",()=>refreshProgress());
+refreshProgress();
 const status = document.getElementById("status");
 const overlay = document.getElementById("connectOverlay");
 const hostStep = document.getElementById("hostStep");
@@ -455,7 +535,8 @@ window.copyGameLink=async(id,btn)=>{
 
 let stopHostWatch = null;
 
-document.getElementById("startBtn").addEventListener("click", async () => {
+startButton.addEventListener("click", async () => {
+  if(startButton.disabled) return;
   const team1Name = t1.value.trim();
   const team2Name = t2.value.trim();
 
@@ -475,12 +556,34 @@ document.getElementById("startBtn").addEventListener("click", async () => {
   const ft = Math.max(1, Number(firstTimer.value || 5));
   const st = Math.max(1, Number(secondTimer.value || 10));
 
+  creating=true;
+  updateQuestionPicker();
   status.textContent = "جاري تجهيز الاتصال…";
 
+  try{
+    const requested=questionsPerRound;
+    setAvailable(await progress.load());
+    if(Object.values(available).some(items=>items.length<requested)){
+      status.textContent = "تغيّر عدد الأسئلة المتبقية. راجع العدد قبل بدء الجولة.";
+      creating=false;
+      updateQuestionPicker();
+      return;
+    }
+    await createRoom(team1Name,team2Name,ft,st,progress.select(available,requested));
+  }catch(e){
+    console.error("Game setup failed",e);
+    status.textContent = "تعذّر تجهيز اللعبة. حاول مرة ثانية.";
+    creating=false;
+    updateQuestionPicker();
+  }
+});
+
+async function createRoom(team1Name,team2Name,ft,st,questionOrder){
   // Session جديد لكل بداية لعبة، يمنع الاتصال القديم من تفعيل الانتقال.
   const sessionId =
     (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
+  progress.rememberRoom(sessionId);
   gameSessionId=sessionId;
   const sessionPath=`mn_ana_sessions/${sessionId}`;
   gameRef=ref(db,sessionPath);
@@ -503,6 +606,7 @@ document.getElementById("startBtn").addEventListener("click", async () => {
   document.getElementById("buzzerUrlHint").textContent = buzzerUrl;
 
   await set(gameRef, {
+    questionOrder,
     teams: {
       1: { name: team1Name, score: 0, x2Used: false, x2Active: false, delete2Used: false },
       2: { name: team2Name, score: 0, x2Used: false, x2Active: false, delete2Used: false }
@@ -651,7 +755,7 @@ document.getElementById("startBtn").addEventListener("click", async () => {
       console.error("Host polling error", e);
     }
   }, 1000);
-});
+}
 
 
 </script>

@@ -5,6 +5,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>من أنا؟ — المقدم</title>
+<link rel="stylesheet" href="./dotless-font.css?v=3">
 <style>
 :root{
   --ink:#18384c; --bg:#f1f7e3; --dot:#dbe9c8; --panel:#e9f8cf;
@@ -684,16 +685,11 @@ body[data-round="1"] #hostAnswer{
 
 /* خط الجولة الأولى في الهوست - نفس خط اللعبة */
 #questionText.round1-handwriting{
-  font-family:"ShekariRound1",serif!important;
   color:#000!important;
   -webkit-text-fill-color:#000!important;
   opacity:1!important;
   filter:none!important;
   text-shadow:none!important;
-  font-weight:600!important;
-  font-size:clamp(29px,2.55vw,43px)!important;
-  line-height:2.05!important;
-  letter-spacing:0!important;
 }
 
 
@@ -755,20 +751,6 @@ body[data-round="1"] #hostAnswer{
   border:0!important;
   min-height:0!important;
   box-shadow:none!important;
-}
-
-
-@font-face{
-  font-family:"ShekariRound1";
-  src:url("shekari (1).ttf") format("truetype");
-  font-style:normal;
-  font-weight:400 900;
-  font-display:swap;
-}
-
-
-#questionText.round1-handwriting{
-  font-family:"ShekariRound1",serif!important;
 }
 
 </style>
@@ -922,6 +904,7 @@ body[data-round="1"] #hostAnswer{
 <div id="inappToast" class="inapp-toast"></div>
 
 <script src="./firebase-config.js"></script>
+<script src="./questions.js?v=90-1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getDatabase, ref, set, update, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
@@ -980,44 +963,7 @@ if(hostSession){
   document.body.innerHTML='<div style="font-family:system-ui;text-align:center;padding:50px"><h2>رابط الجلسة غير صالح</h2></div>';
 }
 
-const rounds={
-  1:[
-    {q:"من عرف قدر نفسه، عرف متى يتقدم ومتى يتراجع.",a:"من عرف قدر نفسه، عرف متى يتقدم ومتى يتراجع.",points:1},
-    {q:"من أكثر الكلام، كثرت زلاته وإن ظن أنه يحسن الحديث.",a:"من أكثر الكلام، كثرت زلاته وإن ظن أنه يحسن الحديث.",points:2},
-    {q:"قد يخسر الإنسان الكثير حين يصر على كسب جدال لا يستحق.",a:"قد يخسر الإنسان الكثير حين يصر على كسب جدال لا يستحق.",points:3},
-    {q:"من اعتاد الراحة طويلًا، ثقل عليه كل طريق يحتاج إلى صبر.",a:"من اعتاد الراحة طويلًا، ثقل عليه كل طريق يحتاج إلى صبر.",points:4},
-    {q:"ليس كل تأخير خسارة، فقد يكون بعض الانتظار بداية للنجاة.",a:"ليس كل تأخير خسارة، فقد يكون بعض الانتظار بداية للنجاة.",points:5},
-    {q:"من جعل غضبه يقوده، ندم حين يعود إليه عقله.",a:"من جعل غضبه يقوده، ندم حين يعود إليه عقله.",points:6},
-    {q:"قد يكون أقرب الناس إليك أقلهم معرفة بما يدور في داخلك.",a:"قد يكون أقرب الناس إليك أقلهم معرفة بما يدور في داخلك.",points:7},
-    {q:"من طلب احترام الناس قبل أن يحترم نفسه، أتعبه انتظارهم.",a:"من طلب احترام الناس قبل أن يحترم نفسه، أتعبه انتظارهم.",points:8},
-    {q:"ليس كل صمت ضعفًا، فبعض الصمت أبلغ من كثير من الردود.",a:"ليس كل صمت ضعفًا، فبعض الصمت أبلغ من كثير من الردود.",points:9},
-    {q:"من خاف الخطأ في كل خطوة، بقي مكانه وهو يظن أنه حذر",a:"من خاف الخطأ في كل خطوة، بقي مكانه وهو يظن أنه حذر",points:10}
-  ],
-  2:[
-    {q:"من أنا؟",a:"النهر",person:"النهر",clues:["أبدأ من مكان، وغالبًا أنتهي في مكان مختلف تمامًا.", "كثير من المدن والحضارات قامت حولي.", "أحيانًا أكون هادئ، وأحيانًا أسبب فيضانات قوية.", "أجري لمسافات طويلة، وغالبًا تكون نهايتي في بحر أو محيط."],points:4},
-    {q:"من أنا؟",a:"الذهب",person:"الذهب",clues:["الناس عرفوا قيمتي من آلاف السنين.", "دخلت في التجارة والهدايا وحتى خزائن الملوك.", "ما أصدأ بسهولة مثل كثير من المعادن.", "لوني معروف، وغالبًا تشوفني في المجوهرات."],points:4},
-    {q:"من أنا؟",a:"الرياح",person:"الرياح",clues:["ما تقدر تشوفني، لكن تقدر تعرف إني موجود.", "أقدر أحرك أشياء أكبر مني بكثير.", "أحيانًا أكون خفيف ولطيف، وأحيانًا أتحول لشيء مخيف.", "أكثر شيء يفضح وجودي هو حركة الأشجار."],points:4},
-    {q:"من أنا؟",a:"بصمة الإصبع",person:"بصمة الإصبع",clues:["أقدر أكشف هوية شخص حتى لو ما قال اسمه.", "ما أحتاج إلا لمسة عشان أترك أثر.", "أختلف من شخص لشخص بشكل كبير.", "تستخدم كثير في التحقيقات والتعرف على الأشخاص."],points:4},
-    {q:"من أنا؟",a:"النار",person:"النار",clues:["عرفني الإنسان من زمان جدًا.", "كنت وسيلة للدفء والطبخ والحماية.", "لو خرجت عن السيطرة أقدر أسبب كارثة.", "أحتاج وقود، وأعطي حرارة وضوء."],points:4},
-    {q:"من أنا؟",a:"المرآة",person:"المرآة",clues:["ما عندي ذاكرة، ومع ذلك أعرض لك اللي أمامي فورًا.", "أتعامل مع الضوء أكثر مما أتعامل مع الأشياء نفسها.", "أظهر لك صورة مألوفة، لكن ترتيبها الجانبي مو مثل الواقع.", "وجودي يعتمد على سطح يعكس الضوء بشكل منتظم."],points:4},
-    {q:"من أنا؟",a:"البوصلة",person:"البوصلة",clues:["كنت من أهم الأدوات للمسافرين والبحارة.", "ما أقول لك وين أنت بالضبط، لكن أساعدك تعرف الاتجاه.", "شغلي مرتبط بالمغناطيسية.", "أشهر شيء فيني إن إبرتي تدلك على الشمال."],points:4},
-    {q:"من أنا؟",a:"الجاذبية",person:"الجاذبية",clues:["ما لها شكل، لكن تأثيرها يحدد حركة أشياء ضخمة جدًا.", "كل ما زادت الكتلة، زاد تأثيري.", "أنا سبب في بقاء أجرام كثيرة ضمن مداراتها.", "على سطح الأرض، أنا السبب في اتجاه سقوط الأجسام للأسفل."],points:4},
-    {q:"من أنا؟",a:"الساعة",person:"الساعة",clues:["مهمتي مرتبطة بقياس شيء يستمر حتى لو توقفت أنا.", "كنت قديمًا أعتمد على الشمس قبل ما أصير ميكانيكية وإلكترونية.", "بعض أنواعي تقيس أكثر من مجرد الساعات والدقائق.", "أقسم اليوم إلى وحدات يعرفها الجميع تقريبًا."],points:4},
-    {q:"من أنا؟",a:"الذاكرة",person:"الذاكرة",clues:["أحتفظ بأشياء صارت لك بدون ورق ولا صور.", "أحيانًا أكون دقيقة، وأحيانًا أغيّر بعض التفاصيل.", "ريحة أو أغنية ممكن ترجعني لك فجأة.", "بدونّي ما تعرف تتذكر أسماء الناس أو مواقف حياتك"],points:4}
-  ],
-  3:[
-    {q:"«لا إله إلا أنت سبحانك إني كنت من الظالمين»",a:"يونس عليه السلام",choices:["موسى عليه السلام", "يونس عليه السلام", "أيوب عليه السلام", "نوح عليه السلام"],points:8},
-    {q:"«الخيل والليل والبيداء تعرفني\nوالسيف والرمح والقرطاس والقلم»",a:"المتنبي",choices:["عنترة بن شداد", "أبو تمام", "المتنبي", "أبو فراس الحمداني"],points:8},
-    {q:"«أنا الذي نظر الأعمى إلى أدبي\nوأسمعت كلماتي من به صمم»",a:"المتنبي",choices:["أبو تمام", "المتنبي", "عنترة بن شداد", "أبو فراس الحمداني"],points:8},
-    {q:"«إذا كنت قد رأيت أبعد من غيري، فذلك لأني وقفت على أكتاف العمالقة»",a:"إسحاق نيوتن",choices:["غاليليو", "إسحاق نيوتن", "ألبرت أينشتاين", "يوهانس كبلر"],points:8},
-    {q:"«الذكاء الاصطناعي سيكون إما أفضل شيء أو أسوأ شيء يحدث للبشرية»",a:"ستيفن هوكينغ",choices:["إيلون ماسك", "ستيف جوبز", "ستيفن هوكينغ", "بيل غيتس"],points:8},
-    {q:"«الحياة مثل ركوب الدراجة، لكي تحافظ على توازنك يجب أن تظل متحركًا»",a:"ألبرت أينشتاين",choices:["إسحاق نيوتن", "ألبرت أينشتاين", "نيكولا تسلا", "ستيفن هوكينغ"],points:8},
-    {q:"«نحن لا نستسلم، ننتصر أو نموت»",a:"عمر المختار",choices:["صلاح الدين الأيوبي", "عمر المختار", "عبدالقادر الجزائري", "يوسف بن تاشفين"],points:8},
-    {q:"«يا بُنَيَّ اركب معنا ولا تكن مع الكافرين»",a:"نوح عليه السلام",choices:["إبراهيم عليه السلام", "نوح عليه السلام", "يعقوب عليه السلام", "موسى عليه السلام"],points:8},
-    {q:"«وما في بدني موضع شبر إلا وفيه ضربة بسيف، أو رمية بسهم، أو طعنة برمح، وها أنا ذا أموت على فراشي حتف أنفي…»",a:"خالد بن الوليد",choices:["عمرو بن العاص", "خالد بن الوليد", "سعد بن أبي وقاص", "الزبير بن العوام"],points:8},
-    {q:"«ومن لم يذق مُرَّ التعلُّم ساعةً\nتجرّع ذُلَّ الجهل طول حياته»",a:"الإمام الشافعي",choices:["الإمام الشافعي", "المتنبي", "أبو تمام", "الإمام أحمد بن حنبل"],points:8}
-  ]
-};
+const rounds = window.MnAnaRounds;
 
 let state=null;
 let displaySync=null;
@@ -1060,7 +1006,20 @@ onValue(ref(db,`${sessionPath}/display`),snap=>{
 function teamData(n){return state?.teams?.[n]||state?.teams?.[String(n)]||{}}
 function roundQuestionLimit(r){
   const requested=Number(state?.settings?.questionsPerRound||10);
-  return Math.max(1,Math.min(requested,rounds[r]?.length||requested));
+  return Math.max(1,Math.min(requested,state?.questionOrder?.[r]?.length || rounds[r]?.length || requested));
+}
+
+function roundQuestion(round,index){
+  const order=state?.questionOrder?.[round];
+  if(!Array.isArray(order)) return rounds[round][index];
+  const item=rounds[round].find(question=>question.id===order[index]);
+  return round===1 && item ? {...item,points:index+1} : item;
+}
+
+function completedQuestionUpdate(round,index){
+  const id=state?.questionOrder?.[round]?.[index];
+  if(!id || !rounds[round]?.some(question=>question.id===id)) return {};
+  return {[`completedQuestions/${id}`]:true};
 }
 
 
@@ -1309,7 +1268,8 @@ window.startGameNow=async()=>{
   if(startingGameNow || state?.gameStarted) return;
   startingGameNow=true;
 
-  const item=rounds[1][0];
+  const item=roundQuestion(1,0);
+  if(!item){ startingGameNow=false; return; }
   const historyKey="r1_q0";
   const historical=state?.history?.[historyKey]||null;
 
@@ -1413,7 +1373,8 @@ window.nextQuestion=async()=>{
     return;
   }
 
-  const item=rounds[r][idx];
+  const item=roundQuestion(r,idx);
+  if(!item) return;
   const historyKey=`r${r}_q${idx}`;
   const historical=state?.history?.[historyKey]||null;
 
@@ -1459,7 +1420,8 @@ window.startNextSection=async()=>{
   const nextRound=Number(gate.nextRound||0);
   if(!gate.active || nextRound<2 || nextRound>3) return;
 
-  const item=rounds[nextRound][0];
+  const item=roundQuestion(nextRound,0);
+  if(!item) return;
   const historyKey=`r${nextRound}_q0`;
   const historical=state?.history?.[historyKey]||null;
 
@@ -1505,11 +1467,15 @@ window.startNextSection=async()=>{
   });
 };
 
-window.showAnswerOnGame=()=>update(ref(db,`${sessionPath}/question`),{revealed:true});
-window.hideAnswerOnGame=()=>update(ref(db,`${sessionPath}/question`),{revealed:false});
-window.toggleAnswerOnGame=()=>update(ref(db,`${sessionPath}/question`),{
-  revealed:!state?.question?.revealed
-});
+function setAnswerVisibility(revealed){
+  const completion=revealed
+    ? completedQuestionUpdate(Number(state?.round),Number(state?.qIndex))
+    : {};
+  return update(gameRef,{"question/revealed":revealed,...completion});
+}
+window.showAnswerOnGame=()=>setAnswerVisibility(true);
+window.hideAnswerOnGame=()=>setAnswerVisibility(false);
+window.toggleAnswerOnGame=()=>setAnswerVisibility(!state?.question?.revealed);
 
 window.showChoicesOnGame=()=>update(ref(db,`${sessionPath}/question`),{choicesVisible:true});
 window.hideChoicesOnGame=()=>update(ref(db,`${sessionPath}/question`),{choicesVisible:false});
@@ -1638,6 +1604,7 @@ window.resolveQuestionAndNext=async(answeringTeam)=>{
 
     await update(gameRef,{
       [`history/${historyKey}`]:record,
+      ...completedQuestionUpdate(Number(state.round),Number(state.qIndex)),
       "question/answeredBy":record.answeredBy,
       "question/answeredByName":record.answeredByName,
       "question/answeredTeam":record.answeredTeam,
@@ -1667,7 +1634,8 @@ window.previousQuestion=async()=>{
     idx=roundQuestionLimit(r)-1;
   }
 
-  const item=rounds[r][idx];
+  const item=roundQuestion(r,idx);
+  if(!item) return;
   const historyKey=`r${r}_q${idx}`;
   const historical=state?.history?.[historyKey]||null;
 
@@ -1744,7 +1712,8 @@ window.advanceQuestion=async()=>{
     return;
   }
 
-  const item=rounds[r][idx];
+  const item=roundQuestion(r,idx);
+  if(!item) return;
   const historyKey=`r${r}_q${idx}`;
   const historical=state?.history?.[historyKey]||null;
 

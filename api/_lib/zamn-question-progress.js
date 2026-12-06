@@ -9,12 +9,17 @@ const millionQuestions = new Set(require('../../games/million/questions.js').map
 const { eyeRounds, voiceRounds, mouthRounds } = require('../../khmn/play/questions.js');
 const guessQuestions = new Set([...eyeRounds, ...voiceRounds, ...mouthRounds].map(({ id }) => id));
 const zoomQuestions = new Set(require('../../z/catalog.js').map(({ id }) => id));
+const mnAnaRounds = require('../../games/mn-ana/questions.js');
+const mnAnaCategories = Object.fromEntries(Object.entries(mnAnaRounds)
+  .map(([round, items]) => [round, new Set(items.map(({ id }) => id))]));
+const mnAnaQuestions = new Set(Object.values(mnAnaRounds).flat().map(({ id }) => id));
 const modes = {
   'family-feud-progress': { store: 'familyFeudSeenQuestions', scope: 'family-feud-progress:', questions: known },
   'photos-progress': { store: 'photosSeenAnswers', scope: 'photos-progress:', questions: photoQuestions },
   'million-progress': { store: 'millionResolvedQuestions', scope: 'million-progress:', questions: millionQuestions },
   'guess-person-progress': { store: 'guessPersonResolvedQuestions', scope: 'guess-person-progress:', questions: guessQuestions },
-  'zoom-progress': { store: 'zoomRevealedImages', scope: 'zoom-progress:', questions: zoomQuestions }
+  'zoom-progress': { store: 'zoomRevealedImages', scope: 'zoom-progress:', questions: zoomQuestions },
+  'mn-ana-progress': { store: 'mnAnaCompletedQuestions', scope: 'mn-ana-progress:', questions: mnAnaQuestions }
 };
 
 
@@ -59,8 +64,10 @@ async function questionProgress(db, id, action, owner, questions, options = {}) 
     return reply(422, { ok: false, error: 'invalid_revision' });
   }
   if (reset !== undefined) {
-    const target = action === 'guess-person-progress'
-      ? (typeof reset === 'string' && Object.hasOwn(guessCategories, reset) ? guessCategories[reset] : null)
+    const categories = action === 'guess-person-progress' ? guessCategories
+      : action === 'mn-ana-progress' ? mnAnaCategories : null;
+    const target = categories
+      ? (typeof reset === 'string' && Object.hasOwn(categories, reset) ? categories[reset] : null)
       : (reset === 'all' ? known : null);
     if (!target || questions !== undefined) return reply(422, { ok: false, error: 'invalid_reset' });
     const update = await ref.transaction(value => {

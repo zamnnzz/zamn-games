@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>من أنا؟</title>
+<link rel="stylesheet" href="./dotless-font.css?v=3">
 <style>
 :root{
   --navy:#18384c;
@@ -659,51 +660,16 @@ body{
 
 
 
-/* فقرة بدون نقاط فقط: خط عربي يدوي أحادي اللون وأسود */
+/* نص فقرة بدون نقاط */
 #freeView #freeText.free{
-  font-family:"ShekariRound1",serif!important;
-  color:rgb(0,0,0)!important;
-  -webkit-text-fill-color:rgb(0,0,0)!important;
-  caret-color:rgb(0,0,0)!important;
-  opacity:1!important;
-  filter:none!important;
-  text-shadow:none!important;
-  -webkit-text-stroke:0!important;
-  background-clip:border-box!important;
-  -webkit-background-clip:border-box!important;
-  font-weight:700!important;
-  font-size:clamp(30px,2.7vw,45px)!important;
-  line-height:1.65!important;
-}
-
-
-/* ضبط خط فقرة بدون نقاط ليطابق المرجع */
-#freeView #freeText.free{
-  font-family:"ShekariRound1",serif!important;
   color:#000!important;
   -webkit-text-fill-color:#000!important;
+  caret-color:#000!important;
   opacity:1!important;
   filter:none!important;
   text-shadow:none!important;
-  font-weight:600!important;
-  font-size:clamp(29px,2.55vw,43px)!important;
-  line-height:2.05!important;
-  letter-spacing:0!important;
-}
-
-
-
-@font-face{
-  font-family:"ShekariRound1";
-  src:url("shekari (1).ttf") format("truetype");
-  font-style:normal;
-  font-weight:400 900;
-  font-display:swap;
-}
-
-
-#freeView #freeText.free{
-  font-family:"ShekariRound1",serif!important;
+  background-clip:border-box!important;
+  -webkit-background-clip:border-box!important;
 }
 
 </style>
@@ -884,6 +850,9 @@ body{
 </div>
 
 <script src="./firebase-config.js"></script>
+<script src="/js/zamn-question-progress.js?v=replay-1"></script>
+<script src="./questions.js?v=90-1"></script>
+<script src="./account-progress.js?v=90-1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {getDatabase, ref, onValue, set, update} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
@@ -891,6 +860,7 @@ import {getDatabase, ref, onValue, set, update} from "https://www.gstatic.com/fi
 const app=initializeApp(window.firebaseConfig);
 const db=getDatabase(app);
 const gameSessionId=new URLSearchParams(location.search).get("session")||"";
+const recordProgress=window.MnAnaProgress.trackRoom(gameSessionId);
 const sessionPath=gameSessionId?`mn_ana_sessions/${gameSessionId}`:"";
 const gameRef=ref(db,sessionPath||"mn_ana_invalid_session");
 
@@ -973,6 +943,7 @@ onValue(gameRef,snap=>{
   try{
   const s=snap.val();
   latestState=s;
+  recordProgress(s);
 
   // عند تحديث الصفحة أثناء لعبة جارية: ارجع مباشرة لنفس الحالة بدون أي أنميشن.
   if(isPageReload && !refreshStateRestored && s.gameStarted && !s.gameFinished){
