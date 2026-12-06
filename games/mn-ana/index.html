@@ -356,6 +356,7 @@ input::placeholder{
       <div class="question-progress-item" data-round="3"><strong>من القائل؟</strong><span>جاري تحميل المتبقي…</span><button type="button" hidden>خلصت أسئلة الفقرة. اضغط عشان تعيد لعبها</button></div>
     </div>
     <p id="progressStatus" role="status"></p>
+    <a id="purchaseAccessLink" href="/mnana" target="_top" hidden>ارجع لصفحة اللعبة للشراء أو التفعيل</a>
     <button type="button" id="progressRetry" hidden>إعادة محاولة تحميل التقدّم</button>
     <div class="question-count-options" role="group" aria-label="عدد الأسئلة في كل جولة">
       <button type="button" class="question-count-btn" data-count="3">3</button>
@@ -402,9 +403,9 @@ input::placeholder{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script src="./firebase-config.js"></script>
-<script src="/js/zamn-question-progress.js?v=replay-1"></script>
+<script src="/js/zamn-question-progress.js?v=mn-access-1"></script>
 <script src="./questions.js?v=90-1"></script>
-<script src="./account-progress.js?v=90-1"></script>
+<script src="./account-progress.js?v=mn-access-1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
@@ -425,6 +426,7 @@ const questionCountButtons=[...document.querySelectorAll(".question-count-btn")]
 const progressItems=[...document.querySelectorAll("#questionProgress [data-round]")];
 const progressStatus=document.getElementById("progressStatus");
 const progressRetry=document.getElementById("progressRetry");
+const purchaseAccessLink=document.getElementById("purchaseAccessLink");
 const startButton=document.getElementById("startBtn");
 const extraCount=document.getElementById("extraCount");
 const progress=window.MnAnaProgress;
@@ -460,11 +462,24 @@ function setAvailable(pool){
   const max=Math.min(10,...Object.values(pool).map(items=>items.length));
   questionsPerRound=Math.min(questionsPerRound,max) || Math.min(5,max) || 5;
 }
+function showProgressError(error){
+  available=null;
+  if(error.code==="play_access_required"){
+    progressStatus.textContent="سجّل الدخول بحساب يملك اللعبة، أو اشترها أو فعّلها بالرمز.";
+    purchaseAccessLink.hidden=false;
+    progressRetry.hidden=true;
+    if(window.top===window) location.replace("/mnana");
+    return;
+  }
+  progressStatus.textContent="تعذّر تحميل تقدّم اللعبة.";
+  progressRetry.hidden=false;
+}
 async function refreshProgress(resetRound){
   if(progressBusy || creating) return;
   progressBusy=true;
   progressStatus.textContent="";
   progressRetry.hidden=true;
+  purchaseAccessLink.hidden=true;
   updateQuestionPicker();
   try{
     setAvailable(await (resetRound ? progress.reset(resetRound) : progress.load()));
@@ -472,10 +487,8 @@ async function refreshProgress(resetRound){
       progressStatus.textContent="تعذّرت إعادة أسئلة الفقرة. حدّث التقدّم وحاول مرة ثانية.";
       progressRetry.hidden=false;
     }
-  }catch{
-    available=null;
-    progressStatus.textContent="تعذّر تحميل تقدّم اللعبة.";
-    progressRetry.hidden=false;
+  }catch(error){
+    showProgressError(error);
   }finally{
     progressBusy=false;
     updateQuestionPicker();
@@ -571,8 +584,13 @@ startButton.addEventListener("click", async () => {
     }
     await createRoom(team1Name,team2Name,ft,st,progress.select(available,requested));
   }catch(e){
-    console.error("Game setup failed",e);
-    status.textContent = "تعذّر تجهيز اللعبة. حاول مرة ثانية.";
+    if(e.code==="play_access_required"){
+      showProgressError(e);
+      status.textContent="";
+    }else{
+      console.error("Game setup failed",e);
+      status.textContent = "تعذّر تجهيز اللعبة. حاول مرة ثانية.";
+    }
     creating=false;
     updateQuestionPicker();
   }

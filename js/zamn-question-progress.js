@@ -1,4 +1,4 @@
-window.createZamnQuestionProgress = function ({ action, prefix }) {
+window.createZamnQuestionProgress = function ({ action, prefix, requireAccess = false }) {
   let account;
   let saving;
 
@@ -11,6 +11,9 @@ window.createZamnQuestionProgress = function ({ action, prefix }) {
       signal: AbortSignal.timeout(8000),
       keepalive
     });
+    if (requireAccess && [401, 403].includes(response.status)) {
+      throw Object.assign(new Error('Game access required'), { code: 'play_access_required' });
+    }
     if (response.status === 401 || response.status === 409) return null;
     if (!response.ok) throw new Error('Progress request failed');
     return response.json();
@@ -75,7 +78,8 @@ window.createZamnQuestionProgress = function ({ action, prefix }) {
       const indices = apply(data, bank);
       flush();
       return indices;
-    } catch {
+    } catch (error) {
+      if (error.code === 'play_access_required') throw error;
       throw Object.assign(new Error('Progress unavailable'), { code: 'progress_unavailable' });
     }
   }

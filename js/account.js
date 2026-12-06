@@ -418,7 +418,7 @@
   });
 
   function startTrial(game){
-    if(!game)return;
+    if(!game || game.trialEnabled===false)return;
     if(localStorage.getItem(game.trialKey)){ message("انتهت التجربة المجانية لهذه اللعبة","error"); return; }
     localStorage.setItem(game.trialKey,"used");
     openPlayer(game,"trial");

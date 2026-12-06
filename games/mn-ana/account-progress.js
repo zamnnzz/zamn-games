@@ -4,7 +4,8 @@
   const bank = questions.map(({ id }) => ({ q: id }));
   const progress = window.createZamnQuestionProgress({
     action: 'mn-ana-progress',
-    prefix: 'zamn-mn-ana-pending:'
+    prefix: 'zamn-mn-ana-pending:',
+    requireAccess: true
   });
   const roomKey = session => 'zamn-mn-ana-room:' + session;
   const grouped = indices => {

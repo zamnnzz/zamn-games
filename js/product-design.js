@@ -163,7 +163,7 @@ window.ZAMN_PRODUCT_DESIGNS = {"horof-bell":{"caption":"تحدّي حروف بي
     offer.hidden = playable || !Number.isFinite(game.priceValue);
     buy.hidden = state !== 'available' || playable || !canBuy;
     play.hidden = !playable;
-    trial.hidden = playable;
+    trial.hidden = playable || game.trialEnabled === false;
     purchaseNote.hidden = !owned && buy.hidden;
     purchaseNote.querySelector('[data-purchase-note]').textContent = owned
       ? 'اللعبة موجودة في مشترياتك'

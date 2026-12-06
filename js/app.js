@@ -259,7 +259,7 @@ function loadProductAssets() {
     });
     productAssetsRequest = Promise.all([
       stylesheetReady,
-      import('/js/product-design.js?v=20261203-product-sections'),
+      import('/js/product-design.js?v=20261206-mn-access'),
       import('/js/family-reviews.js?v=20261203-product-sections')
     ]).catch(error => {
       style.remove();

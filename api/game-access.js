@@ -24,6 +24,14 @@ module.exports=async function(req,res){
   const db=emailDatabase();
   if(!await isCurrentSession(db,session))return reply(res,401,{ok:false,error:'login_required'});
   const emailId=session.id;
+  if(action==='mn-ana-progress'){
+   const {games,storeAvailable}=await readLibrary(db,purchaseDatabase(),emailId);
+   if(!games.includes('mn-ana')){
+    return storeAvailable
+     ? reply(res,403,{ok:false,error:'purchase_required'})
+     : reply(res,503,{ok:false,error:'activation_unavailable'});
+   }
+  }
   if(action==='family-feud-progress'||action==='photos-progress'||action==='million-progress'||action==='guess-person-progress'||action==='zoom-progress'||action==='mn-ana-progress'){
    const {questionProgress}=require('./_lib/zamn-question-progress');
    const result=await questionProgress(db,emailId,action,body.owner,body.questions,{reset:body.reset,revision:body.revision});
