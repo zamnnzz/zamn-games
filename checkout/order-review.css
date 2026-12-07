@@ -9,7 +9,7 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
   box-sizing: border-box;
   position: fixed;
   inset: 0;
-  width: min(442px, calc(100% - 28px));
+  width: min(500px, calc(100% - 28px));
   max-width: none;
   max-height: calc(100dvh - 28px);
   overflow: auto;
@@ -51,8 +51,6 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
 .zamn-review-item > .zamn-review-price { font-size: clamp(1.1rem, 5vw, 1.47rem); }
 .zamn-review-methods { display: grid; justify-items: center; gap: 3px; color: var(--zamn-muted); }
 .zamn-review-methods p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .95rem; }
-.zamn-review-methods ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
-.zamn-review-methods img { display: block; width: clamp(40px, 14vw, 61px); height: 34px; object-fit: cover; }
 .zamn-review-amounts { margin: 0; padding: 0 13px; border: 1px solid var(--zamn-line, #e7def6); border-radius: 12px; color: var(--zamn-muted, #615675); }
 .zamn-review-amounts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-block: 10px; }
 .zamn-review-amounts > .zamn-review-saving { color: #176240; font-weight: 800; }
@@ -71,20 +69,31 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
   .zamn-review-body { padding-block: 10px; }
   .zamn-review-details { gap: 10px; }
   .zamn-review-item { padding-block: 9px; }
-  .zamn-review-methods img { height: 28px; }
   .zamn-order-review .zamn-review-amounts > div { padding-block: 6px; }
   .zamn-review-actions { padding-block: 7px 0; }
   .zamn-review-pay { min-height: 44px; }
 }
 
-.zamn-review-tabby:not([hidden]) {
+.zamn-payment-choices { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.zamn-payment-choices legend { margin-block-end: 8px; padding: 0; font-weight: 900; }
+.zamn-payment-options { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px; }
+.zamn-payment-options:not(:has(.zamn-payment-option-tabby:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
+.zamn-payment-option {
   display: grid;
-  min-height: 44px;
-  place-items: center;
-  border: 1px solid #7960a0;
-  border-radius: 9px;
-  color: inherit;
-  padding: 8px 14px;
-  text-decoration: none;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(5px, 1.5vw, 10px);
+  padding: 10px clamp(6px, 2vw, 12px);
+  min-height: 68px;
+  border: 1px solid #ddd3ed;
+  border-radius: 12px;
+  background: white;
+  cursor: pointer;
 }
-.zamn-review-tabby:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.zamn-payment-option:has(:checked) { border-color: #7046c5; background: #f8f4ff; box-shadow: inset 0 0 0 1px #7046c5; }
+.zamn-payment-option:has(:focus-visible) { outline: 2px solid #5934ae; outline-offset: 2px; }
+.zamn-payment-option input { width: 16px; height: 16px; margin: 0; accent-color: #5934ae; }
+.zamn-payment-copy { min-width: 0; display: grid; justify-items: start; gap: 4px; font-size: clamp(.75rem, 3vw, .92rem); }
+.zamn-payment-copy ul { width: 100%; max-width: 200px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+.zamn-payment-copy img { display: block; width: 100%; height: clamp(17px, 6vw, 24px); object-fit: contain; }
+.zamn-tabby-badge { display: inline-block; padding: 2px 8px 3px; border-radius: 6px; background: #6cff96; color: #111; font: 900 clamp(.82rem, 3.3vw, 1.06rem)/1.1 system-ui, sans-serif; }

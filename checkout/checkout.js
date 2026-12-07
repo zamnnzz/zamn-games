@@ -1,4 +1,4 @@
-import { getItem, formatTotal, renderPriceBreakdown } from '/checkout/order-review.js?v=tabby-preview';
+import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices } from '/checkout/order-review.js?v=payment-choice';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-preview';
 
 (() => {
@@ -108,20 +108,24 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
       if (!returning && params.get('pay') !== '1') {
         const payment = new URL(location.href);
         payment.searchParams.set('pay', '1');
-        continuePayment.href = payment.pathname + payment.search;
+        const container = document.getElementById('payment-methods');
+        container.innerHTML = paymentChoices();
+        const tabby = await tabbyAvailable(product);
+        let selectedProvider;
+        configurePaymentChoices(container.firstElementChild, item, tabby, selected => {
+          selectedProvider = selected;
+          continuePayment.href = selected === 'tabby' ? tabbyCheckoutPath(product) : payment.pathname + payment.search;
+          continuePayment.textContent = selected === 'tabby' ? 'تابع مع تابي' :
+            Number.isInteger(item.halalas) ? `ادفع ${formatTotal(item.halalas)} ريال` : 'انتقل للدفع';
+        });
         continuePayment.addEventListener('click', event => {
+          if (selectedProvider === 'tabby') return;
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           prepare(true);
         });
-        continuePayment.textContent = Number.isInteger(item.halalas) ? `ادفع ${formatTotal(item.halalas)} ريال` : 'انتقل للدفع';
         continuePayment.hidden = false;
-        if (await tabbyAvailable(product)) {
-          const tabby = document.getElementById('tabby-payment');
-          tabby.href = tabbyCheckoutPath(product);
-          tabby.hidden = false;
-        }
-        status.textContent = item.provider === 'stream' ? 'بيفتح الدفع في ستريم.' : 'راجع الطلب قبل متابعة الدفع.';
+        status.textContent = '';
         return;
       }
       if (returning && !invoiceId) {

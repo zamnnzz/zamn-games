@@ -55,12 +55,51 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=tabby-preview';
+    sheet.href = '/checkout/order-review.css?v=payment-choice';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
   });
   return styles;
+}
+
+export function paymentChoices() {
+  return `<fieldset class="zamn-payment-choices" hidden>
+    <legend>طريقة الدفع</legend>
+    <div class="zamn-payment-options">
+      <label class="zamn-payment-option">
+        <input type="radio" name="payment-method" value="stream" checked>
+        <span class="zamn-payment-copy">
+          <strong>بطاقة أو محفظة</strong>
+          <ul>
+            <li><img src="${marks}/mada.svg" alt="مدى" width="62" height="36"></li>
+            <li><img src="${marks}/apple-pay.svg" alt="Apple Pay" width="62" height="36"></li>
+            <li><img src="${marks}/mastercard.svg" alt="Mastercard" width="62" height="36"></li>
+            <li><img src="${marks}/visa.svg" alt="Visa" width="62" height="36"></li>
+          </ul>
+        </span>
+      </label>
+      <label class="zamn-payment-option zamn-payment-option-tabby" hidden>
+        <input type="radio" name="payment-method" value="tabby">
+        <span class="zamn-payment-copy">
+          <strong>ادفع لاحقًا</strong>
+          <span class="zamn-tabby-badge" dir="ltr">tabby</span>
+        </span>
+      </label>
+    </div>
+  </fieldset>`;
+}
+
+export function configurePaymentChoices(choices, item, tabby, onChange) {
+  const stream = choices.querySelector('[value="stream"]');
+  const later = choices.querySelector('[value="tabby"]');
+  const update = () => onChange(later.checked ? 'tabby' : 'stream');
+  stream.checked = true;
+  later.disabled = !tabby;
+  later.closest('label').hidden = !tabby;
+  choices.hidden = item.provider !== 'stream' && !tabby;
+  choices.onchange = update;
+  update();
 }
 
 function createReview() {
@@ -83,14 +122,10 @@ function createReview() {
         </div>
         <div class="zamn-review-methods">
           <p><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22s7-3 7-8V6l-7-3-7 3v8c0 5 7 8 7 8Z"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg> دفع آمن ومشفّر</p>
-          <ul data-stream-marks hidden>
-            <li><img src="${marks}/mada.svg" alt="مدى" width="62" height="36"></li>
-            <li><img src="${marks}/apple-pay.svg" alt="Apple Pay" width="62" height="36"></li>
-            <li><img src="${marks}/mastercard.svg" alt="Mastercard" width="62" height="36"></li>
-            <li><img src="${marks}/visa.svg" alt="Visa" width="62" height="36"></li>
-          </ul>
+
         </div>
         <dl class="zamn-review-amounts" data-review-amount></dl>
+        ${paymentChoices()}
       </div>
     </div>
     <footer class="zamn-review-actions">
@@ -98,7 +133,6 @@ function createReview() {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
         <span data-pay-label>ادفع</span><span class="zamn-review-price" dir="ltr" data-review-amount>${currency}<bdi data-review-total></bdi></span>
       </button>
-      <a class="zamn-review-tabby" data-review-tabby hidden>ادفع لاحقًا مع تابي · اختبار</a>
       <button type="button" class="zamn-review-cancel" data-review-close>إلغاء</button>
     </footer>`;
   dialog.querySelectorAll('[data-review-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
@@ -122,14 +156,14 @@ export async function showOrderReview(url) {
   const status = review.querySelector('[data-review-status]');
   const details = review.querySelector('[data-review-details]');
   const pay = review.querySelector('[data-review-pay]');
-  const tabby = review.querySelector('[data-review-tabby]');
+  const choices = review.querySelector('.zamn-payment-choices');
   const product = url.searchParams.get('product');
   const tabbyRequest = tabbyAvailable(product);
   const attempt = new AbortController();
   review.addEventListener('close', () => attempt.abort(), { once: true });
-  status.hidden = details.hidden = pay.hidden = tabby.hidden = true;
+  status.hidden = details.hidden = pay.hidden = true;
   pay.disabled = false;
-  const show = item => {
+  const show = (item, tabby) => {
     if (!item) {
       status.textContent = 'تعذّر تحميل تفاصيل الطلب. أغلق النافذة وحاول مرة ثانية.';
       status.hidden = false;
@@ -140,14 +174,22 @@ export async function showOrderReview(url) {
       ? item.games === 2 ? 'لعبتان' : `${quantity.format(item.games)} ألعاب`
       : priced ? 'لعبة من ألعاب زامن' : 'عرض ألعاب زامن';
     review.querySelector('[data-review-name]').textContent = item.name;
-    review.querySelector('[data-stream-marks]').hidden = item.provider !== 'stream';
-    review.querySelector('[data-pay-label]').textContent = priced ? 'ادفع' : 'انتقل للدفع';
     review.querySelectorAll('[data-review-amount]').forEach(element => { element.hidden = !priced; });
     const discounted = renderPriceBreakdown(review.querySelector('.zamn-review-amounts'), item);
     review.querySelector('[data-review-item-price]').hidden = !priced || discounted;
     review.querySelectorAll('[data-review-total]').forEach(element => { element.textContent = priced ? formatTotal(item.halalas) : ''; });
     url.searchParams.set('pay', '1');
+    let provider;
+    configurePaymentChoices(choices, item, tabby, selected => {
+      provider = selected;
+      review.querySelector('[data-pay-label]').textContent = selected === 'tabby' ? 'تابع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
+      pay.querySelector('.zamn-review-price').hidden = selected === 'tabby' || !priced;
+    });
     pay.onclick = async () => {
+      if (provider === 'tabby') {
+        location.assign(tabbyCheckoutPath(product));
+        return;
+      }
       pay.disabled = true;
       status.textContent = 'جارٍ تجهيز الدفع…';
       status.hidden = false;
@@ -165,19 +207,14 @@ export async function showOrderReview(url) {
       }
     };
     details.hidden = pay.hidden = false;
-    tabbyRequest.then(available => {
-      if (!available || attempt.signal.aborted) return;
-      tabby.href = tabbyCheckoutPath(product);
-      tabby.hidden = false;
-    });
   };
   status.textContent = 'جارٍ تحميل تفاصيل الطلب…';
   status.hidden = false;
   review.showModal();
   review.scrollTop = 0;
-  const { item } = await itemRequest;
+  const [{ item }, tabby] = await Promise.all([itemRequest, tabbyRequest]);
   if (attempt.signal.aborted) return;
   status.hidden = true;
-  show(item);
+  show(item, tabby);
 }
 
