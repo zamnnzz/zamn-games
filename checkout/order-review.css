@@ -115,9 +115,33 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
 .zamn-payment-option:has(:focus-visible) { outline: 2px solid #5934ae; outline-offset: 2px; }
 .zamn-payment-option input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: #5934ae; }
 .zamn-payment-copy { min-width: 0; display: grid; align-content: start; justify-items: start; gap: 8px; font-size: clamp(.77rem, 3vw, 1rem); line-height: 1.35; }
-.zamn-payment-brands { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.zamn-payment-brands img { display: block; width: clamp(30px, 8.9vw, 44px); height: 23px; object-fit: contain; border-radius: 4px; background: white; }
-.zamn-payment-brands .zamn-payment-samsung { width: clamp(43px, 12vw, 56px); padding: 2px; }
+.zamn-payment-option:has(.zamn-payment-brands) { row-gap: 10px; }
+.zamn-payment-option:has(.zamn-payment-brands) .zamn-payment-copy { display: contents; }
+.zamn-payment-option:has(.zamn-payment-brands) strong {
+  align-self: center;
+  font-size: clamp(.78rem, 3vw, 1rem);
+}
+.zamn-payment-brands {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, 1.2vw, 8px);
+}
+.zamn-payment-brands img {
+  grid-column: span 2;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: clamp(30px, 7.7vw, 42px);
+  padding: 3px;
+  object-fit: contain;
+  border: 1px solid #e9e1f1;
+  border-radius: 8px;
+  background: white;
+}
+.zamn-payment-brands img:nth-child(n + 4) { grid-column: span 3; }
+.zamn-payment-brands .zamn-payment-samsung { padding: 5px; }
 .zamn-tabby-badge { display: inline-block; padding: 3px 9px 4px; border-radius: 7px; background: #6cff96; color: #111; font: 900 clamp(.9rem, 3.6vw, 1.1rem)/1.1 system-ui, sans-serif; }
 @media (max-width: 375px) {
   .zamn-payment-option { grid-template-columns: auto minmax(0, 1fr); gap: 5px; padding-inline: 7px; }
