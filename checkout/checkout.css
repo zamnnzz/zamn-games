@@ -22,3 +22,12 @@ h1 { margin-block: 24px 14px; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height
 .actions :is(a, button):focus-visible, .back:focus-visible { outline: 2px solid #5532a5; outline-offset: 3px; }
 
 #payment-methods:not(:empty) + .actions #continue-payment { width: 100%; justify-items: center; margin-block-start: 14px; }
+
+@media (max-height: 680px) {
+  main { padding-block: 10px 12px; }
+  header { padding-block: 5px; }
+  h1 { margin-block: 12px 8px; font-size: clamp(1.5rem, 5vw, 2rem); }
+  .summary, .payment { padding-block: 12px; }
+  .payment { margin-block-start: 9px; }
+  #payment-methods:not(:empty) + .actions #continue-payment { margin-block-start: 9px; }
+}
