@@ -1,4 +1,4 @@
-import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices } from '/checkout/order-review.js?v=payment-choice';
+import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices } from '/checkout/order-review.js?v=checkout-polish';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-preview';
 
 (() => {

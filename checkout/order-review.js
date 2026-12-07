@@ -55,7 +55,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=payment-choice';
+    sheet.href = '/checkout/order-review.css?v=checkout-polish';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -65,25 +65,26 @@ function loadStyles() {
 
 export function paymentChoices() {
   return `<fieldset class="zamn-payment-choices" hidden>
-    <legend>طريقة الدفع</legend>
+    <legend>اختر طريقة الدفع</legend>
     <div class="zamn-payment-options">
       <label class="zamn-payment-option">
         <input type="radio" name="payment-method" value="stream" checked>
         <span class="zamn-payment-copy">
           <strong>بطاقة أو محفظة</strong>
-          <ul>
-            <li><img src="${marks}/mada.svg" alt="مدى" width="62" height="36"></li>
-            <li><img src="${marks}/apple-pay.svg" alt="Apple Pay" width="62" height="36"></li>
-            <li><img src="${marks}/mastercard.svg" alt="Mastercard" width="62" height="36"></li>
-            <li><img src="${marks}/visa.svg" alt="Visa" width="62" height="36"></li>
-          </ul>
+          <span class="zamn-payment-brands">
+            <img src="${marks}/mada.svg" alt="مدى" width="62" height="36">
+            <img src="${marks}/visa.svg" alt="Visa" width="62" height="36">
+            <img src="${marks}/mastercard.svg" alt="Mastercard" width="62" height="36">
+            <img src="${marks}/apple-pay.svg" alt="Apple Pay" width="62" height="36">
+            <img class="zamn-payment-samsung" src="${marks}/samsung-pay.png" alt="Samsung Pay" width="67" height="30">
+          </span>
         </span>
       </label>
       <label class="zamn-payment-option zamn-payment-option-tabby" hidden>
         <input type="radio" name="payment-method" value="tabby">
         <span class="zamn-payment-copy">
-          <strong>ادفع لاحقًا</strong>
           <span class="zamn-tabby-badge" dir="ltr">tabby</span>
+          <strong>ادفع لاحقًا مع تابي</strong>
         </span>
       </label>
     </div>
@@ -110,7 +111,7 @@ function createReview() {
   dialog.innerHTML = `
     <header class="zamn-review-header">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M3 10h18M6 15h5" stroke-linecap="round"/></svg>
-      <h2 id="zamn-review-title">مراجعة طلبك</h2>
+      <div class="zamn-review-heading"><p>ألعاب زامن</p><h2 id="zamn-review-title">مراجعة طلبك</h2></div>
       <button type="button" class="zamn-review-close" data-review-close aria-label="إغلاق مراجعة الطلب" autofocus>×</button>
     </header>
     <div class="zamn-review-body">
@@ -119,10 +120,6 @@ function createReview() {
         <div class="zamn-review-item">
           <div><p data-review-type></p><h3 data-review-name></h3></div>
           <span class="zamn-review-price" dir="ltr" data-review-item-price>${currency}<bdi data-review-total></bdi></span>
-        </div>
-        <div class="zamn-review-methods">
-          <p><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22s7-3 7-8V6l-7-3-7 3v8c0 5 7 8 7 8Z"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg> دفع آمن ومشفّر</p>
-
         </div>
         <dl class="zamn-review-amounts" data-review-amount></dl>
         ${paymentChoices()}
@@ -133,7 +130,7 @@ function createReview() {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
         <span data-pay-label>ادفع</span><span class="zamn-review-price" dir="ltr" data-review-amount>${currency}<bdi data-review-total></bdi></span>
       </button>
-      <button type="button" class="zamn-review-cancel" data-review-close>إلغاء</button>
+      <p class="zamn-review-secure" data-review-secure hidden>صفحة دفع آمنة ومشفّرة</p>
     </footer>`;
   dialog.querySelectorAll('[data-review-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
   dialog.addEventListener('click', event => {
@@ -161,7 +158,8 @@ export async function showOrderReview(url) {
   const tabbyRequest = tabbyAvailable(product);
   const attempt = new AbortController();
   review.addEventListener('close', () => attempt.abort(), { once: true });
-  status.hidden = details.hidden = pay.hidden = true;
+  const secure = review.querySelector('[data-review-secure]');
+  status.hidden = details.hidden = pay.hidden = secure.hidden = true;
   pay.disabled = false;
   const show = (item, tabby) => {
     if (!item) {
@@ -206,7 +204,7 @@ export async function showOrderReview(url) {
         pay.disabled = false;
       }
     };
-    details.hidden = pay.hidden = false;
+    details.hidden = pay.hidden = secure.hidden = false;
   };
   status.textContent = 'جارٍ تحميل تفاصيل الطلب…';
   status.hidden = false;
