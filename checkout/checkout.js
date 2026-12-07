@@ -1,10 +1,12 @@
-import { getItem, formatTotal, renderPriceBreakdown } from '/checkout/order-review.js?v=checkout-reminder';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment } from '/checkout/payment-start.js?v=purchase-feedback';
+import { getItem, formatTotal, renderPriceBreakdown } from '/checkout/order-review.js?v=tabby-preview';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-preview';
 
 (() => {
   const params = new URLSearchParams(location.search);
   const product = params.get('product');
   const invoiceId = params.get('invoice_id');
+  const provider = params.get('provider') === 'tabby' ? 'tabby' : 'stream';
+  const usingTabby = provider === 'tabby';
   const returning = params.has('return');
   const status = document.getElementById('status');
   const retry = document.getElementById('retry');
@@ -14,7 +16,8 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   let busy = false;
 
   function finishPurchase(result) {
-    clearPaymentAttempt(result.product);
+    if (usingTabby) clearTabbyAttempt();
+    else clearPaymentAttempt(result.product);
     const destination = purchaseSuccessDestination(result);
     const game = purchaseDestination(result.product) !== '/baynana/account/?section=zamn';
     status.textContent = game ? 'تم الدفع. جارٍ الرجوع إلى صفحة اللعبة…' : 'تم الدفع. جارٍ فتح مشترياتك…';
@@ -29,15 +32,15 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
     if (busy) return;
     busy = true;
     retry.hidden = true;
-    status.textContent = returning ? 'جارٍ التحقق من الدفع…' : 'جارٍ فتح صفحة ستريم…';
+    status.textContent = returning ? 'جارٍ التحقق من الدفع…' : usingTabby ? 'جارٍ فتح تابي التجريبي…' : 'جارٍ فتح صفحة ستريم…';
     try {
       if (!returning) {
-        const target = await startPayment(product);
+        const target = await (usingTabby ? startTabbyPayment(product) : startPayment(product));
         if (fromReview) location.assign(target);
         else location.replace(target);
         return;
       }
-      const confirmPayment = () => checkoutRequest({ action: 'confirm', orderId, invoiceId });
+      const confirmPayment = () => checkoutRequest({ action: 'confirm', orderId, invoiceId }, provider);
       let result = await confirmPayment();
       for (const delay of [1000, 2500, 5000]) {
         if (result.state !== 'pending') break;
@@ -45,6 +48,14 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         result = await confirmPayment();
       }
       if (result.state === 'paid') return finishPurchase(result);
+      if (usingTabby && result.state === 'failed') {
+        clearTabbyAttempt();
+        status.textContent = 'ما اكتمل الدفع التجريبي.';
+        continuePayment.href = '/checkout/?' + new URLSearchParams({ product });
+        continuePayment.textContent = 'العودة لمراجعة الطلب';
+        continuePayment.hidden = false;
+        return;
+      }
       status.textContent = 'لم يتأكد الدفع بعد. تقدر تعيد التحقق من هنا.';
       retry.textContent = 'إعادة التحقق';
       retry.hidden = false;
@@ -53,6 +64,14 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         const next = fromReview ? continuePayment.getAttribute('href') : location.pathname + location.search;
         if (fromReview) location.assign(checkoutLogin(next));
         else location.replace(checkoutLogin(next));
+        return;
+      }
+      if (usingTabby && error.code === 'tabby_unavailable_for_order') {
+        clearTabbyAttempt();
+        status.textContent = 'تابي غير متاح لهذا الطلب.';
+        continuePayment.href = '/checkout/?' + new URLSearchParams({ product });
+        continuePayment.textContent = 'العودة لمراجعة الطلب';
+        continuePayment.hidden = false;
         return;
       }
       status.textContent = returning ? 'تعذّر التحقق من الدفع الآن. أعد التحقق قبل محاولة الدفع مرة ثانية.' : 'تعذّر تجهيز الدفع حاليًا.';
@@ -66,7 +85,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   retry.addEventListener('click', () => prepare(!returning && params.get('pay') !== '1'));
   async function start() {
     try {
-      if (returning && invoiceId) return prepare();
+      if (returning && (usingTabby ? orderId : invoiceId)) return prepare();
       const resume = params.get('resume');
       if (!returning && product && resume) {
         location.replace(openStreamCheckout(product, resume));
@@ -97,6 +116,11 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         });
         continuePayment.textContent = Number.isInteger(item.halalas) ? `ادفع ${formatTotal(item.halalas)} ريال` : 'انتقل للدفع';
         continuePayment.hidden = false;
+        if (await tabbyAvailable(product)) {
+          const tabby = document.getElementById('tabby-payment');
+          tabby.href = tabbyCheckoutPath(product);
+          tabby.hidden = false;
+        }
         status.textContent = item.provider === 'stream' ? 'بيفتح الدفع في ستريم.' : 'راجع الطلب قبل متابعة الدفع.';
         return;
       }

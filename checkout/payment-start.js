@@ -1,7 +1,8 @@
 import { rememberPurchase } from '/checkout/purchase-feedback.js?v=1';
 
-export async function checkoutRequest(body) {
-  const response = await fetch('/api/zamn-stream', {
+export async function checkoutRequest(body, provider = 'stream') {
+  const endpoint = provider === 'tabby' ? '/api/zamn-tabby' : '/api/zamn-stream';
+  const response = await fetch(endpoint, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(20000), body: JSON.stringify(body)
   });
@@ -79,4 +80,49 @@ export async function startPayment(product) {
     return link.href;
   }
   return result.orderId ? openStreamCheckout(product, result.orderId) : link.href;
+}
+
+export async function tabbyAvailable(product) {
+  if (product !== 'bundle-complete') return false;
+  try {
+    const response = await fetch('/api/zamn-tabby', { signal: AbortSignal.timeout(3000) });
+    return response.ok && (await response.json()).product === product;
+  } catch { return false; }
+}
+
+export function tabbyCheckoutPath(product) {
+  return '/checkout/?' + new URLSearchParams({ product, provider: 'tabby', pay: '1' });
+}
+
+export function clearTabbyAttempt() {
+  try { sessionStorage.removeItem('zamn-tabby-test-order'); } catch {}
+}
+
+export async function startTabbyPayment(product) {
+  function makeOrder() {
+    let orderId;
+    try { orderId = sessionStorage.getItem('zamn-tabby-test-order'); } catch {}
+    if (!orderId) {
+      orderId = crypto.randomUUID();
+      try { sessionStorage.setItem('zamn-tabby-test-order', orderId); } catch {}
+    }
+    return checkoutRequest({ action: 'create', product, orderId }, 'tabby');
+  }
+
+  let result;
+  try { result = await makeOrder(); }
+  catch (error) {
+    if (!['new_attempt_required', 'invalid_order'].includes(error.code)) throw error;
+    clearTabbyAttempt();
+    result = await makeOrder();
+  }
+  if (result.state === 'paid') {
+    clearTabbyAttempt();
+    return purchaseSuccessDestination(result);
+  }
+  const link = new URL(result.url);
+  if (!['https://checkout.tabby.ai', 'https://checkout.tabby.sa'].includes(link.origin) || link.username || link.password) {
+    throw new Error('Invalid Tabby checkout URL');
+  }
+  return link.href;
 }

@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment } from '/checkout/payment-start.js?v=purchase-feedback';
+import { checkoutLogin, startPayment, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-preview';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -55,7 +55,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=offer-breakdown';
+    sheet.href = '/checkout/order-review.css?v=tabby-preview';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -98,6 +98,7 @@ function createReview() {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
         <span data-pay-label>ادفع</span><span class="zamn-review-price" dir="ltr" data-review-amount>${currency}<bdi data-review-total></bdi></span>
       </button>
+      <a class="zamn-review-tabby" data-review-tabby hidden>ادفع لاحقًا مع تابي · اختبار</a>
       <button type="button" class="zamn-review-cancel" data-review-close>إلغاء</button>
     </footer>`;
   dialog.querySelectorAll('[data-review-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
@@ -121,9 +122,12 @@ export async function showOrderReview(url) {
   const status = review.querySelector('[data-review-status]');
   const details = review.querySelector('[data-review-details]');
   const pay = review.querySelector('[data-review-pay]');
+  const tabby = review.querySelector('[data-review-tabby]');
+  const product = url.searchParams.get('product');
+  const tabbyRequest = tabbyAvailable(product);
   const attempt = new AbortController();
   review.addEventListener('close', () => attempt.abort(), { once: true });
-  status.hidden = details.hidden = pay.hidden = true;
+  status.hidden = details.hidden = pay.hidden = tabby.hidden = true;
   pay.disabled = false;
   const show = item => {
     if (!item) {
@@ -161,6 +165,11 @@ export async function showOrderReview(url) {
       }
     };
     details.hidden = pay.hidden = false;
+    tabbyRequest.then(available => {
+      if (!available || attempt.signal.aborted) return;
+      tabby.href = tabbyCheckoutPath(product);
+      tabby.hidden = false;
+    });
   };
   status.textContent = 'جارٍ تحميل تفاصيل الطلب…';
   status.hidden = false;

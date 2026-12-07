@@ -76,3 +76,15 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
   .zamn-review-actions { padding-block: 7px 0; }
   .zamn-review-pay { min-height: 44px; }
 }
+
+.zamn-review-tabby:not([hidden]) {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #7960a0;
+  border-radius: 9px;
+  color: inherit;
+  padding: 8px 14px;
+  text-decoration: none;
+}
+.zamn-review-tabby:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
