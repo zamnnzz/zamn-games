@@ -260,17 +260,35 @@ async function setup(request, db, settings, session, url) {
   const action = (await request.formData()).get('action');
   if (action === 'register' && !current) {
     const token = webhookToken(settings);
-    const result = await tabby(settings, '/api/v1/webhooks');
+    let result;
+    try {
+      result = await tabby(settings, '/api/v1/webhooks');
+    } catch (error) {
+      if (error.status !== 404) {
+        return reply({ error: 'tabby_webhook_lookup_failed', providerStatus: error.status || null }, 503);
+      }
+    }
     const hooks = Array.isArray(result) ? result : Array.isArray(result?.webhooks) ? result.webhooks : [result];
-    const matches = hook => hook?.url === webhookUrl && hook.is_test === false &&
+    const matches = hook => hook?.url === webhookUrl &&
       hook.header?.title === webhookTitle && hook.header?.value === token && Boolean(hook.id);
-    const hook = hooks.find(matches) || await tabby(settings, '/api/v1/webhooks', {
-      url: webhookUrl, header: { title: webhookTitle, value: token }
-    });
-    if (!matches(hook)) return reply({ error: 'webhook_registration_failed' }, 503);
+    let hook = hooks.find(matches);
+    if (!hook) {
+      try {
+        hook = await tabby(settings, '/api/v1/webhooks', {
+          url: webhookUrl, header: { title: webhookTitle, value: token }
+        });
+      } catch (error) {
+        return reply({ error: 'tabby_webhook_create_failed', providerStatus: error.status || null }, 503);
+      }
+      if (!hook?.id || hook.url !== webhookUrl) return reply({ error: 'webhook_registration_failed' }, 503);
+    }
     const ref = database.ref(settingsPath);
     const keyProof = liveKeyProof(settings);
-    await ref.transaction(value => value?.keyProof === keyProof ? undefined : { keyProof, webhookId: hook.id });
+    try {
+      await ref.transaction(value => value?.keyProof === keyProof ? undefined : { keyProof, webhookId: hook.id });
+    } catch {
+      return reply({ error: 'webhook_configuration_save_failed' }, 503);
+    }
   } else if (action === 'enable' && current?.verifiedLiveOrder) {
     await database.ref(settingsPath).transaction(value =>
       value?.keyProof === current.keyProof && value.verifiedLiveOrder ? { ...value, enabled: true } : undefined);
