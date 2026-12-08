@@ -82,12 +82,17 @@ export async function startPayment(product) {
   return result.orderId ? openStreamCheckout(product, result.orderId) : link.href;
 }
 
-export async function tabbyAvailable(product) {
-  if (product !== 'bundle-complete') return false;
+export async function tabbyOptions(product) {
+  if (product !== 'bundle-complete') return null;
   try {
     const response = await fetch('/api/zamn-tabby', { signal: AbortSignal.timeout(3000) });
-    return response.ok && (await response.json()).product === product;
-  } catch { return false; }
+    const options = response.ok ? await response.json() : null;
+    return options?.product === product ? options : null;
+  } catch { return null; }
+}
+
+export async function tabbyAvailable(product) {
+  return Boolean(await tabbyOptions(product));
 }
 
 export function tabbyCheckoutPath(product) {
@@ -95,18 +100,18 @@ export function tabbyCheckoutPath(product) {
 }
 
 export function clearTabbyAttempt() {
-  try { sessionStorage.removeItem('zamn-tabby-test-order'); } catch {}
+  try { sessionStorage.removeItem('zamn-tabby-order'); } catch {}
 }
 
-export async function startTabbyPayment(product) {
+export async function startTabbyPayment(product, customer) {
   function makeOrder() {
     let orderId;
-    try { orderId = sessionStorage.getItem('zamn-tabby-test-order'); } catch {}
+    try { orderId = sessionStorage.getItem('zamn-tabby-order'); } catch {}
     if (!orderId) {
       orderId = crypto.randomUUID();
-      try { sessionStorage.setItem('zamn-tabby-test-order', orderId); } catch {}
+      try { sessionStorage.setItem('zamn-tabby-order', orderId); } catch {}
     }
-    return checkoutRequest({ action: 'create', product, orderId }, 'tabby');
+    return checkoutRequest({ action: 'create', product, orderId, customer }, 'tabby');
   }
 
   let result;

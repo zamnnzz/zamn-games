@@ -120,6 +120,9 @@
     "api/game-access.js": {
       "maxDuration": 30
     },
+    "api/zamn-tabby.mjs": {
+      "maxDuration": 30
+    },
     "api/zamn-stream.mjs": {
       "maxDuration": 30
     },

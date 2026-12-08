@@ -132,7 +132,7 @@ function customerRegistry(data, emailAccounts) {
     for (const code of activeCodes(value.games,value.purchases)) customer.codes.add(code);
     customers.set(phone, customer);
   }
-  const streamOrders = [];
+  const checkoutOrders = [];
   for (const [id, account] of emailAccounts) {
     const owner = 'email:'+id;
     const phone = normalizePurchasePhone(data.links?.[id]);
@@ -152,7 +152,9 @@ function customerRegistry(data, emailAccounts) {
       linkedPhones.set(phone,owner);
     }
     for (const code of activeCodes(player.games,data.emailOrders?.[lookup])) customer.codes.add(code);
-    for (const purchase of Object.values(player.streamPurchases || {})) streamOrders.push({accountId:id,purchase});
+    for (const purchases of [player.streamPurchases, player.tabbyPurchases]) {
+      for (const purchase of Object.values(purchases || {})) checkoutOrders.push({accountId:id,purchase});
+    }
     customers.set(owner,customer);
     analytics.set(analyticsAccountId(id),customer);
   }
@@ -165,7 +167,7 @@ function customerRegistry(data, emailAccounts) {
     return customers.get(linkedPhones.get(phone) || phone) || make(phone,'لاعب',phone);
   }
 
-  return {customers,resolve,streamOrders};
+  return {customers,resolve,checkoutOrders};
 }
 
 function buildAdminStats(data, now = Date.now()) {
@@ -191,7 +193,7 @@ function buildAdminStats(data, now = Date.now()) {
   const days = Array.from({length:14},(_,i)=>({day:dayKey(today-(13-i)*86400000),views:0,plays:0}));
   const dayMap = new Map(days.map(day=>[day.day,day]));
   const emailAccounts = verifiedAccounts(data.emailAccounts);
-  const {customers,resolve,streamOrders} = customerRegistry(data,emailAccounts);
+  const {customers,resolve,checkoutOrders} = customerRegistry(data,emailAccounts);
   for (const [id, account] of emailAccounts) {
     if (!customers.get('email:'+id)?.isAdmin) increment(registrations, Number(account.verifiedAt));
   }
@@ -259,7 +261,7 @@ function buildAdminStats(data, now = Date.now()) {
   const visible = list.filter(customer=>!customer.isAdmin);
   const receipts = [...Object.values(data.activations || {}), ...Object.values(data.accountActivations || {})];
   return {
-    activations:buildActivationStats(receipts,games,periods,resolve,streamOrders),
+    activations:buildActivationStats(receipts,games,periods,resolve,checkoutOrders),
     generatedAt:now,timeZone,periods:{today,week,month},views,plays,registrations,
     uniqueVisitors:Object.fromEntries(Object.entries(visitors).map(([period,ids])=>[period,ids.size])),
     online:countOnline(data.online,now),
@@ -293,8 +295,10 @@ async function adminStats(store, accounts) {
   for (let offset=0;offset<verified.length;offset+=32) {
     await Promise.all(verified.slice(offset,offset+32).map(async ([id])=>{
       const ref = accounts.ref('baynanaEmailPlayers/'+id);
-      const [games,streamPurchases] = await Promise.all([ref.child('games').get(),ref.child('zamnStreamPurchases').get()]);
-      data.players[id] = {games:games.val(),streamPurchases:streamPurchases.val()};
+      const [games, streamPurchases, tabbyPurchases] = await Promise.all([
+        ref.child('games').get(), ref.child('zamnStreamPurchases').get(), ref.child('zamnTabbyPurchases').get()
+      ]);
+      data.players[id] = { games: games.val(), streamPurchases: streamPurchases.val(), tabbyPurchases: tabbyPurchases.val() };
     }));
   }
   return buildAdminStats(data);
