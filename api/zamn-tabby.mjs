@@ -87,18 +87,7 @@ function field(value, max) {
   return typeof value === 'string' && value.trim().length <= max ? value.trim() : '';
 }
 
-function digits(value) {
-  return value.replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15));
-}
-
-async function liveCustomer(db, id, details) {
-  const phone = digits(field(details?.phone, 30)).replace(/[\s()-]/g, '');
-  const mobile = /^(?:\+966|00966|966|0)?(5\d{8})$/.exec(phone)?.[1];
-  const city = field(details?.city, 80);
-  const address = field(details?.address, 180);
-  const zip = digits(field(details?.zip, 8));
-  if (!mobile || !city || address.length < 3 || !/^\d{5}$/.test(zip)) return null;
-
+async function liveCustomer(db, id) {
   const account = (await db.ref('baynanaEmailAuth/' + id).get()).val();
   const player = db.ref('baynanaEmailPlayers/' + id);
   const email = field(account?.email || (await player.child('email').get()).val(), 254).toLowerCase();
@@ -107,8 +96,7 @@ async function liveCustomer(db, id, details) {
   if (!name || !email || sign('email:' + email) !== id || !hasVerifiedCredential(id, account?.credential) ||
       !Number.isFinite(registered) || registered <= 0 || registered > Date.now()) return null;
   return {
-    buyer: { name, email, phone: '+966' + mobile },
-    shipping_address: { city, address, zip },
+    buyer: { name, email },
     buyer_history: { registered_since: new Date(registered).toISOString(), is_email_verified: true }
   };
 }
@@ -147,8 +135,9 @@ async function createCheckout(db, settings, account, orderId, origin, customer) 
     }
     await ref.update({ state: 'ready', url, paymentId: result.payment.id });
     return reply({ url });
-  } catch {
+  } catch (error) {
     await ref.update({ state: 'failed' });
+    if ([400, 422].includes(error.status)) return reply({ error: 'tabby_unavailable_for_order' }, 422);
     return reply({ error: 'checkout_unavailable' }, 503);
   }
 }
@@ -306,12 +295,12 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
       if (url.searchParams.get('setup') === '1') return await setup(request, getDb, settings, readSession(req), url);
       if (!settings.test && url.origin !== liveOrigin) return reply({ product: null }, 404);
       if (request.method === 'GET') {
-        if (settings.test) return reply({ product, requiresDetails: false });
+        if (settings.test) return reply({ product });
         const db = getDb();
         const live = await liveSettings(db, settings);
         const session = readSession(req);
         const admin = live && session && isAdminAccount(session.id) && await isCurrentSession(db, session);
-        return reply({ product: live?.enabled || admin ? product : null, requiresDetails: true, signedIn: Boolean(session) });
+        return reply({ product: live?.enabled || admin ? product : null });
       }
       if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
       if (url.searchParams.get('webhook') === '1') return await webhook(request, getDb, settings);
@@ -327,8 +316,8 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
           const live = await liveSettings(db, settings);
           if (!live || (!live.enabled && !isAdminAccount(session.id))) return reply({ error: 'checkout_unavailable' }, 503);
         }
-        const customer = settings.test ? testCustomer() : await liveCustomer(db, session.id, body.customer);
-        if (!customer) return reply({ error: 'invalid_customer_details' }, 422);
+        const customer = settings.test ? testCustomer() : await liveCustomer(db, session.id);
+        if (!customer) return reply({ error: 'incomplete_account' }, 422);
         return await createCheckout(db, settings, session.id, body.orderId, url.origin, customer);
       }
       if (body.action !== 'confirm') return reply({ error: 'invalid_order' }, 422);

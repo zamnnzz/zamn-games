@@ -1,5 +1,5 @@
-import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices } from '/checkout/order-review.js?v=tabby-live-1';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, tabbyOptions, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-live-1';
+import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices } from '/checkout/order-review.js?v=tabby-direct-1';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-direct-1';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -13,16 +13,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   const library = document.getElementById('library');
   const continuePayment = document.getElementById('continue-payment');
   const orderId = params.get('order');
-  const details = document.getElementById('tabby-details');
-  const tabbySubmit = details.querySelector('button');
   let busy = false;
-  let customer;
-
-  details.addEventListener('submit', event => {
-    event.preventDefault();
-    customer = Object.fromEntries(new FormData(details));
-    prepare();
-  });
 
   function finishPurchase(result) {
     if (usingTabby) clearTabbyAttempt();
@@ -40,12 +31,11 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   async function prepare(fromReview = false) {
     if (busy) return;
     busy = true;
-    tabbySubmit.disabled = true;
     retry.hidden = true;
     status.textContent = returning ? 'جارٍ التحقق من الدفع…' : usingTabby ? 'جارٍ فتح صفحة تابي…' : 'جارٍ فتح صفحة ستريم…';
     try {
       if (!returning) {
-        const target = await (usingTabby ? startTabbyPayment(product, customer) : startPayment(product));
+        const target = await (usingTabby ? startTabbyPayment(product) : startPayment(product));
         if (fromReview) location.assign(target);
         else location.replace(target);
         return;
@@ -76,15 +66,11 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         else location.replace(checkoutLogin(next));
         return;
       }
-      if (usingTabby && error.code === 'invalid_customer_details') {
+      if (usingTabby && ['incomplete_account', 'tabby_unavailable_for_order'].includes(error.code)) {
         clearTabbyAttempt();
-        status.textContent = 'تأكد من رقم الجوال والعنوان والرمز البريدي، ومن وجود اسم وبريد مؤكّد في حسابك.';
-        return;
-      }
-      if (usingTabby && error.code === 'tabby_unavailable_for_order') {
-        clearTabbyAttempt();
-        details.hidden = true;
-        status.textContent = 'تابي غير متاح لهذا الطلب.';
+        status.textContent = error.code === 'incomplete_account'
+          ? 'تأكد من وجود اسم وبريد مؤكّد في حسابك.'
+          : 'تابي غير متاح لهذا الطلب. تقدر تختار وسيلة دفع ثانية.';
         continuePayment.href = '/checkout/?' + new URLSearchParams({ product });
         continuePayment.textContent = 'العودة لمراجعة الطلب';
         continuePayment.hidden = false;
@@ -95,7 +81,6 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
       retry.hidden = false;
     } finally {
       busy = false;
-      tabbySubmit.disabled = false;
     }
   }
 
@@ -109,20 +94,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         return;
       }
       const payNow = !returning && product && params.getAll('product').length === 1 && params.get('pay') === '1';
-      if (payNow && !usingTabby) return prepare();
-      const options = payNow ? await tabbyOptions(product) : null;
-      if (options && !options.requiresDetails) return prepare();
-      if (options?.requiresDetails && !options.signedIn) {
-        location.replace(checkoutLogin(location.pathname + location.search));
-        return;
-      }
-      if (payNow && !options) {
-        status.textContent = 'تابي غير متاح لهذا الطلب.';
-        continuePayment.href = '/checkout/?' + new URLSearchParams({ product });
-        continuePayment.textContent = 'العودة لمراجعة الطلب';
-        continuePayment.hidden = false;
-        return;
-      }
+      if (payNow) return prepare();
       const item = await getItem(params);
       if (!item) {
         status.textContent = 'اختر لعبة أو باقة من ألعاب زامن.';
@@ -136,18 +108,12 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
       price.parentElement.hidden = !Number.isInteger(item.halalas) || discounted;
       if (!price.parentElement.hidden) price.textContent = formatTotal(item.halalas);
       document.querySelector('.summary').hidden = false;
-      if (payNow && options?.requiresDetails) {
-        document.querySelector('h1').textContent = 'إتمام الشراء مع تابي';
-        status.textContent = '';
-        details.hidden = false;
-        return;
-      }
       if (!returning && params.get('pay') !== '1') {
         const payment = new URL(location.href);
         payment.searchParams.set('pay', '1');
         const container = document.getElementById('payment-methods');
         container.innerHTML = paymentChoices();
-        const tabby = Boolean(await tabbyOptions(product));
+        const tabby = await tabbyAvailable(product);
         let selectedProvider;
         configurePaymentChoices(container.firstElementChild, item, tabby, selected => {
           selectedProvider = selected;

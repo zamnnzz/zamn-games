@@ -31,13 +31,3 @@ h1 { margin-block: 24px 14px; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height
   .payment { margin-block-start: 9px; }
   #payment-methods:not(:empty) + .actions #continue-payment { margin-block-start: 9px; }
 }
-
-
-#tabby-details fieldset { border: 0; padding: 0; margin: 0; }
-#tabby-details legend { font-size: 1.125rem; font-weight: 900; margin-block-end: 5px; }
-.tabby-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-block: 14px 4px; }
-.tabby-fields label { display: grid; gap: 4px; }
-.tabby-fields input { width: 100%; min-height: 44px; border: 1px solid #c7b2df; border-radius: 9px; padding: 6px 10px; color: inherit; background: #faf7ff; font: inherit; }
-.tabby-fields input:focus-visible { outline: 2px solid #5532a5; outline-offset: 2px; }
-#tabby-details button { width: 100%; justify-items: center; }
-#tabby-details button:disabled { opacity: .65; cursor: wait; }
