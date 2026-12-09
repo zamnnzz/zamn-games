@@ -162,7 +162,7 @@ async function createLink(db, config, account, slug, attemptId) {
       organization_consumer_id: consumerId,
       items: [{ product_id: productId, quantity: 1, allow_custom_quantity: false }],
       max_number_of_payments: 1, valid_until: new Date(existing.expiresAt).toISOString(),
-      payment_methods: { installment: false, bnpl: false, bank_transfer: false },
+      payment_methods: { visa: true, mastercard: true, installment: false, bnpl: false, bank_transfer: false },
       success_redirect_url: success.href, failure_redirect_url: failure.href,
       custom_metadata: { zamn_order_id: attemptId }
     }, signal);
