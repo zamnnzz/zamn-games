@@ -9,13 +9,14 @@ const { isAdminAccount } = require('./_lib/zamn-admin-session');
 const catalog = require('./_lib/zamn-stream-catalog.json');
 
 const completeBundle = 'bundle-complete';
-const completeGames = Object.values(BUNDLES).find(bundle => bundle.id === 'complete').games;
+const bundles = new Map(Object.values(BUNDLES).map(bundle => ['bundle-' + bundle.id, bundle.games]));
 
 function checkoutProduct(slug) {
   if (typeof slug !== 'string' || !Object.hasOwn(catalog, slug)) return null;
   const item = catalog[slug];
-  const games = slug === completeBundle ? completeGames : Object.hasOwn(CODES, slug) ? [slug] : [];
-  if (!games.length || !Number.isSafeInteger(item.halalas) || item.halalas <= 0) return null;
+  const games = item.games ?? bundles.get(slug) ?? [slug];
+  if (!games.length || games.some(game => !Object.hasOwn(CODES, game)) ||
+      !Number.isSafeInteger(item.halalas) || item.halalas <= 0) return null;
   return { slug, name: item.name, halalas: item.halalas, games };
 }
 
