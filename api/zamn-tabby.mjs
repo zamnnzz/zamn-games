@@ -8,10 +8,27 @@ const { hasVerifiedCredential, isCurrentSession, readSession, sign } = require('
 const { isAdminAccount } = require('./_lib/zamn-admin-session');
 const catalog = require('./_lib/zamn-stream-catalog.json');
 
-const product = 'bundle-complete';
-const item = catalog[product];
-const games = Object.values(BUNDLES).find(bundle => bundle.id === 'complete').games;
-const price = (item.halalas / 100).toFixed(2);
+const completeBundle = 'bundle-complete';
+const completeGames = Object.values(BUNDLES).find(bundle => bundle.id === 'complete').games;
+
+function checkoutProduct(slug) {
+  if (typeof slug !== 'string' || !Object.hasOwn(catalog, slug)) return null;
+  const item = catalog[slug];
+  const games = slug === completeBundle ? completeGames : Object.hasOwn(CODES, slug) ? [slug] : [];
+  if (!games.length || !Number.isSafeInteger(item.halalas) || item.halalas <= 0) return null;
+  return { slug, name: item.name, halalas: item.halalas, games };
+}
+
+function orderProduct(order) {
+  if (order.product === undefined && order.halalas === undefined) return checkoutProduct(completeBundle);
+  const item = checkoutProduct(order.product);
+  if (!item || !Number.isSafeInteger(order.halalas) || order.halalas <= 0) return null;
+  return { ...item, halalas: order.halalas };
+}
+
+const amount = item => (item.halalas / 100).toFixed(2);
+const paidOrder = item => ({ state: 'paid', product: item.slug, games: item.games });
+
 const liveOrigin = 'https://zamn.games';
 const webhookUrl = liveOrigin + '/api/zamn-tabby?webhook=1';
 const webhookTitle = 'x-zamn-tabby-webhook';
@@ -54,10 +71,11 @@ async function tabby(settings, path, body) {
   return response.json();
 }
 
-function checkoutBody(origin, orderId, merchant, customer) {
+function checkoutBody(origin, orderId, merchant, customer, item) {
+  const price = amount(item);
   const callback = outcome => {
     const url = new URL('/checkout/', origin);
-    url.search = new URLSearchParams({ product, provider: 'tabby', order: orderId, return: outcome });
+    url.search = new URLSearchParams({ product: item.slug, provider: 'tabby', order: orderId, return: outcome });
     return url.href;
   };
   return {
@@ -101,16 +119,18 @@ async function liveCustomer(db, id) {
   };
 }
 
-async function createCheckout(db, settings, account, orderId, origin, customer) {
+async function createCheckout(db, settings, account, orderId, origin, customer, item) {
   const ref = db.ref(settings.orders + '/' + orderId);
   const now = Date.now();
   const reserved = await ref.transaction(current => current === null
-    ? { account, state: 'creating', createdAt: now }
+    ? { account, product: item.slug, halalas: item.halalas, state: 'creating', createdAt: now }
     : undefined);
   const order = reserved.snapshot.val();
   if (order?.account !== account) return reply({ error: 'invalid_order' }, 404);
+  const scheduledItem = orderProduct(order);
+  if (scheduledItem?.slug !== item.slug) return reply({ error: 'invalid_order' }, 404);
   if (!reserved.committed) {
-    if (order.state === 'paid') return reply({ state: 'paid', product, games });
+    if (order.state === 'paid') return reply(paidOrder(scheduledItem));
     if (order.state === 'ready' && order.createdAt + 30 * 60000 > now && checkoutUrl(order.url)) {
       return reply({ url: order.url });
     }
@@ -127,7 +147,7 @@ async function createCheckout(db, settings, account, orderId, origin, customer) 
     return reply({ error: 'rate_limited' }, 429);
   }
   try {
-    const result = await tabby(settings, '/api/v2/checkout', checkoutBody(origin, orderId, settings.merchant, customer));
+    const result = await tabby(settings, '/api/v2/checkout', checkoutBody(origin, orderId, settings.merchant, customer, item));
     const url = checkoutUrl(result.configuration?.available_products?.installments?.[0]?.web_url);
     if (result.status !== 'created' || !uuid(result.payment?.id) || result.payment.is_test !== settings.test || !url) {
       await ref.update({ state: 'failed' });
@@ -142,12 +162,12 @@ async function createCheckout(db, settings, account, orderId, origin, customer) 
   }
 }
 
-function verified(settings, payment, orderId, paymentId) {
+function verified(settings, payment, orderId, paymentId, item) {
   return payment.id === paymentId && payment.order?.reference_id === orderId &&
     payment.currency === 'SAR' && payment.is_test === settings.test && priceInHalalas(payment.amount) === item.halalas;
 }
 
-function captured(payment) {
+function captured(payment, item) {
   return payment.status?.toUpperCase() === 'CLOSED' &&
     payment.captures?.length === 1 && priceInHalalas(payment.captures[0].amount) === item.halalas &&
     !payment.refunds?.length;
@@ -156,9 +176,11 @@ function captured(payment) {
 async function settle(db, settings, orderId, order) {
   if (order.state === 'paid') return 'paid';
   if (order.state !== 'ready' || !uuid(order.paymentId)) return 'pending';
+  const item = orderProduct(order);
+  if (!item) throw new Error('Invalid Tabby order product');
   const path = '/api/v2/payments/' + order.paymentId;
   let payment = await tabby(settings, path);
-  if (!verified(settings, payment, orderId, order.paymentId)) throw new Error('Tabby order mismatch');
+  if (!verified(settings, payment, orderId, order.paymentId, item)) throw new Error('Tabby order mismatch');
   const status = payment.status?.toUpperCase();
   if (['REJECTED', 'EXPIRED'].includes(status) || payment.is_expired) {
     await db.ref(settings.orders + '/' + orderId).update({ state: 'failed' });
@@ -166,23 +188,23 @@ async function settle(db, settings, orderId, order) {
   }
   if (status === 'AUTHORIZED') {
     try {
-      await tabby(settings, path + '/captures', { amount: price, reference_id: 'capture-' + orderId });
+      await tabby(settings, path + '/captures', { amount: amount(item), reference_id: 'capture-' + orderId });
     } catch (error) {
       // Another request may already have captured this order.
       if (![400, 409].includes(error.status)) throw error;
     }
     payment = await tabby(settings, path);
   }
-  if (!verified(settings, payment, orderId, order.paymentId) || !captured(payment)) return 'pending';
+  if (!verified(settings, payment, orderId, order.paymentId, item) || !captured(payment, item)) return 'pending';
 
-  const gameCodes = games.map(game => CODES[game]);
+  const gameCodes = item.games.map(game => CODES[game]);
   if (gameCodes.some(code => !code)) throw new Error('Missing game activation code');
   const orderPath = settings.orders + '/' + orderId;
   const player = 'baynanaEmailPlayers/' + order.account;
   const updates = {
     [orderPath + '/state']: 'paid',
     [player + (settings.test ? '/zamnTabbyTestPurchases/' : '/zamnTabbyPurchases/') + orderId]: {
-      gameCodes, product, halalas: item.halalas, currency: 'SAR', paymentId: order.paymentId,
+      gameCodes, product: item.slug, halalas: item.halalas, currency: 'SAR', paymentId: order.paymentId,
       activatedAt: payment.captures[0].created_at ? Date.parse(payment.captures[0].created_at) || order.createdAt : order.createdAt
     }
   };
@@ -236,9 +258,9 @@ async function setup(request, db, settings, session, url) {
   }
   const current = await liveSettings(database, settings);
   if (request.method === 'GET') {
-    const control = current?.enabled ? '<p>تابي متاح لعملاء الباقة.</p>' : current?.verifiedLiveOrder
+    const control = current?.enabled ? '<p>تابي متاح للعملاء.</p>' : current?.verifiedLiveOrder
       ? '<form method="post"><button name="action" value="enable">تفعيل تابي للعملاء</button></form>'
-      : current ? '<p>تم تسجيل الإشعارات. جرّب طلبًا مدفوعًا من حساب الإدارة. سيظهر زر التفعيل بعد وصول إشعار إتمام الدفع.</p><a href="/checkout/?product=bundle-complete">مراجعة طلب باقة جميع الألعاب</a>'
+      : current ? '<p>تم تسجيل الإشعارات. جرّب طلبًا مدفوعًا من حساب الإدارة. سيظهر زر التفعيل بعد وصول إشعار إتمام الدفع.</p><a href="/checkout/?product=bundle-complete">مراجعة طلب باقة جميع الألعاب</a> · <a href="/#games-list">اختيار لعبة</a>'
         : '<form method="post"><button name="action" value="register">ربط إشعارات تابي الرسمية</button></form>';
     return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إعداد تابي | زامن</title><main><h1>إعداد تابي في زامن</h1>' + control + '</main></html>', {
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
@@ -295,7 +317,9 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
       if (url.searchParams.get('setup') === '1') return await setup(request, getDb, settings, readSession(req), url);
       if (!settings.test && url.origin !== liveOrigin) return reply({ product: null }, 404);
       if (request.method === 'GET') {
-        if (settings.test) return reply({ product });
+        const item = checkoutProduct(url.searchParams.get('product') ?? completeBundle);
+        const product = item?.slug ?? null;
+        if (!product || settings.test) return reply({ product });
         const db = getDb();
         const live = await liveSettings(db, settings);
         const session = readSession(req);
@@ -311,21 +335,25 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
       if (!await isCurrentSession(db, session)) return reply({ error: 'login_required' }, 401);
       const body = await request.json();
       if (!uuid(body?.orderId)) return reply({ error: 'invalid_order' }, 422);
-      if (body.action === 'create' && body.product === product) {
+      if (body.action === 'create') {
+        const item = checkoutProduct(body.product);
+        if (!item) return reply({ error: 'invalid_order' }, 422);
         if (!settings.test) {
           const live = await liveSettings(db, settings);
           if (!live || (!live.enabled && !isAdminAccount(session.id))) return reply({ error: 'checkout_unavailable' }, 503);
         }
         const customer = settings.test ? testCustomer() : await liveCustomer(db, session.id);
         if (!customer) return reply({ error: 'incomplete_account' }, 422);
-        return await createCheckout(db, settings, session.id, body.orderId, url.origin, customer);
+        return await createCheckout(db, settings, session.id, body.orderId, url.origin, customer, item);
       }
       if (body.action !== 'confirm') return reply({ error: 'invalid_order' }, 422);
       const order = (await db.ref(settings.orders + '/' + body.orderId).get()).val();
       if (order?.account !== session.id) return reply({ error: 'invalid_order' }, 404);
       if (order.state === 'failed') return reply({ state: 'failed' });
       const state = await settle(db, settings, body.orderId, order);
-      return reply(state === 'paid' ? { state, product, games } : { state });
+      const item = orderProduct(order);
+      if (state === 'paid') return item ? reply(paidOrder(item)) : reply({ error: 'invalid_order' }, 422);
+      return reply({ state });
     } catch {
       return reply({ error: 'checkout_unavailable' }, 503);
     }

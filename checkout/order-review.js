@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-direct-1';
+import { checkoutLogin, startPayment, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-games-1';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -55,7 +55,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=tabby-direct-1';
+    sheet.href = '/checkout/order-review.css?v=tabby-games-1';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);

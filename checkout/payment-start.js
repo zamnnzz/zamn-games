@@ -83,9 +83,9 @@ export async function startPayment(product) {
 }
 
 export async function tabbyAvailable(product) {
-  if (product !== 'bundle-complete') return false;
+  if (!product) return false;
   try {
-    const response = await fetch('/api/zamn-tabby', { signal: AbortSignal.timeout(3000) });
+    const response = await fetch('/api/zamn-tabby?' + new URLSearchParams({ product }), { signal: AbortSignal.timeout(3000) });
     return response.ok && (await response.json()).product === product;
   } catch { return false; }
 }
@@ -94,17 +94,21 @@ export function tabbyCheckoutPath(product) {
   return '/checkout/?' + new URLSearchParams({ product, provider: 'tabby', pay: '1' });
 }
 
-export function clearTabbyAttempt() {
-  try { sessionStorage.removeItem('zamn-tabby-order'); } catch {}
+function tabbyAttemptKey(product) {
+  return product === 'bundle-complete' ? 'zamn-tabby-order' : 'zamn-tabby-order:' + product;
+}
+
+export function clearTabbyAttempt(product) {
+  try { sessionStorage.removeItem(tabbyAttemptKey(product)); } catch {}
 }
 
 export async function startTabbyPayment(product) {
   function makeOrder() {
     let orderId;
-    try { orderId = sessionStorage.getItem('zamn-tabby-order'); } catch {}
+    try { orderId = sessionStorage.getItem(tabbyAttemptKey(product)); } catch {}
     if (!orderId) {
       orderId = crypto.randomUUID();
-      try { sessionStorage.setItem('zamn-tabby-order', orderId); } catch {}
+      try { sessionStorage.setItem(tabbyAttemptKey(product), orderId); } catch {}
     }
     return checkoutRequest({ action: 'create', product, orderId }, 'tabby');
   }
@@ -113,11 +117,11 @@ export async function startTabbyPayment(product) {
   try { result = await makeOrder(); }
   catch (error) {
     if (!['new_attempt_required', 'invalid_order'].includes(error.code)) throw error;
-    clearTabbyAttempt();
+    clearTabbyAttempt(product);
     result = await makeOrder();
   }
   if (result.state === 'paid') {
-    clearTabbyAttempt();
+    clearTabbyAttempt(product);
     return purchaseSuccessDestination(result);
   }
   const link = new URL(result.url);

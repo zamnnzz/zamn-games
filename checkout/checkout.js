@@ -1,5 +1,5 @@
-import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices } from '/checkout/order-review.js?v=tabby-direct-1';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-direct-1';
+import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices } from '/checkout/order-review.js?v=tabby-games-1';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-games-1';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -16,7 +16,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   let busy = false;
 
   function finishPurchase(result) {
-    if (usingTabby) clearTabbyAttempt();
+    if (usingTabby) clearTabbyAttempt(product);
     else clearPaymentAttempt(result.product);
     const destination = purchaseSuccessDestination(result);
     const game = purchaseDestination(result.product) !== '/baynana/account/?section=zamn';
@@ -49,7 +49,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
       }
       if (result.state === 'paid') return finishPurchase(result);
       if (usingTabby && result.state === 'failed') {
-        clearTabbyAttempt();
+        clearTabbyAttempt(product);
         status.textContent = 'ما اكتمل الدفع.';
         continuePayment.href = '/checkout/?' + new URLSearchParams({ product });
         continuePayment.textContent = 'العودة لمراجعة الطلب';
@@ -67,7 +67,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         return;
       }
       if (usingTabby && ['incomplete_account', 'tabby_unavailable_for_order'].includes(error.code)) {
-        clearTabbyAttempt();
+        clearTabbyAttempt(product);
         status.textContent = error.code === 'incomplete_account'
           ? 'تأكد من وجود اسم وبريد مؤكّد في حسابك.'
           : 'تابي غير متاح لهذا الطلب. تقدر تختار وسيلة دفع ثانية.';
