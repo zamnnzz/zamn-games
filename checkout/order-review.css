@@ -130,7 +130,7 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
   border-radius: 8px;
   background: white;
 }
-.zamn-payment-brands img:nth-child(n + 4) { grid-column: span 3; }
+.zamn-payment-brands .pay-mark:nth-child(n + 4) { grid-column: span 3; }
 .zamn-payment-brands .zamn-payment-samsung { padding: 5px; }
 .zamn-tabby-badge { display: inline-block; padding: 3px 9px 4px; border-radius: 7px; background: #6cff96; color: #111; font: 900 clamp(.9rem, 3.6vw, 1.1rem)/1.1 system-ui, sans-serif; }
 @media (max-width: 375px) {
@@ -278,26 +278,48 @@ main:has(#payment-methods) { width: min(424px, calc(100% - 24px)); }
 .zamn-tamara-phone { grid-column: 1 / -1; display: grid; gap: 4px; }
 .zamn-tamara-phone input { width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #bcabd3; border-radius: 9px; font: inherit; }
 
-.zamn-payment-options [hidden] {display:none!important}
-.zamn-payment-choices .zamn-payment-options {gap:8px}
-.zamn-payment-options:has(.zamn-tamara:not([hidden])) {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+/* Shared payment picker for the dialog and standalone checkout. */
+.zamn-payment-options [hidden] { display:none!important }
+.zamn-order-review:not(.zamn-bank-preview), main:has(#payment-methods) { width:min(452px,calc(100% - 24px)) }
+.zamn-order-review:not(.zamn-bank-preview) .zamn-review-header { background:linear-gradient(115deg,#291643,#502692);padding-block:10px }
+.zamn-review-heading h2 { font-size:21px }
+.zamn-review-details .zamn-review-item { padding:10px 14px;background:#f6f2ff;border:0 }
+.zamn-review-details .zamn-review-item h3 { font-size:19px }
+.zamn-review-details .zamn-review-item p { font-size:13px }
+.zamn-review-amounts { font-size:14px;border:none;padding-inline:4px }
+.zamn-review-amounts .zamn-review-total { font-size:16px;padding-block:7px 0 }
+.zamn-review-amounts strong { font-size:22px }
+.summary:has(#price-breakdown:not([hidden])) {grid-template-columns:1fr}
+.zamn-payment-choices legend { font-size:16px;margin-block-end:7px }
+.zamn-payment-choices .zamn-payment-options { gap:8px }
+.zamn-payment-options:has(.zamn-payment-option-tabby:not([hidden])),.zamn-payment-options:has(.zamn-tamara:not([hidden])) { grid-template-columns:minmax(0,1.42fr) minmax(0,1fr) }
 .zamn-payment-options:has(.zamn-tamara:not([hidden])):has(.zamn-payment-option-tabby:not([hidden])) > :first-child {grid-row:span 2}
-.zamn-payment-options .zamn-payment-option {align-items:center;padding:7px 10px;column-gap:7px;border-radius:13px}
-.zamn-payment-options :is(.zamn-tamara,.zamn-payment-option-tabby) {grid-column:auto;grid-template-columns:auto 1fr;min-height:46px}
-.zamn-payment-options :is(.zamn-tamara strong,.zamn-payment-option-tabby .zamn-payment-copy) {justify-self:center}
-.zamn-payment-options .zamn-tamara strong,.zamn-payment-options .zamn-tabby-badge {width:min(76px,100%);box-sizing:border-box;line-height:28px;text-align:center;font-size:16px;padding:0}
-.zamn-payment-options .zamn-payment-brands {gap:4px}
-.zamn-payment-options .zamn-payment-brands img {height:30px;padding:0;border:none}
-.zamn-payment-options .zamn-bank-option {justify-self:stretch;justify-content:center;min-height:40px;font-size:14px}
+.zamn-payment-options .zamn-payment-option {box-sizing:border-box;align-items:center;padding:7px 10px;gap:6px;min-height:44px;border-radius:14px;transition:border-color .15s,background-color .15s}
+.zamn-payment-options .zamn-payment-option input {margin:0;accent-color:#6533ba;width:16px;height:16px}
+.zamn-payment-options :is(.zamn-tamara,.zamn-payment-option-tabby) {grid-column:auto;grid-template-columns:auto minmax(0,1fr)}
+.zamn-payment-options .zamn-payment-copy {justify-items:center;gap:4px;align-self:center}
+.zamn-payment-options .zamn-tamara strong,.zamn-payment-options .zamn-tabby-badge {justify-self:center;box-sizing:border-box;width:min(90px,100%);font-size:19px;line-height:30px;text-align:center;padding:0;border-radius:8px}
+.zamn-payment-options .zamn-tabby-badge {letter-spacing:-1px;color:#06251c;background:#58fa96}
+.zamn-payment-options .pay-caption {font-size:13px;font-weight:800;line-height:16px}
+.zamn-payment-options .zamn-payment-option:has(.zamn-payment-brands) {row-gap:6px;align-content:center}
+.zamn-payment-options .zamn-payment-brands {gap:5px}
+.pay-mark {grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;height:34px;background:white;border:1px solid #ede8f4;border-radius:8px}
+.zamn-payment-options .pay-mark img {grid-column:auto;display:block;width:100%;height:32px;object-fit:contain;padding:0;border:0;transform:scale(1.85)}
+.zamn-payment-options .pay-mark .zamn-payment-samsung {transform:none;padding:2px}
+.zamn-payment-options .zamn-bank-option {position:relative;justify-self:stretch;justify-content:center;font-size:15px;font-weight:700;color:#342449}
 .zamn-payment-options .zamn-bank-option input {position:absolute;inset-inline-start:10px}
-.zamn-payment-options .zamn-bank-option {position:relative}
-.zamn-payment-options .zamn-payment-option:has(.zamn-payment-brands) {row-gap:4px}
-@media(max-width:400px){
-.zamn-payment-options .zamn-payment-option {padding:6px;column-gap:4px}
-.zamn-payment-options .zamn-payment-option strong {font-size:13px}
+.zamn-payment-options .zamn-bank-option:has(:checked) {border-color:#7046c5;background:#f8f4ff;box-shadow:inset 0 0 0 1px #7046c5}
+.zamn-review-actions .zamn-review-pay,#payment-methods:not(:empty) + .actions #continue-payment {background:linear-gradient(105deg,#50239b,#713bcb);border-radius:13px;min-height:46px;box-shadow:0 4px 10px #51209721}
+@media(max-width:390px){
+ .zamn-payment-options .zamn-payment-option {padding:6px;column-gap:4px}
+ .zamn-payment-options .pay-caption {font-size:12px}
+ .zamn-payment-options .pay-mark img:not(.zamn-payment-samsung) {transform:scale(1.55)}
 }
 @media(max-height:720px){
-.zamn-order-review .zamn-review-header,.zamn-order-review .zamn-review-body,.zamn-order-review .zamn-review-footer {padding-block:8px}
-.zamn-order-review .zamn-review-item {padding-block:6px}
-.zamn-payment-options .zamn-payment-brands img {height:25px}
+ .zamn-order-review .zamn-review-body,.zamn-order-review .zamn-review-actions {padding-block:7px}
+ .zamn-review-details {gap:7px}
+ .zamn-payment-options .zamn-payment-option {padding-block:5px}
+ .zamn-payment-options .pay-mark {height:29px}
+ .zamn-payment-options .pay-mark img {height:27px}
+ .zamn-review-amounts > div {padding-block:3px}
 }

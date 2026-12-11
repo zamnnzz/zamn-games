@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tamara-2';
+import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-3';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -62,7 +62,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=tamara-2';
+    sheet.href = '/checkout/order-review.css?v=pay-3';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -79,22 +79,22 @@ export function paymentChoices() {
         <span class="zamn-payment-copy">
           <strong>بطاقة أو محفظة</strong>
           <span class="zamn-payment-brands">
-            <img src="${marks}/mada.svg" alt="مدى" width="62" height="36">
-            <img src="${marks}/visa.svg" alt="Visa" width="62" height="36">
-            <img src="${marks}/mastercard.svg" alt="Mastercard" width="62" height="36">
-            <img src="${marks}/apple-pay.svg" alt="Apple Pay" width="62" height="36">
-            <img class="zamn-payment-samsung" src="${marks}/samsung-pay.png" alt="Samsung Pay" width="67" height="30">
+            <span class="pay-mark"><img src="${marks}/mada.svg" alt="مدى" width="62" height="36"></span>
+            <span class="pay-mark"><img src="${marks}/visa.svg" alt="Visa" width="62" height="36"></span>
+            <span class="pay-mark"><img src="${marks}/mastercard.svg" alt="Mastercard" width="62" height="36"></span>
+            <span class="pay-mark"><img src="${marks}/apple-pay.svg" alt="Apple Pay" width="62" height="36"></span>
+            <span class="pay-mark"><img class="zamn-payment-samsung" src="${marks}/samsung-pay.png" alt="Samsung Pay" width="67" height="30"></span>
           </span>
         </span>
       </label>
       <label class="zamn-payment-option zamn-payment-option-tabby" hidden>
         <input type="radio" name="payment-method" value="tabby">
         <span class="zamn-payment-copy">
-          <span class="zamn-tabby-badge" dir="ltr">tabby</span>
+          <span class="zamn-tabby-badge" dir="ltr" aria-hidden="true">tabby</span><span class="pay-caption">ادفع مع تابي</span>
         </span>
       </label>
       <label class="zamn-payment-option zamn-tamara" hidden>
-        <input type="radio" name="payment-method" value="tamara"><strong>تمارا</strong>
+        <input type="radio" name="payment-method" value="tamara"><span class="zamn-payment-copy"><strong aria-hidden="true">تمارا</strong><span class="pay-caption">ادفع مع تمارا</span></span>
       </label>
       <label class="zamn-tamara-phone" hidden>رقم الجوال لتمارا
         <input type="tel" required dir="ltr" autocomplete="tel" placeholder="05XXXXXXXX" pattern="(0|[+]?966)?5[0-9]{8}">
@@ -102,7 +102,7 @@ export function paymentChoices() {
       <label hidden class="zamn-payment-option zamn-bank-option">
         <input type="radio" name="payment-method" value="bank">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2 2 7v2h20V7L12 2Zm0 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM4 11h3v8H4zm6.5 0h3v8h-3zm6.5 0h3v8h-3zM2 20h20v2H2z"/></svg>
-        <span>تحويل بنكي · معاينة</span>
+        <span>تحويل بنكي</span>
       </label>
     </div>
   </fieldset>`;
@@ -286,7 +286,7 @@ export async function showOrderReview(url) {
     let provider;
     configurePaymentChoices(choices, item, tabby, selected => {
       provider = selected;
-      review.querySelector('[data-pay-label]').textContent = selected === 'tamara' ? 'تابع مع تمارا' : selected === 'bank' ? 'عرض تفاصيل التحويل' : selected === 'tabby' ? 'تابع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
+      review.querySelector('[data-pay-label]').textContent = selected === 'tamara' ? 'ادفع مع تمارا' : selected === 'bank' ? 'عرض تفاصيل التحويل' : selected === 'tabby' ? 'ادفع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
       pay.querySelector('.zamn-review-price').hidden = selected !== 'stream' || !priced;
     });
     pay.onclick = async () => {
