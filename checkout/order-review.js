@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, tabbyAvailable, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tabby-games-1';
+import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tamara-1';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -7,6 +7,13 @@ const currency = '<span class="zamn-review-riyal" role="img" aria-label="ريا�
 let catalogRequest;
 let review;
 let styles;
+
+export function paymentRedirectNotice() {
+  return `<div class="zamn-payment-redirect" role="status" aria-live="polite" hidden>
+    <img src="/images/zamn-mark.webp" alt="ألعاب زامن" width="36" height="36">
+    <span>جارٍ تحويلك إلى صفحة الدفع…</span>
+  </div>`;
+}
 
 export function formatTotal(halalas) {
   return amount.format(halalas / 100);
@@ -19,7 +26,7 @@ export function renderPriceBreakdown(summary, item) {
   const hasDiscount = typeof discount?.label === 'string' && Number.isSafeInteger(discount.originalHalalas) && discount.originalHalalas > halalas;
   const rows = hasDiscount
     ? [
-      { label: 'السعر قبل الخصم', value: discount.originalHalalas, kind: 'original' },
+      { label: discount.originalLabel || 'السعر قبل الخصم', value: discount.originalHalalas, kind: 'original' },
       { label: `خصم ${discount.label}`, value: discount.originalHalalas - halalas, kind: 'saving' }
     ]
     : [{ label: item.games ? 'سعر الباقة' : 'سعر اللعبة', value: halalas }];
@@ -55,7 +62,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=tabby-games-1';
+    sheet.href = '/checkout/order-review.css?v=tamara-1';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -87,18 +94,32 @@ export function paymentChoices() {
           <strong>ادفع لاحقًا مع تابي</strong>
         </span>
       </label>
+      <label class="zamn-payment-option zamn-tamara" hidden>
+        <input type="radio" name="payment-method" value="tamara"><strong>تمارا</strong>
+      </label>
+      <label class="zamn-tamara-phone" hidden>رقم الجوال لتمارا
+        <input type="tel" required dir="ltr" autocomplete="tel" placeholder="05XXXXXXXX" pattern="(0|[+]?966)?5[0-9]{8}">
+      </label>
     </div>
   </fieldset>`;
 }
 
-export function configurePaymentChoices(choices, item, tabby, onChange) {
+export function configurePaymentChoices(choices, item, [tabby, tamara], onChange) {
   const stream = choices.querySelector('[value="stream"]');
   const later = choices.querySelector('[value="tabby"]');
-  const update = () => onChange(later.checked ? 'tabby' : 'stream');
+  choices.querySelector('.zamn-tamara').hidden = !tamara;
+  const phone = choices.querySelector('.zamn-tamara-phone');
+  phone.querySelector('input').value = '';
+  const update = () => {
+    const selected = choices.querySelector('input:checked').value;
+    phone.hidden = selected !== 'tamara';
+    phone.querySelector('input').disabled = phone.hidden;
+    onChange(selected);
+  };
   stream.checked = true;
   later.disabled = !tabby;
   later.closest('label').hidden = !tabby;
-  choices.hidden = item.provider !== 'stream' && !tabby;
+  choices.hidden = item.provider !== 'stream' && !tabby && !tamara;
   choices.onchange = update;
   update();
 }
@@ -116,6 +137,7 @@ function createReview() {
     </header>
     <div class="zamn-review-body">
       <p class="zamn-review-status" role="status" data-review-status></p>
+      ${paymentRedirectNotice()}
       <div class="zamn-review-details" data-review-details hidden>
         <div class="zamn-review-item">
           <div><p data-review-type></p><h3 data-review-name></h3></div>
@@ -151,15 +173,17 @@ export async function showOrderReview(url) {
   review ??= createReview();
   if (review.open) return;
   const status = review.querySelector('[data-review-status]');
+  const redirect = review.querySelector('.zamn-payment-redirect');
   const details = review.querySelector('[data-review-details]');
   const pay = review.querySelector('[data-review-pay]');
   const choices = review.querySelector('.zamn-payment-choices');
   const product = url.searchParams.get('product');
-  const tabbyRequest = tabbyAvailable(product);
+  const tabbyRequest = paymentAvailability(product);
   const attempt = new AbortController();
   review.addEventListener('close', () => attempt.abort(), { once: true });
   const secure = review.querySelector('[data-review-secure]');
-  status.hidden = details.hidden = pay.hidden = secure.hidden = true;
+  status.hidden = redirect.hidden = details.hidden = pay.hidden = secure.hidden = true;
+  choices.disabled = false;
   pay.disabled = false;
   const show = (item, tabby) => {
     if (!item) {
@@ -180,28 +204,38 @@ export async function showOrderReview(url) {
     let provider;
     configurePaymentChoices(choices, item, tabby, selected => {
       provider = selected;
-      review.querySelector('[data-pay-label]').textContent = selected === 'tabby' ? 'تابع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
-      pay.querySelector('.zamn-review-price').hidden = selected === 'tabby' || !priced;
+      review.querySelector('[data-pay-label]').textContent = selected === 'tamara' ? 'تابع مع تمارا' : selected === 'tabby' ? 'تابع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
+      pay.querySelector('.zamn-review-price').hidden = selected !== 'stream' || !priced;
     });
     pay.onclick = async () => {
-      if (provider === 'tabby') {
-        location.assign(tabbyCheckoutPath(product));
-        return;
-      }
-      pay.disabled = true;
-      status.textContent = 'جارٍ تجهيز الدفع…';
-      status.hidden = false;
+      const phone = choices.querySelector('input[type=tel]');
+      if (provider === 'tamara' && !phone.reportValidity()) return;
+      const viaTabby = provider === 'tabby';
+      const payLabel = review.querySelector('[data-pay-label]');
+      const payPrice = pay.querySelector('.zamn-review-price');
+      const label = payLabel.textContent;
+      pay.disabled = choices.disabled = true;
+      status.hidden = payPrice.hidden = true;
+      redirect.hidden = false;
+      payLabel.textContent = 'جارٍ التحويل…';
       try {
-        const target = await startPayment(url.searchParams.get('product'));
+        const target = await (provider === 'tamara' ? startTamara(product, phone.value) : viaTabby ? startTabbyPayment(product) : startPayment(product));
         if (!attempt.signal.aborted) location.assign(target);
       } catch (error) {
         if (attempt.signal.aborted) return;
         if (error.status === 401) {
-          location.assign(checkoutLogin(url.pathname + url.search));
+          const next = provider === 'tamara' ? '/checkout/?product=' + encodeURIComponent(product) : viaTabby ? tabbyCheckoutPath(product) : url.pathname + url.search;
+          location.assign(checkoutLogin(next));
           return;
         }
-        status.textContent = 'تعذّر فتح الدفع الآن. حاول مرة ثانية.';
-        pay.disabled = false;
+        redirect.hidden = true;
+        status.textContent = error.code === 'tabby_unavailable_for_order'
+          ? 'تابي غير متاح لهذا الطلب. تقدر تختار وسيلة دفع ثانية.'
+          : 'تعذّر فتح الدفع الآن. حاول مرة ثانية.';
+        status.hidden = false;
+        pay.disabled = choices.disabled = false;
+        payLabel.textContent = label;
+        payPrice.hidden = provider !== 'stream' || !priced;
       }
     };
     details.hidden = pay.hidden = secure.hidden = false;

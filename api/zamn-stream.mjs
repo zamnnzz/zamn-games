@@ -277,9 +277,16 @@ export default {
         const products = config ? Object.keys(catalog).filter(slug => usesStream(slug, config)) : [];
         const summaries = Object.fromEntries(Object.entries(catalog).map(([slug, item]) => {
           const games = item.games || bundles.get(slug)?.games;
-          const originalHalalas = item.discountLabel && games?.reduce((total, game) => total + (catalog[game]?.halalas ?? NaN), 0);
+          const originalHalalas = games
+            ? games.reduce((total, game) => total + (catalog[game]?.halalas ?? NaN), 0)
+            : item.originalHalalas;
           const discount = Number.isSafeInteger(originalHalalas) && originalHalalas > item.halalas
-            ? { label: item.discountLabel, originalHalalas } : undefined;
+            ? {
+              label: item.discountLabel || (games ? 'الباقة' : 'اللعبة'),
+              originalHalalas,
+              ...(games && !item.discountLabel ? { originalLabel: 'سعر الألعاب منفردة' } : {})
+            }
+            : undefined;
           return [slug, {
             name: item.reviewName || item.name, halalas: item.halalas, games: games?.length,
             provider: usesStream(slug, config) ? 'stream' : 'store', discount

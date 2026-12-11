@@ -1,7 +1,7 @@
 import { rememberPurchase } from '/checkout/purchase-feedback.js?v=1';
 
 export async function checkoutRequest(body, provider = 'stream') {
-  const endpoint = provider === 'tabby' ? '/api/zamn-tabby' : '/api/zamn-stream';
+  const endpoint = provider === 'tamara' ? '/api/zamn-tabby?tamara=1' : provider === 'tabby' ? '/api/zamn-tabby' : '/api/zamn-stream';
   const response = await fetch(endpoint, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(20000), body: JSON.stringify(body)
@@ -82,10 +82,14 @@ export async function startPayment(product) {
   return result.orderId ? openStreamCheckout(product, result.orderId) : link.href;
 }
 
-export async function tabbyAvailable(product) {
+export function paymentAvailability(product) {
+  return Promise.all(['tabby','tamara'].map(provider => available(product, provider)));
+}
+
+async function available(product, provider) {
   if (!product) return false;
   try {
-    const response = await fetch('/api/zamn-tabby?' + new URLSearchParams({ product }), { signal: AbortSignal.timeout(3000) });
+    const response = await fetch('/api/zamn-tabby?' + new URLSearchParams(provider === 'tamara' ? {product, tamara:'1'} : {product}), { signal: AbortSignal.timeout(3000) });
     return response.ok && (await response.json()).product === product;
   } catch { return false; }
 }
@@ -129,4 +133,32 @@ export async function startTabbyPayment(product) {
     throw new Error('Invalid Tabby checkout URL');
   }
   return link.href;
+}
+
+export function clearTamaraAttempt(product) {
+  try { sessionStorage.removeItem('zamn-tamara:' + product); } catch {}
+}
+
+export async function startTamara(product, phone) {
+  const key = 'zamn-tamara:' + product;
+  let orderId;
+  try { orderId = sessionStorage.getItem(key); } catch {}
+  orderId ||= crypto.randomUUID();
+  try { sessionStorage.setItem(key, orderId); } catch {}
+  let result;
+  try {
+    result = await checkoutRequest({action:'create', product, phone, orderId}, 'tamara');
+  } catch (error) {
+    if (error.code === 'new_attempt_required' || error.status === 401) clearTamaraAttempt(product);
+    throw error;
+  }
+  if (result.state === 'paid') {
+    clearTamaraAttempt(product);
+    return purchaseSuccessDestination(result);
+  }
+  const target = new URL(result.url);
+  if (target.protocol !== 'https:' || !target.hostname.endsWith('.tamara.co') || target.username || target.password) {
+    throw new Error('Invalid Tamara URL');
+  }
+  return target.href;
 }

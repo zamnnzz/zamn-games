@@ -1,25 +1,15 @@
+import tamara from './_lib/zamn-tamara.mjs';
+import { checkoutProduct, liveCustomer } from './_lib/zamn-checkout.mjs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { priceInHalalas, uuid } from './_lib/zamn-stream-client.mjs';
 
 const require = createRequire(import.meta.url);
-const { CODES, BUNDLES } = require('./_lib/activation-catalog');
-const { hasVerifiedCredential, isCurrentSession, readSession, sign } = require('./_lib/baynana-email-session');
+const { CODES } = require('./_lib/activation-catalog');
+const { hasVerifiedCredential, isCurrentSession, readSession } = require('./_lib/baynana-email-session');
 const { isAdminAccount } = require('./_lib/zamn-admin-session');
-const catalog = require('./_lib/zamn-stream-catalog.json');
 
 const completeBundle = 'bundle-complete';
-const bundles = new Map(Object.values(BUNDLES).map(bundle => ['bundle-' + bundle.id, bundle.games]));
-
-function checkoutProduct(slug) {
-  if (typeof slug !== 'string' || !Object.hasOwn(catalog, slug)) return null;
-  const item = catalog[slug];
-  const games = item.games ?? bundles.get(slug) ?? [slug];
-  if (!games.length || games.some(game => !Object.hasOwn(CODES, game)) ||
-      !Number.isSafeInteger(item.halalas) || item.halalas <= 0) return null;
-  return { slug, name: item.name, halalas: item.halalas, games };
-}
-
 function orderProduct(order) {
   if (order.product === undefined && order.halalas === undefined) return checkoutProduct(completeBundle);
   const item = checkoutProduct(order.product);
@@ -99,24 +89,6 @@ function testCustomer() {
     buyer: { name: 'Zamn Test Customer', email: 'otp.success@tabby.ai', phone: '+966500000001' },
     shipping_address: { city: 'Riyadh', address: 'Digital order - test only', zip: '12211' },
     buyer_history: { registered_since: new Date().toISOString(), loyalty_level: 0 }
-  };
-}
-
-function field(value, max) {
-  return typeof value === 'string' && value.trim().length <= max ? value.trim() : '';
-}
-
-async function liveCustomer(db, id) {
-  const account = (await db.ref('baynanaEmailAuth/' + id).get()).val();
-  const player = db.ref('baynanaEmailPlayers/' + id);
-  const email = field(account?.email || (await player.child('email').get()).val(), 254).toLowerCase();
-  const name = field(account?.name || (await player.child('name').get()).val(), 120);
-  const registered = Number(account?.verifiedAt);
-  if (!name || !email || sign('email:' + email) !== id || !hasVerifiedCredential(id, account?.credential) ||
-      !Number.isFinite(registered) || registered <= 0 || registered > Date.now()) return null;
-  return {
-    buyer: { name, email },
-    buyer_history: { registered_since: new Date(registered).toISOString(), is_email_verified: true }
   };
 }
 
@@ -368,4 +340,9 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
   };
 }
 
-export default { fetch: makeHandler() };
+const tabbyHandler = makeHandler();
+export default {
+  fetch(request) {
+    return new URL(request.url).searchParams.get('tamara') === '1' ? tamara.fetch(request) : tabbyHandler(request);
+  }
+};

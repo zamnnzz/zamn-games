@@ -163,3 +163,55 @@ html:has(.zamn-order-review[open]) { overflow: hidden; }
   .zamn-review-pay { min-height: 44px; }
   .zamn-payment-brands img { height: 26px; }
 }
+
+
+.zamn-payment-redirect {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--zamn-line, #e7def6);
+  border-radius: 12px;
+  background: #f8f4ff;
+  color: var(--zamn-ink, #25183e);
+  font-weight: 800;
+}
+.zamn-payment-redirect[hidden] { display: none; }
+.zamn-payment-redirect img { flex: none; border-radius: 8px; }
+.zamn-review-body > .zamn-payment-redirect:not([hidden]) { margin-block-end: 12px; }
+.payment > .zamn-payment-redirect:not([hidden]) { margin-block-end: 10px; }
+.actions [aria-disabled="true"] { opacity: .7; cursor: wait; }
+
+/* Keep the total and payment action in view on laptop and phone screens. */
+.zamn-review-header { padding-block: 10px; }
+.zamn-review-heading h2 { font-size: 1.45rem; }
+.zamn-review-body { padding-block: 12px; }
+.zamn-review-details { gap: 10px; }
+.zamn-review-item { padding-block: 9px; }
+.zamn-review-amounts > div { padding-block: 5px; }
+.zamn-review-actions { padding-block: 9px; gap: 4px; }
+.zamn-review-pay { min-height: 44px; }
+.zamn-payment-option { min-height: 0; padding-block: 8px; }
+.zamn-payment-brands img { height: 28px; }
+.zamn-review-amounts strong { font-size: 1.45rem; }
+
+main:has(#payment-methods) { padding-block: 12px; }
+main:has(#payment-methods) header { padding-block: 5px; }
+main:has(#payment-methods) h1 { margin-block: 12px 8px; font-size: 1.65rem; }
+main:has(#payment-methods) :is(.summary, .payment) { padding: 12px 16px; }
+
+/* Center a single, compact column in the available viewport. */
+.zamn-order-review {
+  --zamn-inset: clamp(14px, 3vw, 22px);
+  width: min(424px, calc(100% - 24px));
+}
+body:has(main #payment-methods) {
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+}
+main:has(#payment-methods) { width: min(424px, calc(100% - 24px)); }
+.zamn-tamara { grid-column: 1 / -1; align-items: center; min-height: 44px; }
+.zamn-tamara strong { justify-self: start; background: linear-gradient(105deg,#ffccad,#f6bade,#bedefa); padding: 1px 15px; border-radius: 7px; }
+.zamn-tamara-phone { grid-column: 1 / -1; display: grid; gap: 4px; }
+.zamn-tamara-phone input { width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #bcabd3; border-radius: 9px; font: inherit; }
