@@ -301,8 +301,15 @@ async function setup(request, db, settings, session, url) {
       return reply({ error: 'webhook_configuration_save_failed' }, 503);
     }
   } else if (action === 'enable' && current?.verifiedLiveOrder) {
-    await database.ref(settingsPath).transaction(value =>
-      value?.keyProof === current.keyProof && value.verifiedLiveOrder ? { ...value, enabled: true } : undefined);
+    const result = await database.ref(settingsPath).transaction(value => {
+      // Firebase may first call this with an empty local cache, then retry with the server value.
+      if (value === null) return null;
+      if (value.keyProof !== current.keyProof || !value.verifiedLiveOrder) return;
+      return { ...value, enabled: true };
+    });
+    if (!result.committed || result.snapshot.val()?.enabled !== true) {
+      return reply({ error: 'tabby_activation_not_saved' }, 409);
+    }
   } else if (action !== 'register' || !current) return reply({ error: 'invalid_action' }, 409);
   return Response.redirect(url.href, 303);
 }
