@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tamara-1';
+import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tamara-2';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -62,7 +62,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=tamara-1';
+    sheet.href = '/checkout/order-review.css?v=tamara-2';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -91,7 +91,6 @@ export function paymentChoices() {
         <input type="radio" name="payment-method" value="tabby">
         <span class="zamn-payment-copy">
           <span class="zamn-tabby-badge" dir="ltr">tabby</span>
-          <strong>ادفع لاحقًا مع تابي</strong>
         </span>
       </label>
       <label class="zamn-payment-option zamn-tamara" hidden>
@@ -99,6 +98,11 @@ export function paymentChoices() {
       </label>
       <label class="zamn-tamara-phone" hidden>رقم الجوال لتمارا
         <input type="tel" required dir="ltr" autocomplete="tel" placeholder="05XXXXXXXX" pattern="(0|[+]?966)?5[0-9]{8}">
+      </label>
+      <label hidden class="zamn-payment-option zamn-bank-option">
+        <input type="radio" name="payment-method" value="bank">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2 2 7v2h20V7L12 2Zm0 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM4 11h3v8H4zm6.5 0h3v8h-3zm6.5 0h3v8h-3zM2 20h20v2H2z"/></svg>
+        <span>تحويل بنكي · معاينة</span>
       </label>
     </div>
   </fieldset>`;
@@ -108,11 +112,14 @@ export function configurePaymentChoices(choices, item, [tabby, tamara], onChange
   const stream = choices.querySelector('[value="stream"]');
   const later = choices.querySelector('[value="tabby"]');
   choices.querySelector('.zamn-tamara').hidden = !tamara;
+  choices.querySelector('.zamn-bank-option').hidden = !tamara && !['localhost','127.0.0.1'].includes(location.hostname);
   const phone = choices.querySelector('.zamn-tamara-phone');
+  phone.hidden = true;
+  delete phone.dataset.required;
   phone.querySelector('input').value = '';
   const update = () => {
     const selected = choices.querySelector('input:checked').value;
-    phone.hidden = selected !== 'tamara';
+    phone.hidden = selected !== 'tamara' || !phone.dataset.required;
     phone.querySelector('input').disabled = phone.hidden;
     onChange(selected);
   };
@@ -122,6 +129,81 @@ export function configurePaymentChoices(choices, item, [tabby, tamara], onChange
   choices.hidden = item.provider !== 'stream' && !tabby && !tamara;
   choices.onchange = update;
   update();
+}
+
+export function showBankPreview(item) {
+  const dialog = document.createElement('dialog');
+  const copyIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M19 10h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2h-8a1 1 0 0 1-1-1v-1"/></svg>';
+  dialog.className = 'zamn-order-review zamn-bank-preview';
+  dialog.dir = 'rtl';
+  dialog.setAttribute('aria-label', 'تفاصيل التحويل البنكي');
+  dialog.innerHTML = `<header class="zamn-review-header"><div class="zamn-review-heading"><h2>التحويل البنكي</h2><p data-name></p></div><button class="zamn-review-close" aria-label="إغلاق">×</button></header>
+    <div class="zamn-bank-body">
+      <div class="zamn-review-item"><strong>المبلغ المطلوب</strong><span class="zamn-review-price" dir="ltr">${currency}<bdi>${formatTotal(item.halalas)}</bdi></span></div>
+      <dl class="zamn-bank-account">
+        <div class="zamn-bank-beneficiary"><dt>المستفيد</dt><dd>حساب تجريبي · لا تحوّل</dd></div>
+        <div><dt>رقم الحساب</dt><dd><bdi dir="ltr">000000000000000000000</bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
+        <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr">SA0000000000000000000000</bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
+      </dl>
+      <form class="zamn-transfer-form">
+        <label>اسم المحوّل<input name="sender" required placeholder="الاسم كما يظهر في الإيصال"></label>
+        <fieldset class="zamn-receipt"><legend>إيصال التحويل</legend>
+          <div><label>صورة أو ملف PDF<input name="receipt" type="file" accept="image/*,.pdf,application/pdf"></label>
+          <label>تصوير الإيصال<input name="camera" type="file" accept="image/*" capture="environment"></label></div>
+          <output hidden></output>
+        </fieldset>
+        <button class="zamn-review-pay" type="submit">معاينة الإيصال</button>
+      </form>
+      <small role="status">بيانات مؤقتة للمعاينة. يبقى الإيصال على جهازك.</small>
+    </div>`;
+  dialog.querySelector('[data-name]').textContent = item.name;
+  dialog.querySelector('.zamn-review-close').onclick = () => dialog.close();
+  const status = dialog.querySelector('[role="status"]');
+  for (const button of dialog.querySelectorAll('[data-copy]')) {
+    let resetFeedback;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+        clearTimeout(resetFeedback);
+        button.textContent = 'تم النسخ';
+        button.classList.add('is-copied');
+        status.textContent = button.getAttribute('aria-label').replace('نسخ', 'تم نسخ');
+        resetFeedback = setTimeout(() => {
+          button.innerHTML = copyIcon;
+          button.classList.remove('is-copied');
+        }, 2000);
+      } catch {
+        status.textContent = 'حدّد الرقم وانسخه يدويًا.';
+      }
+    };
+  }
+  const form = dialog.querySelector('form');
+  const { receipt, camera } = form.elements;
+  const attachment = form.querySelector('output');
+  receipt.required = true;
+  for (const picker of [receipt, camera]) {
+    picker.onchange = () => {
+      const other = picker === receipt ? camera : receipt;
+      if (picker.files.length) other.value = '';
+      const file = picker.files[0] || other.files[0];
+      receipt.required = !file;
+      attachment.textContent = file?.name || '';
+      attachment.hidden = !file;
+    };
+  }
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!form.elements.sender.value.trim()) {
+      form.elements.sender.value = '';
+      form.reportValidity();
+      return;
+    }
+    form.hidden = true;
+    status.textContent = 'معاينة فقط · لم يُرسل الإيصال ولم يُسجّل أي طلب.';
+  };
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function createReview() {
@@ -204,12 +286,13 @@ export async function showOrderReview(url) {
     let provider;
     configurePaymentChoices(choices, item, tabby, selected => {
       provider = selected;
-      review.querySelector('[data-pay-label]').textContent = selected === 'tamara' ? 'تابع مع تمارا' : selected === 'tabby' ? 'تابع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
+      review.querySelector('[data-pay-label]').textContent = selected === 'tamara' ? 'تابع مع تمارا' : selected === 'bank' ? 'عرض تفاصيل التحويل' : selected === 'tabby' ? 'تابع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
       pay.querySelector('.zamn-review-price').hidden = selected !== 'stream' || !priced;
     });
     pay.onclick = async () => {
+      if (provider === 'bank') return showBankPreview(item);
       const phone = choices.querySelector('input[type=tel]');
-      if (provider === 'tamara' && !phone.reportValidity()) return;
+      if (provider === 'tamara' && !phone.disabled && !phone.reportValidity()) return;
       const viaTabby = provider === 'tabby';
       const payLabel = review.querySelector('[data-pay-label]');
       const payPrice = pay.querySelector('.zamn-review-price');
@@ -229,7 +312,11 @@ export async function showOrderReview(url) {
           return;
         }
         redirect.hidden = true;
-        status.textContent = error.code === 'tabby_unavailable_for_order'
+        if (error.code === 'phone_required') {
+          phone.parentElement.dataset.required = '1';
+          phone.parentElement.hidden = phone.disabled = false;
+        }
+        status.textContent = error.code === 'phone_required' ? 'أدخل رقم الجوال للمتابعة مع تمارا.' : error.code === 'tabby_unavailable_for_order'
           ? 'تابي غير متاح لهذا الطلب. تقدر تختار وسيلة دفع ثانية.'
           : 'تعذّر فتح الدفع الآن. حاول مرة ثانية.';
         status.hidden = false;

@@ -50,7 +50,10 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       headers: { Authorization: 'Bearer ' + env.TAMARA_API_TOKEN, 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-    if (!response.ok) throw Object.assign(new Error('Tamara request failed'), {status: response.status});
+    if (!response.ok) {
+      const needsPhone = path === '/checkout' && [400,422].includes(response.status) && /phone|mobile.number|جوال/i.test(await response.text());
+      throw Object.assign(new Error('Tamara request failed'), {status: response.status, needsPhone});
+    }
     return response.json();
   }
 
@@ -138,7 +141,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       if (!allowed(session)) return reply({},403);
       const item = checkoutProduct(body.product);
       const phone = String(body.phone || '').replace(/[ +()-]/g,'').replace(/^(966|0)/,'');
-      if (body.action !== 'create' || !item || !/^5\d{8}$/.test(phone)) return reply({error:'invalid_order'},422);
+      if (body.action !== 'create' || !item || (body.phone && !/^5\d{8}$/.test(phone))) return reply({error:'invalid_order'},422);
       const customer = await liveCustomer(db,session.id);
       if (!customer) return reply({error:'incomplete_account'},422);
       const now = Date.now();
@@ -163,7 +166,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
         risk_assessment: await riskAssessment(db, session.id, customer.buyer_history.registered_since),
         description:item.name, country_code:'SA', locale:'ar_SA', platform:'web',
         is_mobile:/Mobile|Android/i.test(request.headers.get('user-agent') || ''),
-        consumer:{first_name:first,last_name:rest.join(' ') || first,email:customer.buyer.email,phone_number:'+966'+phone},
+        consumer:{first_name:first,last_name:rest.join(' ') || first,email:customer.buyer.email,phone_number:phone ? '+966'+phone : undefined},
         items:[{name:item.name,reference_id:item.slug,sku:item.slug,type:'Digital',quantity:1,unit_price:total,total_amount:total,tax_amount:money(0),discount_amount:money(0)}],
         merchant_url:{success:back+'success',failure:back+'failure',cancel:back+'cancel',notification:origin+'/api/zamn-tabby?tamara=1&webhook=1'}
       });
@@ -171,7 +174,10 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       if (!uuid(result.order_id) || target.protocol !== 'https:' || !target.hostname.endsWith('.tamara.co') || target.username || target.password) throw new Error('Invalid checkout');
       await ref.update({remote:result.order_id,checkoutId:result.checkout_id,url:target.href,state:'ready'});
       return reply({url:target.href});
-    } catch { return reply({error:'checkout_unavailable'},503); }
+    } catch (error) {
+      if (error.needsPhone) return reply({error:'phone_required'},422);
+      return reply({error:'checkout_unavailable'},503);
+    }
   };
 }
 export default {fetch:makeHandler()};

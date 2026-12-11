@@ -149,7 +149,7 @@ export async function startTamara(product, phone) {
   try {
     result = await checkoutRequest({action:'create', product, phone, orderId}, 'tamara');
   } catch (error) {
-    if (error.code === 'new_attempt_required' || error.status === 401) clearTamaraAttempt(product);
+    if (['phone_required','new_attempt_required'].includes(error.code) || error.status === 401) clearTamaraAttempt(product);
     throw error;
   }
   if (result.state === 'paid') {

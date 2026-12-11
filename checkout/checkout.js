@@ -1,5 +1,5 @@
-import { getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=tamara-1';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tamara-1';
+import { showBankPreview, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=tamara-2';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=tamara-2';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -50,7 +50,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
     const viaTabby = selectedProvider === 'tabby';
     if (busy) return;
     const phone = paymentMethods.querySelector('input[type=tel]');
-    if (!returning && selectedProvider === 'tamara' && !phone?.reportValidity()) return;
+    if (!returning && selectedProvider === 'tamara' && !phone.disabled && !phone.reportValidity()) return;
     busy = true;
     retry.hidden = true;
     let navigating = false;
@@ -90,6 +90,12 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         navigating = true;
         if (fromReview) location.assign(checkoutLogin(next));
         else location.replace(checkoutLogin(next));
+        return;
+      }
+      if (error.code === 'phone_required') {
+        phone.parentElement.dataset.required = '1';
+        phone.parentElement.hidden = phone.disabled = false;
+        status.textContent = 'أدخل رقم الجوال للمتابعة مع تمارا.';
         return;
       }
       if (viaTabby && ['incomplete_account', 'tabby_unavailable_for_order'].includes(error.code)) {
@@ -150,12 +156,14 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
           selectedProvider = selected;
           continuePayment.href = selected === 'tabby' ? tabbyCheckoutPath(product) : payment.pathname + payment.search;
           if (selected === 'tamara') continuePayment.href = '/checkout/?product=' + encodeURIComponent(product);
-          continuePayment.textContent = selected === 'tamara' ? 'تابع مع تمارا' : selected === 'tabby' ? 'تابع مع تابي' :
+          if (selected === 'bank') continuePayment.href = '#bank-transfer';
+          continuePayment.textContent = selected === 'tamara' ? 'تابع مع تمارا' : selected === 'bank' ? 'عرض تفاصيل التحويل' : selected === 'tabby' ? 'تابع مع تابي' :
             Number.isInteger(item.halalas) ? `ادفع ${formatTotal(item.halalas)} ريال` : 'انتقل للدفع';
         });
         continuePayment.addEventListener('click', event => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
+          if (selectedProvider === 'bank') return showBankPreview(item);
           prepare(true, selectedProvider);
         });
         continuePayment.hidden = false;
