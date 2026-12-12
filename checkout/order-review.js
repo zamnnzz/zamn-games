@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-5';
+import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-6';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -62,7 +62,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=pay-5';
+    sheet.href = '/checkout/order-review.css?v=pay-6';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -145,20 +145,25 @@ export function showBankTransfer(item) {
     <div class="zamn-bank-body">
       <div class="zamn-review-item"><strong>المبلغ المطلوب</strong><span class="zamn-review-price" dir="ltr">${currency}<bdi>${formatTotal(item.halalas)}</bdi></span></div>
       <dl class="zamn-bank-account">
+        <div class="zamn-bank-fixed"><dt>اختر الحساب البنكي</dt><dd>مصرف الراجحي - ${bank.name}</dd></div>
         <div class="zamn-bank-beneficiary"><dt>اسم صاحب الحساب</dt><dd><bdi>${bank.name}</bdi><button type="button" aria-label="نسخ اسم صاحب الحساب" data-copy>${copyIcon}</button></dd></div>
         <div><dt>رقم الحساب</dt><dd><bdi dir="ltr">${bank.account}</bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
         <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr">${bank.iban}</bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
       </dl>
       <form class="zamn-transfer-form">
-        <label>اسم صاحب الحساب المحوّل منه<input minlength="2" maxlength="90" name="sender" required placeholder="الاسم كما يظهر في الإيصال"></label>
-        <fieldset class="zamn-receipt"><legend>إيصال التحويل</legend>
+        <div class="zamn-transfer-intro"><strong>بيانات التحويل البنكي</strong>
+          <p>أرفق إيصال التحويل البنكي، وأدخل اسم صاحب الحساب لإتمام مراجعة طلبك.</p>
+        </div>
+        <label><span>اسم صاحب الحساب المحوّل منه <span class="zamn-required" aria-hidden="true">*</span></span><input minlength="2" maxlength="90" name="sender" required placeholder="أدخل الاسم"></label>
+        <fieldset class="zamn-receipt"><legend>أرفق صورة إيصال التحويل.</legend>
           <div><label>صورة أو PDF حتى ٣ م.ب<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
           <label>تصوير الإيصال<input name="camera" type="file" accept="image/*" capture="environment"></label></div>
           <output hidden></output>
+          <span class="zamn-receipt-error" role="alert" hidden>أرفق صورة إيصال التحويل.</span>
         </fieldset>
         <button class="zamn-review-pay" type="submit">تأكيد الدفع</button>
       </form>
-      <small role="status">أرفق إيصال التحويل البنكي، وأدخل اسم صاحب الحساب لإتمام مراجعة طلبك.</small>
+      <small role="status"></small>
     </div>`;
   dialog.querySelector('[data-name]').textContent = item.name;
   dialog.querySelector('.zamn-review-close').onclick = () => dialog.close();
@@ -185,13 +190,21 @@ export function showBankTransfer(item) {
   const form = dialog.querySelector('form');
   const { receipt, camera } = form.elements;
   const attachment = form.querySelector('output');
+  const receiptError = form.querySelector('.zamn-receipt-error');
   receipt.required = true;
+  receipt.addEventListener('invalid', event => {
+    event.preventDefault();
+    receiptError.hidden = false;
+    receipt.setAttribute('aria-invalid','true');
+  });
   for (const picker of [receipt, camera]) {
     picker.onchange = () => {
       const other = picker === receipt ? camera : receipt;
       if (picker.files.length) other.value = '';
       const file = picker.files[0] || other.files[0];
       receipt.required = !file;
+      receiptError.hidden = true;
+      receipt.removeAttribute('aria-invalid');
       attachment.textContent = file?.name || '';
       attachment.hidden = !file;
     };

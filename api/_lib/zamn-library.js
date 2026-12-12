@@ -150,7 +150,37 @@ async function reviewPhoneRecovery(db, store, id, requestId, decision) {
   return 'phone_already_linked';
 }
 
-async function readLibrary(db, store, id) {
+// A direct grant overwrites a removal. Only orders present at removal stay suppressed.
+function matchingOrders(orders, code) {
+  const keys = code === CODES['photos-1'] ? [code,'1850','17007'] : [code];
+  return Object.keys(orders).filter(id => keys.some(key => orders[id].includes(key)));
+}
+
+function collectOrders(...sources) {
+  const orders = Object.create(null);
+  for (const source of sources) {
+    for (const [id,order] of Object.entries(source || {})) {
+      if (Array.isArray(order?.gameCodes)) (orders[id] ||= []).push(...order.gameCodes);
+    }
+  }
+  return orders;
+}
+
+function applyRemovals(codes, direct, orders) {
+  for (const code of Object.values(CODES)) {
+    const removal = direct?.[code];
+    if (removal?.revoked !== true) continue;
+    const previous = new Set(removal.orders || []);
+    if (matchingOrders(orders,code).some(id=>!previous.has(id))) continue;
+    codes.delete(code);
+    if (code === CODES['photos-1']) {
+      codes.delete('1850');
+      codes.delete('17007');
+    }
+  }
+}
+
+async function readLibrary(db, store, id, removalCode) {
   const [phone, direct, purchaseKey] = await Promise.all([
     linkedPhone(db, id),
     db.ref('baynanaEmailPlayers/' + id + '/games').get().then(snap => snap.val()),
@@ -168,7 +198,9 @@ async function readLibrary(db, store, id) {
   ]);
   const codes = new Set([...phoneOrders.flatMap(orderCodes), ...orderCodes(emailOrders), ...[direct, ...oldGames].flatMap(grantCodes)]);
   if (codes.has('1850') || codes.has('17007')) codes.add(CODES['photos-1']);
-  return { games: Object.keys(CODES).filter(slug => codes.has(CODES[slug])), phoneLinked: Boolean(phone), storeAvailable: Boolean(store) };
+  const orders = collectOrders(...phoneOrders,emailOrders);
+  applyRemovals(codes,direct,orders);
+  return { ...(removalCode ? {priorOrders:matchingOrders(orders,removalCode)} : {}), games: Object.keys(CODES).filter(slug => codes.has(CODES[slug])), phoneLinked: Boolean(phone), storeAvailable: Boolean(store) };
 }
 
-module.exports = { emailPurchaseKey, linkedPhone, listRecoveryRequests, normalizePurchasePhone, purchaseRecoveryStatus, readLibrary, recoveryRequestRef, requestPhoneRecovery, reviewPhoneRecovery };
+module.exports = { applyRemovals, collectOrders, emailPurchaseKey, linkedPhone, listRecoveryRequests, normalizePurchasePhone, purchaseRecoveryStatus, readLibrary, recoveryRequestRef, requestPhoneRecovery, reviewPhoneRecovery };

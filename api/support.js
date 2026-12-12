@@ -111,21 +111,22 @@ async function manageEmailCustomerGames(accounts, store, body) {
   const account = (await accounts.ref('baynanaEmailAuth/' + id).get()).val();
   if (!hasVerifiedCredential(id, account?.credential)) return {status:404, error:'email_account_not_found'};
 
-  const {games: owned} = await readLibrary(accounts, store, id);
+  const game = ADMIN_GAMES.find(entry => entry.slug === body.slug);
+  const {games: owned,priorOrders} = await readLibrary(accounts, store, id, game?.code);
   const games = ADMIN_GAMES.map(({slug,name}) => ({slug, name, owned:owned.includes(slug)}));
   if (body.action === 'set-customer-game') {
-    const game = ADMIN_GAMES.find(entry => entry.slug === body.slug);
-    if (!game || body.enabled !== true) return {status:422, error:'invalid_game'};
-    if (!owned.includes(game.slug)) {
+    if (!game || typeof body.enabled !== 'boolean') return {status:422, error:'invalid_game'};
+    const enabled = body.enabled;
+    if (owned.includes(game.slug) !== enabled) {
       const at = Date.now();
-      const audit = sign('zamn-admin-game:' + id + ':' + game.slug);
-      const tracking = await trackingUpdates(accounts, 'email:' + id, [{type:'game',id:game.slug}], 'admin', at);
+      const audit = accounts.ref('adminGameChangesV1').push().key;
+      const tracking = enabled ? await trackingUpdates(accounts, 'email:' + id, [{type:'game',id:game.slug}], 'admin', at) : {};
       await accounts.ref().update({
         ...tracking,
-        ['baynanaEmailPlayers/' + id + '/games/' + game.code]:true,
-        ['adminGameChangesV1/' + audit]:{admin:ownerEmail,accountId:id,slug:game.slug,enabled:true,at}
+        ['baynanaEmailPlayers/' + id + '/games/' + game.code]:enabled ? true : {revoked:true,orders:priorOrders,at},
+        ['adminGameChangesV1/' + audit]:{admin:ownerEmail,accountId:id,slug:game.slug,enabled,at}
       });
-      games.find(entry => entry.slug === game.slug).owned = true;
+      games.find(entry => entry.slug === game.slug).owned = enabled;
     }
   }
   return {status:200, ok:true, customer:{email,name:String(account.name || 'لاعب').slice(0,100)}, games};

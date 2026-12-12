@@ -109,7 +109,7 @@
     result.className = 'admin-grants-result';
     panel.append(heading);
     if (pane) {
-      const intro = make('p','اختر عميلًا من القائمة أو ابحث عنه لعرض ألعابه وإضافة لعبة إلى حسابه.');
+      const intro = make('p','اختر عميلًا من القائمة أو ابحث عنه لعرض ألعابه وإضافة لعبة أو إزالتها من حسابه.');
       intro.className = 'admin-grants-intro';
       panel.append(intro);
     }
@@ -243,7 +243,7 @@
       const revoke = make('button','إزالة اللعبة');
       grant.type = revoke.type = 'button';
       revoke.className = 'admin-grants-remove';
-      revoke.hidden = byEmail;
+
       const state = make('p');
       function sync() {
         const game = games.find(entry => entry.slug === select.value);
@@ -280,7 +280,12 @@
 
       select.addEventListener('change',sync);
       grant.addEventListener('click',()=>change(true));
-      revoke.addEventListener('click',()=>change(false));
+      revoke.addEventListener('click',()=>{
+        const game = games.find(entry => entry.slug === select.value);
+        if (!game?.owned || saving || !active) return;
+        const question = 'إزالة «' + game.name + '» من حساب ' + contact.textContent + '؟';
+        if (window.confirm(question + '\nلن يُحذف تقدّم اللعب أو سجل الشراء.')) change(false);
+      });
       const customerHeading = make('h3',customer.name);
       customerHeading.tabIndex = -1;
       result.append(customerHeading,contact);

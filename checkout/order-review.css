@@ -325,3 +325,14 @@ main:has(#payment-methods) { width: min(424px, calc(100% - 24px)); }
  .zamn-payment-options .pay-mark img {height:27px}
  .zamn-review-amounts > div {padding-block:3px}
 }
+
+.zamn-bank-fixed { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.zamn-bank-fixed dd { font-size:.86rem; }
+.zamn-transfer-intro p { font-size:.81rem; line-height:1.4; }
+.zamn-required, .zamn-receipt-error { color:#be2337; }
+.zamn-receipt-error { display:block; font-size:.84rem; }
+.zamn-receipt label:has([aria-invalid="true"]) { outline:1px solid #be2337; }
+.zamn-bank-body > small:empty { display:none; }
+.zamn-bank-preview .zamn-bank-body { gap:6px; padding-block:8px; }
+.zamn-bank-preview .zamn-bank-account div { padding-block:3px; }
+.zamn-bank-preview .zamn-transfer-form { gap:6px; }
