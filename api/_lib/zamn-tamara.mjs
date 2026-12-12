@@ -39,9 +39,7 @@ function authenticated(request, url, key) {
 }
 
 export function makeHandler({env = process.env, getDb = () => require('./baynana-email-database').emailDatabase(), send = fetch} = {}) {
-  const adminTrial = !env.TAMARA_MODE && env.VERCEL_ENV === 'production';
-  const live = adminTrial || env.TAMARA_MODE === 'live';
-  const allowed = session => !adminTrial || (session && require('./zamn-admin-session').isAdminAccount(session.id));
+  const live = env.TAMARA_MODE === 'live' || (!env.TAMARA_MODE && env.VERCEL_ENV === 'production');
   const origin = live ? 'https://zamn.games' : env.TAMARA_SANDBOX_ORIGIN;
   const orders = live ? 'zamnTamaraOrders' : 'zamnTamaraTestOrders';
   async function api(path, body) {
@@ -107,10 +105,6 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
     if (request.method === 'GET') {
       const item = checkoutProduct(url.searchParams.get('product'));
       if (!enabled || !item) return reply({product:null});
-      if (adminTrial) {
-        const session = readSession({headers:{cookie:request.headers.get('cookie')}});
-        if (!allowed(session) || !await isCurrentSession(getDb(),session)) return reply({product:null});
-      }
       return reply({product:item.slug});
     }
     if (!enabled || request.method !== 'POST') return reply({error:'unavailable'},503);
@@ -138,7 +132,6 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
         if (order?.account !== session.id) return reply({},404);
         return reply(await settle(db,id,order));
       }
-      if (!allowed(session)) return reply({},403);
       const item = checkoutProduct(body.product);
       const phone = String(body.phone || '').replace(/[ +()-]/g,'').replace(/^(966|0)/,'');
       if (body.action !== 'create' || !item || (body.phone && !/^5\d{8}$/.test(phone))) return reply({error:'invalid_order'},422);
