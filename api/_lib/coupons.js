@@ -99,9 +99,11 @@ function same(a,b){
 async function change(db,uid,p,key,mode,receipt){
   if(!p)return true;
   const ref=db.ref(root+'/'+p.code);
-  await ref.get();
+  if(!(await ref.get()).val())return false;
   const result=await ref.transaction(c=>{
-    if(!c)return;
+    // An uncached transaction may start at null. Compare against the server
+    // before rejecting it. A genuinely absent record never counts as success.
+    if(c==null)return null;
     const now=Date.now(),paid=c.orders?.[key],h=c.holds?.[key];
     if(paid)return mode==='paid'&&paid.uid===uid&&same(paid,p)?c:undefined;
     if(h&&(h.uid!==uid||!same(h,p)||(h.receipt&&h.receipt!==receipt)))return;
@@ -129,7 +131,7 @@ async function change(db,uid,p,key,mode,receipt){
     c.used=(c.used||0)+1;c.users??={};c.users[uid]=(c.users[uid]||0)+1;
     return c;
   });
-  return result.committed;
+  return result.committed && !!result.snapshot.val();
 }
 async function settle(db,order,key,receipt){
   if(!order.coupon)return;

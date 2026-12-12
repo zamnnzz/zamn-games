@@ -17,6 +17,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   status.insertAdjacentHTML('beforebegin', paymentRedirectNotice());
   const redirect = status.previousElementSibling;
   let busy = false;
+  let rejectCoupon;
 
   function setRedirecting(pending) {
     redirect.hidden = !pending;
@@ -96,7 +97,9 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         else location.replace(checkoutLogin(next));
         return;
       }
-      if(error.code==='coupon_unavailable'){status.textContent='الكوبون غير متاح أو محجوز لطلب آخر. إذا دفعت لا تكرّر الدفع، وراجع طلباتك.';return}
+      if(error.code==='coupon_unavailable'){
+        if(!returning && rejectCoupon && window.zamnCheckoutCoupon){rejectCoupon();return}
+        status.textContent='الكوبون غير متاح أو محجوز لطلب آخر. إذا دفعت لا تكرّر الدفع، وراجع طلباتك.';return}
       if(error.code==='offer_pending'){
         status.textContent='عرض ٣ بسعر لعبتين مرتبط بطلب آخر. راجع طلباتك أو أكمل محاولة الدفع السابقة.';
         return;
@@ -228,6 +231,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
             input.focus();
           };
           const reset=(net,code)=>{
+            status.textContent='';
             item.halalas=net;
             item.discount=code?{originalHalalas:base,label:'الكوبون'}:previous;
             item.coupon=code;
@@ -245,6 +249,13 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
             applied.querySelector('strong').textContent=code?'وفّرت '+formatTotal(base-net)+' ر.س بالكوبون':'';
             message.textContent='';
             paymentMethods.querySelector('fieldset')?.onchange?.();
+          };
+          rejectCoupon=()=>{
+            const code=item.coupon;
+            reset(base,null);
+            input.value=code;
+            message.textContent='تعذّر حجز الكوبون. رجعنا السعر قبل الكوبون. راجع الإجمالي قبل الدفع، وإذا دفعت راجع طلباتك ولا تكرر الدفع.';
+            input.focus();
           };
           coupon.querySelector('form').onsubmit=async event=>{
             event.preventDefault();

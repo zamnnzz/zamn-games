@@ -17,6 +17,24 @@ async function setup(){
   const {checkoutProduct}=await import('../api/_lib/zamn-checkout.mjs');
   const {uuid,priceInHalalas}=await import('../api/_lib/zamn-stream-client.mjs');
   const item=checkoutProduct('horof-bell'),db=await setup(),uid='buyer';
+  {
+    const cold=await setup();
+    const testItem=checkoutProduct('aljawab-almajhool');
+    await coupons.manage(cold,{operation:'create',code:'ZAMN',days:3,type:'fixed',value:1199,minimum:0,globalLimit:1,perUser:1},()=>{});
+    const preview=await coupons.preview(cold,uid,testItem,'ZAMN');
+    assert.equal(preview.net,100);
+    const payload=coupons.request({coupon:{...preview,product:testItem.slug}},testItem);
+    const uncached={ref(path){
+      const ref=cold.ref(path);
+      return {...ref,transaction(fn){
+        if(fn(null)===undefined)return {committed:false};
+        return ref.transaction(fn);
+      }};
+    }};
+    assert.equal(await coupons.change(uncached,uid,payload,'S_first','hold'),true);
+    assert.equal(await coupons.change(uncached,uid,payload,'S_second','hold'),false);
+    assert.equal(await coupons.change(uncached,uid,{...payload,code:'GONE'},'S_missing','hold'),false);
+  }
   const value=await coupons.preview(db,uid,item,'save');
   assert.deepEqual(value,{code:'SAVE',net:1399});
   const p=coupons.request({coupon:value},item);
