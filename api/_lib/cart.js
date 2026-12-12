@@ -71,10 +71,10 @@ async function priceChanged(db,uid,slug){
 async function cartStatus(db,uid){
   const [profile,records]=await Promise.all([
     library(db,uid),
-    db.ref('zamnBankV1/orders').orderByChild('uid').equalTo(uid).get()
+    require('./customer-bank-orders').customerBankOrders(db,uid)
   ]);
   const pending=new Set(),pendingGifts=new Set();
-  for(const order of Object.values(records.val()||{})){
+  for(const order of Object.values(records)){
     if(order?.uid!==uid || order.status!=='pending' || !Array.isArray(order.games))continue;
     for(const game of order.games)(order.gift?pendingGifts:pending).add(game);
   }

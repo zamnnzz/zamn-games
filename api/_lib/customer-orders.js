@@ -7,12 +7,12 @@ async function customerOrders(db,uid) {
   const sources = ['Stream','Tabby','Tamara'];
   const results = await Promise.all([
     ...sources.map(source=>player.child('zamn'+source+'Purchases').get()),
-    db.ref('zamnBankV1/orders').orderByChild('uid').equalTo(uid).get()
+    require('./customer-bank-orders').customerBankOrders(db,uid)
   ]);
   const orders = [];
   results.forEach((snapshot,index)=>{
     const bank = index === sources.length;
-    for (const [id,record] of Object.entries(snapshot.val() || {})) {
+    for (const [id,record] of Object.entries((bank?snapshot:snapshot.val()) || {})) {
       if (!record || (bank && record.uid !== uid)) continue;
       const product = record.product;
       const item = Object.hasOwn(catalog,product) ? catalog[product] : require('./cart').cartProduct(product,true);
