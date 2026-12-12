@@ -13,7 +13,7 @@ const orders=[],catalog={},products={},games=new Set();
  const {checkoutProduct}=await import(root+'/api/_lib/zamn-checkout.mjs');
  for(const slug of Object.keys(load('api/_lib/zamn-stream-catalog.json'))){
   const item=products[slug]=checkoutProduct(slug);
-  catalog[slug]={...item,games:item.games.length>1?item.games.length:undefined,provider:'stream'};
+  catalog[slug]={...item,contents:item.games,games:item.games.length>1?item.games.length:undefined,provider:'stream'};
  }
  await coupons.manage(db,{operation:'create',code:'ZAMN20',value:20,type:'percent',days:3,minimum:1100,cap:1000,perUser:1,globalLimit:50,visible:true},()=>{});
  http.createServer(async(req,res)=>{
@@ -36,14 +36,14 @@ const orders=[],catalog={},products={},games=new Set();
  if(p==='api/zamn-stream' && (url.searchParams.has('cart')||url.searchParams.has('basket'))){
    const basket=url.searchParams.get('basket');
    const selection=url.searchParams.has('cart')?url.searchParams.get('cart').split(','):checkoutProduct(basket)?.games;
-   const q=cart.cartQuote(selection,!orders.length);
-   return q?json({...cart.summary(q),firstPurchase:!orders.length}):json({},422);
+   const q=cart.cartQuote(selection,await cart.firstPurchase(db,'preview'));
+   return q?json({...cart.summary(q),firstPurchase:await cart.firstPurchase(db,'preview')}):json({},422);
  }
  if(body.action==='cart-status'){
    const owned=body.product&&item?cart.conflicts(item.slug,item.games,[...games]):[...games];
-   return json({ok:true,owned,firstPurchase:!orders.length,pending:[],pendingGifts:[]});
+   return json({ok:true,owned,firstPurchase:await cart.firstPurchase(db,'preview'),pending:[],pendingGifts:[]});
  }
- if(['bank-info','create'].includes(body.action)&&orders.length&&cart.isOffer(product))return json({error:'price_changed'},409);
+ if(['bank-info','create'].includes(body.action)&&cart.isOffer(product)&&!await cart.firstPurchase(db,'preview'))return json({error:'price_changed'},409);
  if(['bank-info','create'].includes(body.action)&&item&&!body.gift&&cart.conflicts(item.slug,item.games,[...games]).length)return json({error:'already_owned'},409);
  if(body.action==='session')return json({ok:true,account:'email:preview',name:'حساب تجريبي'});
  if(item&&['bank-info','bank-submit','create'].includes(body.action)){
@@ -77,6 +77,7 @@ const orders=[],catalog={},products={},games=new Set();
  if(body.action==='create'&&item){
   const o={ref:String(orders.length+1),games:item.games,title:item.name,date:Date.now(),halalas:item.halalas,gift:body.gift===true,status:'completed',method:p==='api/zamn-stream'?'stream':url.searchParams.has('tamara')?'tamara':'tabby'};
   if(o.gift){const updates={};o.giftCode=await issue(db,updates,'S',o.ref,'preview',item.games);await db.ref().update(updates)}else item.games.forEach(g=>games.add(g));
+  await cart.redeemOffer(db,'preview',product,'preview:'+o.ref);
   orders.unshift(o);
   return json({state:'paid',product,gift:o.gift,games:o.gift?[]:item.games});
  }

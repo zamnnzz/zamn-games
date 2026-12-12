@@ -102,3 +102,106 @@ main .summary:has(#coupon:not([hidden])){display:grid;grid-template-columns:minm
 #coupon-applied bdi{overflow-wrap:anywhere;font:bold 14px system-ui}
 #coupon-applied strong{display:block;font-size:16px;font-weight:900}
 #coupon-applied button{font:inherit;color:inherit;background:transparent;border:none;text-decoration:underline;cursor:pointer;min-height:40px}
+
+#bank-inline .zamn-bank-preview{width:100%;--zamn-muted:#655379;--zamn-ink:#311950;--zamn-inset:0px}
+#bank-inline .zamn-bank-body{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px 0;text-align:right}
+#bank-inline .zamn-bank-account div{padding:10px 0}
+#bank-inline dd{margin:0;justify-content:flex-start;flex-wrap:wrap;overflow-wrap:anywhere}
+#bank-inline .zamn-transfer-form{gap:12px;min-width:0}
+#bank-inline .zamn-receipt{min-width:0;overflow-wrap:anywhere}
+#bank-inline .zamn-review-pay{width:100%;background:#602bad;color:white;border:0;border-radius:14px;min-height:50px;font:800 17px Tajawal,system-ui;cursor:pointer}
+#bank-inline small{font-size:15px}
+body .payment>.zamn-payment-redirect:not([hidden]),body #status.loading-order{
+ position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ border:0;border-radius:0;margin:0;padding:24px;gap:24px;text-align:center;color:#321655;font:800 21px Tajawal,system-ui;
+ background:radial-gradient(ellipse at 50% 48%,#fff 5%,#faf7ff 42%,#e9ddff 100%)
+}
+.payment .zamn-payment-redirect img,body #status.loading-order:before{
+ content:"";display:block;width:78px;height:78px;background:center/cover url(/images/zamn-mark.webp);border-radius:24px;
+ box-shadow:0 0 0 8px #ffffffda,0 15px 38px #51249938
+}
+.payment .zamn-payment-redirect:after,#status.loading-order:after{
+ content:"";width:172px;height:5px;border-radius:8px;background:linear-gradient(90deg,#e9def9 30%,#773ad0 50%,#e9def9 70%) 0 0/300% 100%;
+ animation:zamnWait 1.5s ease-in-out infinite alternate
+}
+@keyframes zamnWait{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.payment .zamn-payment-redirect:after,#status.loading-order:after{animation:none;background-position:center}}
+.basket #payment-methods .zamn-gift:has(+ .purchase-note){margin:0 0 12px}
+
+.basket #bank-inline:not([hidden]):not(:empty){
+ grid-column:1/-1;min-width:0;background:white;border:1px solid #e3d8f3;border-radius:22px;
+ padding:clamp(14px,2vw,24px);box-shadow:0 5px #42245e0b
+}
+#bank-inline .zamn-bank-body{padding:0;gap:16px}
+#bank-inline .zamn-bank-body>.zamn-review-item{grid-column:1/-1;padding:0 0 12px;border-bottom:1px solid #ece5f7}
+#bank-inline .zamn-bank-body>:is(p,small){grid-column:1/-1}
+#bank-inline .zamn-bank-account{padding:4px 16px;border:0;border-radius:16px}
+#bank-inline .zamn-bank-fixed{justify-content:space-between}
+#bank-inline .zamn-bank-fixed dd,#bank-inline .zamn-transfer-intro strong{font-size:17px;color:#391868}
+#bank-inline .zamn-transfer-intro p{font-size:14px;line-height:1.6;margin-top:4px}
+#bank-inline .zamn-bank-account bdi{max-width:100%;font-variant-numeric:tabular-nums}
+#bank-inline .zamn-review-pay:disabled{opacity:.55;cursor:wait}
+@media(min-width:801px){
+ main.basket:has(#payment-methods){width:min(1120px,100% - 48px)}
+ #bank-inline .zamn-bank-body{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:18px 32px;align-items:start}
+ #bank-inline .zamn-bank-account{display:grid;align-self:stretch;align-content:space-evenly}
+ #bank-inline .zamn-bank-account div{padding:8px 0}
+ #bank-inline .zamn-transfer-form{margin:0}
+ .basket #payment-methods .zamn-payment-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .basket #payment-methods .zamn-payment-option:first-child,.basket #payment-methods .zamn-bank-option,.basket #payment-methods .zamn-tamara-phone{grid-column:1/-1;grid-row:auto}
+ .basket #payment-methods .zamn-payment-option:where(.zamn-payment-option-tabby,.zamn-tamara) .zamn-payment-copy{flex-wrap:wrap}
+}
+
+/* Bank details and receipt only */
+#bank-inline .zamn-bank-account{
+ padding:0 clamp(14px,2vw,22px) 6px;background:#fbf9ff;border:1px solid #e2d8f3;
+ overflow:hidden;align-content:stretch;grid-template-rows:auto repeat(3,1fr)
+}
+#bank-inline .zamn-bank-account .zamn-bank-fixed{
+ margin-inline:clamp(-22px,-2vw,-14px);padding:14px clamp(14px,2vw,22px);
+ background:linear-gradient(110deg,#54259a,#361957);color:white
+}
+#bank-inline .zamn-bank-fixed dt{color:#eee4ff;font-size:14px}
+#bank-inline .zamn-bank-fixed dd{color:white;font-weight:800}
+#bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){
+ display:grid;align-content:center;gap:4px;padding-block:12px
+}
+#bank-inline .zamn-bank-account dt{font-weight:600}
+#bank-inline .zamn-bank-account dd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#bank-inline .zamn-bank-account bdi{text-align:right;font-size:clamp(14px,1.5vw,16px);color:#30194d}
+#bank-inline .zamn-bank-account [data-copy]:not(.is-copied){
+ width:36px;height:36px;border-radius:11px;color:#642daf;background:white;
+ border:1px solid #dfd1f6;box-shadow:0 2px 3px #43207e0a
+}
+#bank-inline .zamn-bank-account [data-copy]:hover{background:#eee4ff}
+#bank-inline .zamn-transfer-intro strong{font-size:19px;font-weight:900}
+#bank-inline .zamn-transfer-form input[name=sender]{border-radius:12px;padding-inline:14px;min-height:46px}
+#bank-inline .zamn-transfer-form input[name=sender]:focus{outline:3px solid #eee4ff;border-color:#7946c6}
+#bank-inline .zamn-receipt legend{margin-bottom:7px}
+#bank-inline .zamn-receipt :is(label,[data-camera]){
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ font-size:14px;background:#faf7ff;border-radius:12px;min-height:58px;padding:6px
+}
+#bank-inline .zamn-receipt :is(label,[data-camera]):hover{background:#f1eaff;border-color:#642daf}
+#bank-inline .zamn-receipt :is(label,[data-camera]):before{
+ content:"";flex:none;width:21px;height:21px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23602bad' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5'/%3E%3C/svg%3E")
+}
+#bank-inline .zamn-receipt [data-camera]:before{
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23602bad' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")
+}
+#bank-inline .zamn-receipt output:not([hidden]){color:#136345;background:#eaf9f1;border-radius:9px;padding:8px;margin-top:6px}
+#bank-inline .zamn-review-pay:enabled{background:linear-gradient(110deg,#522295,#7036bf);box-shadow:0 3px #391665}
+#bank-inline .zamn-review-pay:enabled:hover{filter:brightness(1.08)}
+@media(max-width:480px){
+ #bank-inline .zamn-receipt :is(label,[data-camera]){flex-direction:column;font-size:13px}
+ #bank-inline .zamn-bank-account bdi[dir=ltr]{font-size:clamp(11px,3.45vw,14px)}
+}
+#bank-inline .zamn-bank-account .zamn-bank-fixed dd{display:block}
+#bank-inline [data-camera]{font:inherit;border:1px dashed #ae96c9;color:#532a9d;gap:6px;cursor:pointer}
+.receipt-camera{width:min(92vw,520px);box-sizing:border-box;border:0;border-radius:20px;text-align:center;color:#381955;padding:16px}
+.receipt-camera::backdrop{background:#160b29cc}
+.receipt-camera video{display:block;width:100%;max-height:62dvh;background:#181123;border-radius:12px}
+.receipt-camera button{font:inherit;padding:10px 16px;border:none;border-radius:12px;background:#602bad;color:white;cursor:pointer}
+.receipt-camera button:last-child{background:#f2ebff;color:#502291}
+.receipt-camera button:disabled{opacity:.5}

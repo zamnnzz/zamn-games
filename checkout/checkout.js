@@ -1,4 +1,4 @@
-import { checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-45';
+import { checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-50';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-15';
 
 (() => {
@@ -98,7 +98,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
       }
       if(error.code==='coupon_unavailable'){status.textContent='الكوبون غير متاح أو محجوز لطلب آخر. إذا دفعت لا تكرّر الدفع، وراجع طلباتك.';return}
       if(error.code==='offer_pending'){
-        status.textContent='خصم أول شراء مرتبط بطلب آخر. راجع طلباتك أو أكمل محاولة الدفع السابقة.';
+        status.textContent='عرض ٣ بسعر لعبتين مرتبط بطلب آخر. راجع طلباتك أو أكمل محاولة الدفع السابقة.';
         return;
       }
       if(error.code==='price_changed'){
@@ -152,8 +152,6 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         location.replace(openStreamCheckout(product, resume));
         return;
       }
-      const payNow = !returning && product && params.getAll('product').length === 1 && params.get('pay') === '1';
-      if (payNow && provider !== 'tamara') return prepare();
       const checks = returning ? null : paymentAvailability(product);
       const item = await getItem(params);
       if (!item) {
@@ -166,16 +164,18 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         location.replace('/checkout/?'+params);
         return;
       }
+      status.classList.remove('loading-order');
       document.getElementById('product-name').textContent = item.name;
-      if(item.selection || params.get('cart')==='1'){
-        document.querySelector('main').classList.add('basket');
+      if(params.get('cart')==='1'||product.startsWith('cart1-')){
         const back=document.querySelector('.back');
         back.href='/cart';
         back.textContent='تعديل السلة';
-        if(item.selection){
+      }
+      const contents=item.selection||item.contents||[product];
+      if(contents.length){
           const list=document.createElement('ul');
           list.className='checkout-games';
-          for(const [index,slug] of item.selection.entries()){
+          for(const [index,slug] of contents.entries()){
             const row=document.createElement('li');
             const game=window.ZAMN_GAMES?.find(g=>g.slug===slug);
             if(game?.squareImage||game?.image){
@@ -185,20 +185,20 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
               row.append(cover);
             }
             const title=document.createElement('span');
-            title.textContent=game?.name||slug;
+            title.textContent=game?.name||(contents.length===1?item.name:slug);
             row.append(title);
             const free=item.free?.includes(slug);
             const value=document.createElement(free?'strong':'bdi');
             if(free) value.textContent='مجانًا';
             else if(Number.isInteger(item.prices?.[index])) value.textContent=formatTotal(item.prices[index])+' ر.س';
-            row.append(value);
+            else if(contents.length===1)value.textContent=formatTotal(item.halalas)+' ر.س';
+            if(value.textContent)row.append(value);
             list.append(row);
           }
           const heading=document.getElementById('product-name');
-          heading.textContent='تفاصيل الألعاب ('+item.selection.length+')';
+          heading.textContent=contents.length===1?'تفاصيل اللعبة':item.selection?
+            'تفاصيل الألعاب ('+contents.length+')':item.name+' ('+contents.length+')';
           heading.after(list);
-
-        }
       }
       const price = document.getElementById('price');
       const breakdown = document.getElementById('price-breakdown');
@@ -278,25 +278,42 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         let selectedProvider;
         configurePaymentChoices(container.firstElementChild, item, checks, selected => {
           selectedProvider = selected;
+          const panel=document.getElementById('bank-inline');
+          const giftLabel=giftBox.closest('.zamn-gift');
+          const note=container.querySelector('.purchase-note');
+          if(selected==='bank'){
+            container.querySelector('.zamn-payment-options').before(giftLabel,note);
+          }else{
+            container.firstElementChild.append(giftLabel);
+            container.firstElementChild.after(note);
+          }
+          panel.replaceChildren();
+          panel.hidden=selected!=='bank';
+          continuePayment.hidden=!panel.hidden;
+          if(selected==='bank'){
+            const mount=document.createElement('div');
+            panel.append(mount);
+            mount.textContent='جارٍ تجهيز بيانات التحويل…';
+            allowed().then(ok=>{
+              if(!mount.isConnected)return;
+              if(!ok){mount.remove();return}
+              return showBankTransfer(item,giftBox.checked,mount);
+            }).catch(()=>{mount.textContent='تعذّر تحميل بيانات التحويل. اختر التحويل البنكي مجددًا.'});
+            return;
+          }
           continuePayment.href = selected === 'tabby' ? tabbyCheckoutPath(product) : payment.pathname + payment.search;
           if (selected === 'tamara') continuePayment.href = '/checkout/?product=' + encodeURIComponent(product);
-          if (selected === 'bank') continuePayment.href = '#bank-transfer';
           if(giftBox.checked) continuePayment.href='/checkout/?product='+encodeURIComponent(product)+'&gift=1';
-          continuePayment.textContent = selected === 'tamara' ? 'ادفع مع تمارا' : selected === 'bank' ? 'عرض تفاصيل التحويل' : selected === 'tabby' ? 'ادفع مع تابي' :
+          continuePayment.textContent = selected === 'tamara' ? 'ادفع مع تمارا' : selected === 'tabby' ? 'ادفع مع تابي' :
             Number.isInteger(item.halalas) ? `ادفع ${formatTotal(item.halalas)} ريال` : 'انتقل للدفع';
         });
         continuePayment.addEventListener('click', async event => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           if(!await allowed() || busy || document.querySelector('#coupon button')?.disabled)return;
-          if (selectedProvider === 'bank'){
-            busy=true;
-            try{await showBankTransfer(item,giftBox.checked)}finally{busy=false}
-            return;
-          }
+          if(selectedProvider==='bank')return;
           prepare(true, selectedProvider);
         });
-        continuePayment.hidden = false;
         status.textContent = '';
         return;
       }
@@ -317,5 +334,6 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
     } catch { status.textContent = 'صفحة الدفع غير متاحة حاليًا.'; }
   }
 
-  start();
+  status.classList.add('loading-order');
+  start().finally(()=>status.classList.remove('loading-order'));
 })();

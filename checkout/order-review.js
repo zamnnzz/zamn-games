@@ -1,12 +1,8 @@
-import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-15';
-
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const quantity = new Intl.NumberFormat('ar-SA');
 const marks = '/baynana/checkout/payment-marks';
 const currency = '<span class="zamn-review-riyal" role="img" aria-label="ريال سعودي"></span>';
 let catalogRequest;
-let review;
-let styles;
+
 
 export function paymentRedirectNotice() {
   return `<div class="zamn-payment-redirect" role="status" aria-live="polite" hidden>
@@ -71,18 +67,6 @@ export async function getItem(params) {
     .catch(error => { catalogRequest = null; throw error; });
   const catalog = await catalogRequest;
   if (Object.hasOwn(catalog, slug)) return catalog[slug];
-}
-
-function loadStyles() {
-  styles ??= new Promise((resolve, reject) => {
-    const sheet = document.createElement('link');
-    sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=pay-14';
-    sheet.onload = resolve;
-    sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
-    document.head.append(sheet);
-  });
-  return styles;
 }
 
 export function paymentChoices() {
@@ -229,12 +213,14 @@ export function configurePaymentChoices(choices, item, checks, onChange) {
   };
   stream.checked = true;
   choices.hidden = item.provider !== 'stream';
-  choices.onchange = update;
+  choices.onchange = event => {
+    if (!event || event.target.matches('[name=payment-method],[data-gift]')) update();
+  };
   update();
 }
 
 const bankDetails = new WeakMap();
-export async function showBankTransfer(item,gift=false) {
+export async function showBankTransfer(item,gift,mount) {
   let bank = bankDetails.get(item);
   const coupon=item.coupon?{code:item.coupon,net:item.halalas}:undefined;
   if(coupon&&bank){
@@ -245,47 +231,45 @@ export async function showBankTransfer(item,gift=false) {
       if(!res.ok||!next?.hold||next.product!==bank.product||next.halalas!==coupon.net)throw Error();
       bank=next;
     }catch{
-      window.alert('تعذّر حجز الخصم للتحويل. لا تحوّل الآن، تأكد من الكوبون وحاول مجددًا.');
+      mount.textContent=('تعذّر حجز الخصم للتحويل. لا تحوّل الآن، تأكد من الكوبون وحاول مجددًا.');
       return;
     }
   }
-  if (!bank) return;
+  if (!mount.isConnected) return;
+  if (!bank) { mount.textContent='تعذّر تحميل بيانات الحساب.'; return; }
   if(bank.giftOnly && !gift){
-    window.alert('اللعبة موجودة في حسابك. اختر «إرسال كهدية» للمتابعة.');
+    mount.textContent=('اللعبة موجودة في حسابك. اختر «إرسال كهدية» للمتابعة.');
     return;
   }
-  const dialog = document.createElement('dialog');
+  const dialog = document.createElement('section');
   const copyIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M19 10h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2h-8a1 1 0 0 1-1-1v-1"/></svg>';
-  dialog.className = 'zamn-order-review zamn-bank-preview';
+  dialog.className = 'zamn-bank-preview';
   dialog.dir = 'rtl';
   dialog.setAttribute('aria-label', 'تفاصيل التحويل البنكي');
-  dialog.innerHTML = `<header class="zamn-review-header"><div class="zamn-review-heading"><h2>التحويل البنكي</h2><p data-name></p></div><button class="zamn-review-close" aria-label="إغلاق">×</button></header>
-    <div class="zamn-bank-body">
+  dialog.innerHTML = `<div class="zamn-bank-body">
       <div class="zamn-review-item"><strong>المبلغ المطلوب</strong><span class="zamn-review-price" dir="ltr">${currency}<bdi>${formatTotal(item.halalas)}</bdi></span></div>
       ${coupon&&Number.isFinite(bank.holdUntil)?'<p>الخصم محجوز حتى '+new Date(bank.holdUntil).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})+' بتوقيت جهازك. أرفق الإيصال قبل انتهاء الحجز.</p>':''}
       <dl class="zamn-bank-account">
-        <div class="zamn-bank-fixed"><dt>اختر الحساب البنكي</dt><dd>مصرف الراجحي - ${bank.name}</dd></div>
+        <div class="zamn-bank-fixed"><dt>حساب التحويل</dt><dd>مصرف الراجحي</dd></div>
         <div class="zamn-bank-beneficiary"><dt>اسم صاحب الحساب</dt><dd><bdi>${bank.name}</bdi><button type="button" aria-label="نسخ اسم صاحب الحساب" data-copy>${copyIcon}</button></dd></div>
         <div><dt>رقم الحساب</dt><dd><bdi dir="ltr">${bank.account}</bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
         <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr">${bank.iban}</bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
       </dl>
       <form class="zamn-transfer-form">
-        <div class="zamn-transfer-intro"><strong>بيانات التحويل البنكي</strong>
-          <p>أرفق إيصال التحويل البنكي، وأدخل اسم صاحب الحساب لإتمام مراجعة طلبك.</p>
+        <div class="zamn-transfer-intro"><strong>إثبات التحويل</strong>
+          <p>أدخل اسم المحوّل وأرفق الإيصال لمراجعة طلبك.</p>
         </div>
         <label><span>اسم صاحب الحساب المحوّل منه <span class="zamn-required" aria-hidden="true">*</span></span><input minlength="2" maxlength="90" name="sender" required placeholder="أدخل الاسم"></label>
         <fieldset class="zamn-receipt"><legend>أرفق صورة إيصال التحويل.</legend>
           <div><label>صورة أو PDF حتى ٣ م.ب<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
-          <label>تصوير الإيصال<input name="camera" type="file" accept="image/*" capture="environment"></label></div>
+          <button type="button" data-camera>تصوير الإيصال</button></div>
           <output hidden></output>
           <span class="zamn-receipt-error" role="alert" hidden>أرفق صورة إيصال التحويل.</span>
         </fieldset>
-        <button class="zamn-review-pay" type="submit">تأكيد الدفع</button>
+        <button class="zamn-review-pay" type="submit">إرسال الإيصال للمراجعة</button>
       </form>
       <small role="status"></small>
     </div>`;
-  dialog.querySelector('[data-name]').textContent = (gift?'هدية · ':'')+item.name;
-  dialog.querySelector('.zamn-review-close').onclick = () => dialog.close();
   const status = dialog.querySelector('[role="status"]');
   for (const button of dialog.querySelectorAll('[data-copy]')) {
     let resetFeedback;
@@ -297,7 +281,7 @@ export async function showBankTransfer(item,gift=false) {
         button.classList.add('is-copied');
         status.textContent = button.getAttribute('aria-label').replace('نسخ', 'تم نسخ');
         resetFeedback = setTimeout(() => {
-          if (status.textContent.startsWith('تم نسخ')) status.textContent = instruction;
+          if (status.textContent.startsWith('تم نسخ')) status.textContent = '';
           button.innerHTML = copyIcon;
           button.classList.remove('is-copied');
         }, 2000);
@@ -307,7 +291,7 @@ export async function showBankTransfer(item,gift=false) {
     };
   }
   const form = dialog.querySelector('form');
-  const { receipt, camera } = form.elements;
+  const { receipt } = form.elements;
   const attachment = form.querySelector('output');
   const receiptError = form.querySelector('.zamn-receipt-error');
   receipt.required = true;
@@ -316,27 +300,82 @@ export async function showBankTransfer(item,gift=false) {
     receiptError.hidden = false;
     receipt.setAttribute('aria-invalid','true');
   });
-  for (const picker of [receipt, camera]) {
-    picker.onchange = () => {
-      const other = picker === receipt ? camera : receipt;
-      if (picker.files.length) other.value = '';
-      const file = picker.files[0] || other.files[0];
-      receipt.required = !file;
-      receiptError.hidden = true;
-      receipt.removeAttribute('aria-invalid');
-      attachment.textContent = file?.name || '';
-      attachment.hidden = !file;
+  receipt.onchange = () => {
+    receiptError.hidden=true;
+    receipt.removeAttribute('aria-invalid');
+    attachment.textContent=receipt.files[0]?.name || '';
+    attachment.hidden=!receipt.files.length;
+  };
+  const cameraButton=form.querySelector('[data-camera]');
+  cameraButton.onclick=async()=>{
+    if(cameraButton.disabled)return;
+    cameraButton.disabled=true;
+    status.textContent='';
+    const viewer=document.createElement('dialog');
+    viewer.className='receipt-camera';
+    viewer.setAttribute('aria-label','تصوير الإيصال');
+    viewer.innerHTML='<video autoplay muted playsinline></video><p role="status">جارٍ تشغيل الكاميرا…</p><button type="button" disabled>التقاط الصورة</button> <button type="button">إلغاء</button>';
+    const video=viewer.querySelector('video');
+    const [snap,cancel]=viewer.querySelectorAll('button');
+    const message=viewer.querySelector('p');
+    let stream;
+    function closeCamera(){
+      stream?.getTracks().forEach(track=>track.stop());
+      video.srcObject=null;
+      if(viewer.open)viewer.close();
+      viewer.remove();
+      cameraButton.disabled=false;
+      window.removeEventListener('pagehide',closeCamera);
+    }
+    cancel.onclick=closeCamera;
+    viewer.oncancel=closeCamera;
+    window.addEventListener('pagehide',closeCamera);
+    document.body.append(viewer);
+    try{
+      viewer.showModal();
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false});
+      if(!viewer.open)return closeCamera();
+      video.srcObject=stream;
+      await video.play();
+      message.textContent='خلّ الإيصال كامل داخل الإطار';
+      snap.disabled=false;
+    }catch{
+      if(viewer.open)status.textContent='تعذّر تشغيل الكاميرا. تأكد من إذن الكاميرا أو أرفق ملف الإيصال.';
+      closeCamera();
+      return;
+    }
+    snap.onclick=()=>{
+      if(!video.videoWidth||!video.videoHeight)return;
+      snap.disabled=true;
+      const canvas=document.createElement('canvas');
+      const scale=Math.min(1,1920/Math.max(video.videoWidth,video.videoHeight));
+      canvas.width=video.videoWidth*scale;
+      canvas.height=video.videoHeight*scale;
+      canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+      canvas.toBlob(blob=>{
+        if(!viewer.open)return;
+        try{
+          if(!blob?.size||blob.size>3145728)throw Error();
+          const transfer=new DataTransfer();
+          transfer.items.add(new File([blob],'receipt.jpg',{type:'image/jpeg'}));
+          receipt.files=transfer.files;
+          receipt.dispatchEvent(new Event('change'));
+          status.textContent='تم إرفاق الصورة. تقدر تعيد التصوير قبل الإرسال.';
+        }catch{status.textContent='تعذّر إرفاق الصورة. حاول مرة ثانية أو اختر ملفًا.'}
+        closeCamera();
+      },'image/jpeg',0.88);
     };
-  }
-  const instruction = status.textContent;
+  };
   const submit = form.querySelector('[type=submit]');
   form.onsubmit = async event => {
     event.preventDefault();
     if (submit.disabled) return;
     const sender = form.elements.sender.value.trim();
-    const file = receipt.files[0] || camera.files[0];
+    const file = receipt.files[0];
     if (sender.length < 2) { status.textContent='أدخل اسم صاحب الحساب المحوّل منه.'; return; }
     if (!file || file.size > 3145728) { status.textContent='أرفق إيصالًا لا يتجاوز ٣ ميجابايت.'; return; }
+    const locked = [...document.querySelectorAll('#payment-methods input:not(:disabled),#bank-inline input:not(:disabled),#bank-inline [data-camera]:not(:disabled),#coupon button:not(:disabled),#coupon-applied button:not(:disabled)')];
+    locked.forEach(control => control.disabled=true);
     submit.disabled = true;
     status.textContent='جارٍ إرسال الإيصال…';
     try {
@@ -372,157 +411,17 @@ export async function showBankTransfer(item,gift=false) {
       status.append(document.createElement('br'),track);
     } catch {
       status.textContent='تعذّر تأكيد الاستلام. أعد إرسال نفس الإيصال دون تكرار التحويل.';
-    } finally { submit.disabled=false; }
-  };
-  dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  document.body.append(dialog);
-  dialog.showModal();
-}
-
-function createReview() {
-  const dialog = document.createElement('dialog');
-  dialog.className = 'zamn-order-review';
-  dialog.dir = 'rtl';
-  dialog.setAttribute('aria-labelledby', 'zamn-review-title');
-  dialog.innerHTML = `
-    <header class="zamn-review-header">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M3 10h18M6 15h5" stroke-linecap="round"/></svg>
-      <div class="zamn-review-heading"><p>ألعاب زامن</p><h2 id="zamn-review-title">مراجعة طلبك</h2></div>
-      <button type="button" class="zamn-review-close" data-review-close aria-label="إغلاق مراجعة الطلب" autofocus>×</button>
-    </header>
-    <div class="zamn-review-body">
-      <p class="zamn-review-status" role="status" data-review-status></p>
-      ${paymentRedirectNotice()}
-      <div class="zamn-review-details" data-review-details hidden>
-        <div class="zamn-review-item">
-          <div><p data-review-type></p><h3 data-review-name></h3></div>
-          <span class="zamn-review-price" dir="ltr" data-review-item-price>${currency}<bdi data-review-total></bdi></span>
-        </div>
-        <dl class="zamn-review-amounts" data-review-amount></dl>
-        <button type="button" data-review-coupon style="align-self:start;background:none;border:0;color:#612ca9;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px">عندك كود خصم؟</button>
-        ${paymentChoices()}
-      </div>
-    </div>
-    <footer class="zamn-review-actions">
-      <button type="button" class="zamn-review-pay" data-review-pay hidden>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
-        <span data-pay-label>ادفع</span><span class="zamn-review-price" dir="ltr" data-review-amount>${currency}<bdi data-review-total></bdi></span>
-      </button>
-      <p class="zamn-review-secure" data-review-secure hidden>صفحة دفع آمنة ومشفّرة</p>
-    </footer>`;
-  dialog.querySelectorAll('[data-review-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return;
-    const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted && dialog.open) dialog.close();
-  });
-  document.body.append(dialog);
-  return dialog;
-}
-
-export async function showOrderReview(url) {
-  const itemRequest = getItem(url.searchParams).then(item => ({ item }), () => ({}));
-  await loadStyles();
-  review ??= createReview();
-  if (review.open) return;
-  const status = review.querySelector('[data-review-status]');
-  const redirect = review.querySelector('.zamn-payment-redirect');
-  const details = review.querySelector('[data-review-details]');
-  const pay = review.querySelector('[data-review-pay]');
-  const choices = review.querySelector('.zamn-payment-choices');
-  const product = url.searchParams.get('product');
-  const attempt = new AbortController();
-  const checks = paymentAvailability(product, attempt.signal);
-  review.addEventListener('close', () => attempt.abort(), { once: true });
-  const secure = review.querySelector('[data-review-secure]');
-  status.hidden = redirect.hidden = details.hidden = pay.hidden = secure.hidden = true;
-  choices.disabled = false;
-  pay.disabled = false;
-  const show = item => {
-    if (!item) {
-      status.textContent = 'تعذّر تحميل تفاصيل الطلب. أغلق النافذة وحاول مرة ثانية.';
-      status.hidden = false;
-      return;
-    }
-    if(item.slug && item.slug!==product){
-      location.replace('/checkout/?'+new URLSearchParams({product:item.slug,...(url.searchParams.get('gift')==='1'?{gift:1}:{})}));
-      return;
-    }
-    const priced = Number.isInteger(item.halalas);
-    review.querySelector('[data-review-type]').textContent = item.games
-      ? item.games === 2 ? 'لعبتان' : `${quantity.format(item.games)} ألعاب`
-      : priced ? 'لعبة من ألعاب زامن' : 'عرض ألعاب زامن';
-    review.querySelector('[data-review-name]').textContent = item.name;
-    review.querySelectorAll('[data-review-amount]').forEach(element => { element.hidden = !priced; });
-    const discounted = renderPriceBreakdown(review.querySelector('.zamn-review-amounts'), item);
-    review.querySelector('[data-review-item-price]').hidden = !priced || discounted;
-    review.querySelectorAll('[data-review-total]').forEach(element => { element.textContent = priced ? formatTotal(item.halalas) : ''; });
-    const couponButton=review.querySelector('[data-review-coupon]');
-    couponButton.hidden=!priced||product==='new-games-offer'||!!item.free?.length;
-    couponButton.onclick=()=>{
-      const query=new URLSearchParams({product});
-      if(choices.querySelector('[data-gift]').checked)query.set('gift','1');
-      location.assign('/checkout/?'+query+'#coupon-code');
-    };
-    url.searchParams.set('pay', '1');
-    choices.querySelector('[data-gift]').checked=url.searchParams.get('gift')==='1';
-    const allowed=checkPurchases(choices,product,attempt.signal);
-    let provider;
-    configurePaymentChoices(choices, item, checks, selected => {
-      provider = selected;
-      review.querySelector('[data-pay-label]').textContent = selected === 'tamara' ? 'ادفع مع تمارا' : selected === 'bank' ? 'عرض تفاصيل التحويل' : selected === 'tabby' ? 'ادفع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
-      pay.querySelector('.zamn-review-price').hidden = selected !== 'stream' || !priced;
-    });
-    pay.onclick = async () => {
-      if(!await allowed() || pay.disabled)return;
-      const gift=choices.querySelector('[data-gift]').checked;
-      if (provider === 'bank') return showBankTransfer(item,gift);
-      const phone = choices.querySelector('input[type=tel]');
-      if (provider === 'tamara' && !phone.disabled && !phone.reportValidity()) return;
-      const viaTabby = provider === 'tabby';
-      const payLabel = review.querySelector('[data-pay-label]');
-      const payPrice = pay.querySelector('.zamn-review-price');
-      const label = payLabel.textContent;
-      pay.disabled = choices.disabled = true;
-      status.hidden = payPrice.hidden = true;
-      redirect.hidden = false;
-      payLabel.textContent = 'جارٍ التحويل…';
-      try {
-        const target = await (provider === 'tamara' ? startTamara(product, phone.value,gift) : viaTabby ? startTabbyPayment(product,gift) : startPayment(product,gift));
-        if (!attempt.signal.aborted) location.assign(target);
-      } catch (error) {
-        if (attempt.signal.aborted) return;
-        if (error.status === 401) {
-          const next = gift ? '/checkout/?product='+encodeURIComponent(product)+'&gift=1' : provider === 'tamara' ? '/checkout/?product=' + encodeURIComponent(product) : viaTabby ? tabbyCheckoutPath(product) : url.pathname + url.search;
-          location.assign(checkoutLogin(next));
-          return;
-        }
-        redirect.hidden = true;
-        if (error.code === 'phone_required') {
-          phone.parentElement.dataset.required = '1';
-          phone.parentElement.hidden = phone.disabled = false;
-        }
-        status.textContent = error.code === 'offer_pending' ? 'خصم أول شراء مرتبط بطلب آخر. راجع طلباتك أو أكمل محاولة الدفع السابقة.' : error.code === 'price_changed' ? 'تغيّرت أهلية خصم أول شراء. افتح الطلب من جديد لمراجعة السعر.' : error.code === 'already_owned' ? 'اللعبة مفعّلة عندك. تقدر ترسلها كهدية.' : error.code === 'phone_required' ? 'أدخل رقم الجوال للمتابعة مع تمارا.' : error.code === 'tabby_unavailable_for_order'
-          ? 'تابي غير متاح لهذا الطلب. تقدر تختار وسيلة دفع ثانية.'
-          : 'تعذّر فتح الدفع الآن. حاول مرة ثانية.';
-        status.hidden = false;
-        pay.disabled = choices.disabled = false;
-        payLabel.textContent = label;
-        payPrice.hidden = provider !== 'stream' || !priced;
+    } finally {
+      if (!form.hidden) {
+        locked.forEach(control => control.disabled=false);
+        submit.disabled=false;
       }
-    };
-    details.hidden = pay.hidden = secure.hidden = false;
+    }
   };
-  status.textContent = 'جارٍ تحميل تفاصيل الطلب…';
-  status.hidden = false;
-  review.showModal();
-  review.scrollTop = 0;
-  const { item } = await itemRequest;
-  if (attempt.signal.aborted) return;
-  status.hidden = true;
-  show(item);
+  mount.replaceChildren(dialog);
 }
 
+// Keep older storefront scripts pointing at the same checkout page.
+export function showOrderReview(url) {
+  if(url.origin===location.origin && url.pathname==='/checkout/')location.assign(url.href);
+}

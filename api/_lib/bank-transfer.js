@@ -95,7 +95,7 @@ async function customer(db,uid,body,respond) {
     !await cart.reserveOffer(db,uid,item.slug,'bank:'+id));
   if(coupon&&!await require('./coupons').change(db,uid,coupon,hold,'receipt',id))
     return respond(409,{error:'coupon_unavailable'});
-  const order = {uid,...(coupon?{coupon,hold}:{}),...(discounted?{firstOffer:true}:{}),gift:body.gift===true,product:item.slug,title:(conflict?"مراجعة خصم أول شراء · ":"")+item.name,games:item.games,halalas:item.halalas,
+  const order = {uid,...(coupon?{coupon,hold}:{}),...(discounted?{firstOffer:true}:{}),gift:body.gift===true,product:item.slug,title:(conflict?"مراجعة عرض ٣ بسعر لعبتين · ":"")+item.name,games:item.games,halalas:item.halalas,
     sender,email:customer.buyer.email,createdAt:now,ext,status:'pending',notification:{status:'pending'}};
   // Identical hashes identify identical bytes. Only the first owner can claim a receipt.
   await db.ref(base+'files/'+id).set(protect(id,body.data));
@@ -130,7 +130,7 @@ async function review(db,{id,action,decision,reason},respond) {
   if (action==='bank-receipt') return respond(200,{data:openReceipt(id,(await db.ref(base+'files/'+id).get()).val())});
   if (action==='retry-bank') return respond(200,{notification:await notify(db,id,order)});
   if (!['approved','rejected'].includes(decision)) return respond(422,{error:'invalid_decision'});
-  if(order.firstOffer && decision==='approved'){
+  if(order.firstOffer && decision==='approved' && order.status==='pending'){
     const cart=require('./cart');
     if(await cart.priceChanged(db,order.uid,order.product) ||
        !await cart.reserveOffer(db,order.uid,order.product,'bank:'+id))
@@ -152,6 +152,7 @@ async function review(db,{id,action,decision,reason},respond) {
     changes[base+'orders/'+id+'/reason']=reason.trim().slice(0,240);
   }
   if (decision==='approved') {
+    if(order.firstOffer)await require('./cart').redeemOffer(db,order.uid,order.product,'bank:'+id);
     const path='baynanaEmailPlayers/'+order.uid;
     if(order.gift) changes[base+'orders/'+id+'/giftCode']=await require('./gifts').issue(db,changes,'B',id,order.uid,order.games);
     else for (const game of order.games) changes[path+'/games/'+CODES[game]]=true;

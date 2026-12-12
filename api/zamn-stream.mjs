@@ -251,6 +251,7 @@ async function settle(db, orderId, order, invoice) {
   const paidHalalas = verifiedInvoiceAmount(invoice, order.halalas, order.productId);
   if (paidHalalas !== order.halalas) return false;
   if(order.coupon)await require('./_lib/coupons').settle(db,order,'S_'+orderId);
+  await require('./_lib/cart').redeemOffer(db,order.account,order.slug,'stream:'+orderId);
   const extra={};
   const giftCode=order.gift?await require('./_lib/gifts').issue(db,extra,'S',invoice.id,order.account,productGames(order.slug)):null;
   const updates = purchaseUpdates(invoice.id, order.account, order.slug, paidHalalas, Date.now(),giftCode);
@@ -347,7 +348,7 @@ export default {
             }
             : undefined;
           return [slug, {
-            name: item.reviewName || item.name, halalas: item.halalas, games: games?.length,
+            name: item.reviewName || item.name, halalas: item.halalas, games: games?.length, contents: games || [slug],
             provider: usesStream(slug, config) ? 'stream' : 'store', discount
           }];
         }));

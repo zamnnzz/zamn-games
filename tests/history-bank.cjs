@@ -79,6 +79,8 @@ const respond=(code,data)=>({code,...data});
   assert.equal((await review({decision,reason:'اختبار'})).code,200);
   assert.equal((await review({decision})).code,409);
   if(discounted)assert.equal(db.data.zamnCouponsV1.SAVE.used,Number(decision==='approved'));
+  const cart=require('../api/_lib/cart');
+  assert.equal(await cart.firstPurchase(db,uid),!(decision==='approved'&&cart.isOffer(product)));
   const row=await history();
   assert.equal(row.ref,result.ref);
   assert.equal(db.data.zamnBankV1.files[id],null);

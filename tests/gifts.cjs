@@ -3,7 +3,7 @@ const {redeem,used}=require('../api/_lib/gifts');
 const {CODES}=require('../api/_lib/activation-catalog');
 const catalog=require('../api/_lib/zamn-stream-catalog.json');
 const coupons=require('../api/_lib/coupons');
-const fakeRequire=name=>name.endsWith('/coupons')?coupons:name.endsWith('/gifts')?require('../api/_lib/gifts'):{afterPayment:async()=>{}};
+const fakeRequire=name=>name.endsWith('/cart')?require('../api/_lib/cart'):name.endsWith('/coupons')?coupons:name.endsWith('/gifts')?require('../api/_lib/gifts'):{afterPayment:async()=>{}};
 function mockDb(){
   const data={};
   function ref(path=''){
@@ -63,7 +63,7 @@ function extract(file,start,end,vars,fn='settle'){
  const oldFetch=global.fetch;
  for(const size of [1,3,4,6,12,-6])for(const gift of [false,true]){
    const n=Math.abs(size),db=mockDb(),q=cartQuote(all.slice(0,n),size>0),consumer=crypto.randomUUID();
-   if(size<0) db.ref("baynanaEmailPlayers/buyer/zamnTabbyPurchases/prior").set({paid:true});
+   if(size<0) await cart.redeemOffer(db,"buyer","new-games-offer","tabby:prior");
    let invoice, target, calls=0;
    const deps={cart,catalog,uuid,checkoutUrl,priceInHalalas,allowed:async()=>true,
      checkoutCustomer:async()=>consumer,reply:(body,status=200)=>Response.json(body,{status}),
@@ -121,7 +121,7 @@ function extract(file,start,end,vars,fn='settle'){
     item.halalas=coupon.net;
   }
   const amount=(item.halalas/100).toFixed(2);
-  const order={...item,coupon,hold:'B_'+id,product:slug,state:'ready',gift,account:'buyer',uid:'buyer',remote,paymentId:remote,linkId:id,createdAt:1};
+  const order={...item,firstOffer:source==="Bank"&&cart.isOffer(slug),coupon,hold:'B_'+id,product:slug,state:'ready',gift,account:'buyer',uid:'buyer',remote,paymentId:remote,linkId:id,createdAt:1};
   if(source==='Stream'){
     const invoice={id,payment_link_id:id,currency:'SAR',total_amount:amount,paid_amount:amount,items:[{quantity:1}],status:'COMPLETED'};
     if(item.paid){
@@ -145,6 +145,7 @@ function extract(file,start,end,vars,fn='settle'){
     await bank(db,{id,decision:'approved'},s=>assert.equal(s,200));
   }
   if(discounted)assert.equal(db.data.zamnCouponsV1.SAVE.used,1);
+  assert.equal(await cart.firstPurchase(db,'buyer'),!cart.isOffer(slug));
   const buyer=db.data.baynanaEmailPlayers.buyer;
   const code=(source==='Bank'?db.data.zamnBankV1.orders:buyer['zamn'+source+'Purchases'])[id].giftCode;
   const expected=Object.fromEntries(item.games.map(g=>[CODES[g],true]));

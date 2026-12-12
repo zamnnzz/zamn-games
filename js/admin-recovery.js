@@ -55,7 +55,7 @@
         const result = await window.ZamnSupport.request('PATCH', {id:request.id, ...update});
         if (active && session === currentSession) success(result);
       } catch (error) {
-        if (active && session === currentSession) notice.textContent = (error.code==='offer_pending'?'خصم أول شراء مستخدم أو مرتبط بطلب آخر. راجع الحوالة قبل اعتمادها.':errors[error.code] || error.message);
+        if (active && session === currentSession) notice.textContent = (error.code==='offer_pending'?'عرض ٣ بسعر لعبتين مستخدم أو مرتبط بطلب آخر. راجع الحوالة قبل اعتمادها.':errors[error.code] || error.message);
       } finally {
         buttons.forEach(button => button.disabled = false);
       }

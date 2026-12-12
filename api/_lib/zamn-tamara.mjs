@@ -91,6 +91,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
     const updates = { [orders + '/' + id + '/state']: 'paid' };
     if (live) {
       if(order.coupon)await require('./coupons').settle(db,order,'M_'+id);
+      await require('./cart').redeemOffer(db,order.account,order.product,'tamara:'+id);
       const gameCodes = order.games.map(game => CODES[game]);
       if (gameCodes.some(code => !code)) throw new Error('Unknown game');
       updates[player + '/zamnTamaraPurchases/' + id] = {

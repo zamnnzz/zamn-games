@@ -76,7 +76,7 @@
       <div class="cart-title">${icon}<h1 id="cartHeading">سلّة الألعاب</h1><b></b></div>
       <div class="cart-layout">
         <div class="cart-main">
-          <div class="cart-promo"><div><span class="first-only"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#fff7cc" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l5 4 4-7 4 7 5-4-2 10H5Z"/><path d="M6 20h12"/></svg>لأول مرة فقط</span><strong>اختاروا أي ٣ ألعاب بسعر لعبتين</strong>
+          <div class="cart-promo"><div><span class="first-only"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="#fff7cc" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l5 4 4-7 4 7 5-4-2 10H5Z"/><path d="M6 20h12"/></svg>مرة واحدة لكل حساب</span><strong>اختاروا أي ٣ ألعاب بسعر لعبتين</strong>
             <p hidden></p>
             <div class="cart-progress" aria-hidden="true"><i></i><i></i><i></i></div>
           </div><div class="offer-gallery" aria-hidden="true"><div class="cart-art"></div><div class="offer-mini"></div></div></div>

@@ -182,6 +182,7 @@ async function settle(db, settings, orderId, order) {
   const gameCodes = item.games.map(game => CODES[game]);
   if (gameCodes.some(code => !code)) throw new Error('Missing game activation code');
   if(order.coupon)await require('./_lib/coupons').settle(db,order,'T_'+orderId);
+  if(!settings.test)await require('./_lib/cart').redeemOffer(db,order.account,item.slug,'tabby:'+orderId);
   const orderPath = settings.orders + '/' + orderId;
   const player = 'baynanaEmailPlayers/' + order.account;
   const updates = {

@@ -26,16 +26,16 @@ const db={ref(path){
  direct[CODES['photos-1']]={revoked:true,orders:[]};
  assert.equal(await cart.alreadyOwned(db,'me',q.slug,q.games,false),false);
  for(prior of ['Tabby','Stream','Tamara','Bank']){
-   assert.equal(await cart.firstPurchase(db,'me'),false);
-   assert.equal(await cart.priceChanged(db,'me',q.slug),true);
-   assert.equal(await cart.priceChanged(db,'me',cart.cartQuote(q.games,false).slug),false);
-   assert.equal(await cart.priceChanged(db,'me','new-games-offer'),true);
+   assert.equal(await cart.firstPurchase(db,'me'),true);
+   assert.equal(await cart.priceChanged(db,'me',q.slug),false);
+   assert.equal(await cart.priceChanged(db,'me',cart.cartQuote(q.games,false).slug),true);
+   assert.equal(await cart.priceChanged(db,'me','new-games-offer'),false);
  }
  prior=null;
- assert.equal(await cart.firstPurchase(db,'me',{hasStoreOrders:true}),false);
+ assert.equal(await cart.firstPurchase(db,'me',{hasStoreOrders:true}),true);
  assert.equal(await cart.priceChanged(db,'me',q.slug),false);
  let reservation=null;
- const lockDB={ref:()=>({transaction:async fn=>{
+ const lockDB={ref:()=>({get:async()=>({exists:()=>!!reservation?.usedAt}),transaction:async fn=>{
    const next=fn(reservation);
    if(next!==undefined)reservation=next;
    return {committed:next!==undefined};
@@ -47,6 +47,14 @@ const db={ref(path){
  assert(!await reserve('stream:4'));
  await cart.releaseOffer(lockDB,'me','tabby:1');
  assert(await reserve('stream:4'));
+ assert(await cart.firstPurchase(lockDB,'me'));
+ await cart.redeemOffer(lockDB,'me',q.slug,'stream:4');
+ await cart.redeemOffer(lockDB,'me',q.slug,'stream:4');
+ await cart.releaseOffer(lockDB,'me','stream:4');
+ assert(!await cart.firstPurchase(lockDB,'me'));
+ assert(!await reserve('tabby:5'));
+ assert(await cart.priceChanged(lockDB,'me',q.slug));
+ assert(!await cart.priceChanged(lockDB,'me',cart.cartQuote(q.games,false).slug));
  const src=fs.readFileSync('checkout/order-review.js','utf8');
  const gift={checked:false};
  const note={setAttribute(){},replaceChildren(){this.parts=[]},append(...args){this.parts.push(...args)},scrollIntoView(){}};

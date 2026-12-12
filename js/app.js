@@ -336,7 +336,7 @@ function renderGame(game, push) {
     buy.hidden=!hasBuy;
     if(hasBuy){
       buy.href='/checkout/?'+new URLSearchParams({product:game.slug});
-      buy.setAttribute('aria-haspopup','dialog');
+      buy.removeAttribute('aria-haspopup');
       buy.removeAttribute('target');
       buy.innerHTML='<span class="z-icon z-icon-card" aria-hidden="true"></span>';
       buy.append(document.createTextNode(' اشتر الآن'+(game.price?' - '+game.price:'')));
@@ -415,14 +415,7 @@ document.addEventListener("click",e=>{
   if(!link || link.hasAttribute("download") || (link.target && link.target!=="_self"))return;
   const href=link.getAttribute("href");
   if(!href || !href.startsWith("/"))return;
-  if(href.startsWith('/checkout/?') && typeof HTMLDialogElement.prototype.showModal === 'function'){
-    const url=new URL(href,location.origin);
-    if(!url.searchParams.has('product') || url.searchParams.has('pay') || url.searchParams.has('return')) return;
-    e.preventDefault();
-    import('/checkout/order-review.js?v=pay-45').then(module=>module.showOrderReview(url))
-      .catch(()=>location.assign(href));
-    return;
-  }
+  if(href.startsWith('/checkout/'))return;
   const game=gameByPath(href.split("?")[0].split("#")[0]);
   if(!game)return;
   e.preventDefault();
@@ -491,5 +484,5 @@ if(!document.querySelector('script[src^="/checkout/cart.js"]') && document.getEl
   style.rel='stylesheet';
   style.href='/checkout/cart.css?v=16';
   document.head.append(style);
-  import('/checkout/cart.js?v=15');
+  import('/checkout/cart.js?v=20');
 }

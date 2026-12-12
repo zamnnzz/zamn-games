@@ -36,7 +36,7 @@ function summary(item) {
   return {slug:item.slug, name:'سلة الألعاب', games:item.games.length, selection:item.games,
     prices:item.games.map(slug=>catalog[slug].halalas),
     free:item.free, halalas:item.halalas, provider:'stream',
-    discount:item.free.length ? {originalHalalas:item.originalHalalas,label:'خصم خاص لأول شراء'} : null};
+    discount:item.free.length ? {originalHalalas:item.originalHalalas,label:'عرض ٣ بسعر لعبتين'} : null};
 }
 
 // Use the same effective entitlements (including manual removals) as the library.
@@ -54,11 +54,20 @@ async function alreadyOwned(db,uid,slug,selection,gift){
   if(gift===true)return false;
   return conflicts(slug,selection,(await library(db,uid)).games).length>0;
 }
-async function firstPurchase(db,uid,profile){
-  const results=await Promise.all(['Stream','Tabby','Tamara','Bank'].map(provider=>
-    db.ref('baynanaEmailPlayers/'+uid+'/zamn'+provider+'Purchases').limitToFirst(1).get()));
-  if(results.some(s=>s.exists()))return false;
-  return !(profile || await library(db,uid)).hasStoreOrders;
+// Keep the firstPurchase response field for cached clients. Only a verified
+// redemption recorded by this release counts, never historical purchases.
+async function firstPurchase(db,uid){
+  return !(await db.ref('zamnFirstCheckoutV1/'+uid+'/usedAt').get()).exists();
+}
+async function redeemOffer(db,uid,slug,attempt){
+  if(!isOffer(slug))return;
+  const ref=db.ref('zamnFirstCheckoutV1/'+uid);
+  await ref.get();
+  const result=await ref.transaction(old=>{
+    if(old?.usedAt)return old.attempt===attempt&&old.slug===slug?old:undefined;
+    return {slug,attempt,usedAt:Date.now(),until:Number.MAX_SAFE_INTEGER};
+  });
+  if(!result.committed)throw Error('Offer already redeemed by another order');
 }
 function isOffer(slug){
   return slug==='new-games-offer' || !!cartProduct(slug)?.free.length;
@@ -78,22 +87,23 @@ async function cartStatus(db,uid){
     if(order?.uid!==uid || order.status!=='pending' || !Array.isArray(order.games))continue;
     for(const game of order.games)(order.gift?pendingGifts:pending).add(game);
   }
-  return {owned:profile.games,firstPurchase:await firstPurchase(db,uid,profile),pending:[...pending],pendingGifts:[...pendingGifts]};
+  return {owned:profile.games,firstPurchase:await firstPurchase(db,uid),pending:[...pending],pendingGifts:[...pendingGifts]};
 }
 
 // Serialize discounted attempts across payment methods. Retries of the same order
-// reuse its reservation. Completed purchase records remain authoritative.
+// reuse its reservation. A completed redemption is permanent.
 async function reserveOffer(db,uid,slug,attempt){
   if(!isOffer(slug))return true;
   const ref=db.ref('zamnFirstCheckoutV1/'+uid);
   const now=Date.now();
   const result=await ref.transaction(old=>{
+    if(old?.usedAt)return;
     if(old && old.until>now)return old.attempt===attempt && old.slug===slug ? old : undefined;
     return {attempt,slug,until:now+30*60*1000};
   });
   return result.committed;
 }
 async function releaseOffer(db,uid,attempt){
-  await db.ref('zamnFirstCheckoutV1/'+uid).transaction(old=>old?.attempt===attempt?null:undefined);
+  await db.ref('zamnFirstCheckoutV1/'+uid).transaction(old=>!old?.usedAt&&old?.attempt===attempt?null:undefined);
 }
-module.exports={cartQuote,cartProduct,summary,alreadyOwned,cartStatus,conflicts,firstPurchase,isOffer,priceChanged,reserveOffer,releaseOffer};
+module.exports={cartQuote,cartProduct,summary,alreadyOwned,cartStatus,conflicts,firstPurchase,redeemOffer,isOffer,priceChanged,reserveOffer,releaseOffer};
