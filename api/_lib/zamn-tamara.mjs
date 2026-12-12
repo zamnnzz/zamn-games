@@ -111,7 +111,10 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
         const session = readSession({headers:{cookie:request.headers.get('cookie')}});
         if (!allowed(session) || !await isCurrentSession(getDb(),session)) return reply({product:null});
         if (url.searchParams.has('bankPreview')) {
-          return reply({product:item.slug, bank:{name:'تركي عبيد الترجمي', account:'259000010006086122200', iban:'SA8480000259608016122200'}});
+          const [name,account,iban] = (env.ZAMN_BANK_DETAILS || '').trim().split('|');
+          if (/^[ء-ي ]{2,80}$/.test(name) && /^\d{21}$/.test(account) && /^SA\d{22}$/.test(iban)) {
+            return reply({product:item.slug, bank:{name,account,iban}});
+          }
         }
       }
       return reply({product:item.slug});
