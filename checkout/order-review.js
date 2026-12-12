@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-3';
+import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-4';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -62,7 +62,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=pay-3';
+    sheet.href = '/checkout/order-review.css?v=pay-4';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -108,11 +108,12 @@ export function paymentChoices() {
   </fieldset>`;
 }
 
-export function configurePaymentChoices(choices, item, [tabby, tamara], onChange) {
+export function configurePaymentChoices(choices, item, [tabby, tamara, bank], onChange) {
   const stream = choices.querySelector('[value="stream"]');
   const later = choices.querySelector('[value="tabby"]');
   choices.querySelector('.zamn-tamara').hidden = !tamara;
-  choices.querySelector('.zamn-bank-option').hidden = !tamara && !['localhost','127.0.0.1'].includes(location.hostname);
+  choices.querySelector('.zamn-bank-option').hidden = !bank;
+  if (bank) bankDetails.set(item, bank);
   const phone = choices.querySelector('.zamn-tamara-phone');
   phone.hidden = true;
   delete phone.dataset.required;
@@ -131,7 +132,10 @@ export function configurePaymentChoices(choices, item, [tabby, tamara], onChange
   update();
 }
 
+const bankDetails = new WeakMap();
 export function showBankPreview(item) {
+  const bank = bankDetails.get(item);
+  if (!bank) return;
   const dialog = document.createElement('dialog');
   const copyIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M19 10h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2h-8a1 1 0 0 1-1-1v-1"/></svg>';
   dialog.className = 'zamn-order-review zamn-bank-preview';
@@ -141,9 +145,9 @@ export function showBankPreview(item) {
     <div class="zamn-bank-body">
       <div class="zamn-review-item"><strong>المبلغ المطلوب</strong><span class="zamn-review-price" dir="ltr">${currency}<bdi>${formatTotal(item.halalas)}</bdi></span></div>
       <dl class="zamn-bank-account">
-        <div class="zamn-bank-beneficiary"><dt>المستفيد</dt><dd>حساب تجريبي · لا تحوّل</dd></div>
-        <div><dt>رقم الحساب</dt><dd><bdi dir="ltr">000000000000000000000</bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
-        <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr">SA0000000000000000000000</bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
+        <div class="zamn-bank-beneficiary"><dt>المستفيد</dt><dd>${bank.name}</dd></div>
+        <div><dt>رقم الحساب</dt><dd><bdi dir="ltr">${bank.account}</bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
+        <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr">${bank.iban}</bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
       </dl>
       <form class="zamn-transfer-form">
         <label>اسم المحوّل<input name="sender" required placeholder="الاسم كما يظهر في الإيصال"></label>
@@ -154,7 +158,7 @@ export function showBankPreview(item) {
         </fieldset>
         <button class="zamn-review-pay" type="submit">معاينة الإيصال</button>
       </form>
-      <small role="status">بيانات مؤقتة للمعاينة. يبقى الإيصال على جهازك.</small>
+      <small role="status">لا تحوّل الآن. إرسال الإيصالات غير مفعّل، والملف يبقى على جهازك.</small>
     </div>`;
   dialog.querySelector('[data-name]').textContent = item.name;
   dialog.querySelector('.zamn-review-close').onclick = () => dialog.close();

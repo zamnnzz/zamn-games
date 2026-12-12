@@ -83,14 +83,18 @@ export async function startPayment(product) {
 }
 
 export function paymentAvailability(product) {
-  return Promise.all(['tabby','tamara'].map(provider => available(product, provider)));
+  return Promise.all(['tabby','tamara'].map(provider => available(product, provider)))
+    .then(([tabby, tamara]) => [tabby, !!tamara, tamara?.bank]);
 }
 
 async function available(product, provider) {
   if (!product) return false;
   try {
-    const response = await fetch('/api/zamn-tabby?' + new URLSearchParams(provider === 'tamara' ? {product, tamara:'1'} : {product}), { signal: AbortSignal.timeout(3000) });
-    return response.ok && (await response.json()).product === product;
+    const response = await fetch('/api/zamn-tabby?' + new URLSearchParams(provider === 'tamara' ? {product, tamara:'1',bankPreview:'1'} : {product}), { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return false;
+    const data = await response.json();
+    if (data.product !== product) return false;
+    return provider === 'tamara' ? data : true;
   } catch { return false; }
 }
 

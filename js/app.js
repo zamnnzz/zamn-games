@@ -419,7 +419,7 @@ document.addEventListener("click",e=>{
     const url=new URL(href,location.origin);
     if(!url.searchParams.has('product') || url.searchParams.has('pay') || url.searchParams.has('return')) return;
     e.preventDefault();
-    import('/checkout/order-review.js?v=pay-3').then(module=>module.showOrderReview(url))
+    import('/checkout/order-review.js?v=pay-4').then(module=>module.showOrderReview(url))
       .catch(()=>location.assign(href));
     return;
   }

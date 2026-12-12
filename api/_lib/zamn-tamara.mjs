@@ -110,6 +110,9 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       if (adminTrial) {
         const session = readSession({headers:{cookie:request.headers.get('cookie')}});
         if (!allowed(session) || !await isCurrentSession(getDb(),session)) return reply({product:null});
+        if (url.searchParams.has('bankPreview')) {
+          return reply({product:item.slug, bank:{name:'تركي عبيد الترجمي', account:'259000010006086122200', iban:'SA8480000259608016122200'}});
+        }
       }
       return reply({product:item.slug});
     }
