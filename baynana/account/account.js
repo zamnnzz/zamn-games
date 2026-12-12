@@ -13,12 +13,6 @@
   const dashboard=$("sharedAccountDashboard");
   const profileEmail=$("baynanaProfileEmail");
   const logoutDialog=$("accountLogoutDialog");
-  const recovery=$("recoverPurchases");
-  const recoveryForm=$("purchaseRecoveryPhone");
-  const recoveryStatus=$("recoveryStatus");
-  const recoveryKey="zamnPurchaseRecoveryPending";
-  let recoveringProfile;
-  let currentProfile;
 
   function normalizeDigits(value){
     return value.replace(/[٠-٩۰-۹]/g,digit=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit)%10)).replace(/\D/g,"");
@@ -196,10 +190,9 @@
     if(focus) (recovering?resetEmail:signingUp?name:email).focus();
   }
 
-  function showAccount(profile,offerRecovery=false){
+  function showAccount(profile){
     revision++;
     if (zamn) window.ZamnWelcomePresence?.begin(profile.welcomeUntil);
-    currentProfile=profile;
     localStorage.setItem("baynanaEmailAccount",profile.account);
     localStorage.setItem("baynanaEmailPlayerName",profile.name);
     stage.hidden=sessionPanel.hidden=true;
@@ -207,27 +200,13 @@
       location.replace("/admin/");
       return;
     }
-    recovery.hidden=!offerRecovery;
-    dashboard.hidden=offerRecovery;
-    if(offerRecovery){
-      sessionStorage.setItem(recoveryKey,profile.account);
-      recoveringProfile=profile;
-      $("recoveryTitle").focus();
-    }else{
-      recoveringProfile=null;
-      sessionStorage.removeItem(recoveryKey);
+    dashboard.hidden=false;
       if(checkoutReturn?.origin===location.origin&&checkoutReturn.pathname==="/checkout/"){
         location.replace(checkoutReturn.pathname+checkoutReturn.search);
         return;
       }
       window.ZamnDashboard.show(profile,zamn);
       $("zamnAdminLink").hidden=!(zamn&&profile.admin);
-      $("openPurchaseRecovery").hidden=!(zamn&&["available","rejected"].includes(profile.recoveryStatus));
-      if(zamn){
-        const messages={pending:"طلب استرجاع مشترياتك قيد المراجعة.",approved:"مشترياتك القديمة مرتبطة بحسابك.",rejected:"تم رفض طلب استرجاع المشتريات. تأكد من الرقم المستخدم عند الشراء."};
-        $("sharedAccountStatus").textContent=messages[profile.recoveryStatus]||"";
-      }
-    }
   }
 
   function clearStoredAccount(){
@@ -235,16 +214,11 @@
     localStorage.removeItem("baynanaEmailPlayerName");
     localStorage.removeItem("playerPhone");
     localStorage.removeItem("zamnPlayerProfile");
-    sessionStorage.removeItem(recoveryKey);
   }
 
   function signedOut(){
     revision++;
     clearStoredAccount();
-    recoveringProfile=null;
-    currentProfile=null;
-    recoveryForm.reset();
-    recoveryStatus.textContent="";
     showLogin();
     selectMode("login",false);
   }
@@ -252,14 +226,14 @@
   function showLogin(){
     if(logoutDialog.open) logoutDialog.close();
     profileEmail.textContent="";
-    sessionPanel.hidden=dashboard.hidden=recovery.hidden=true;
+    sessionPanel.hidden=dashboard.hidden=true;
     stage.hidden=false;
   }
 
   function showSessionPanel(){
     if(logoutDialog.open) logoutDialog.close();
     profileEmail.textContent="";
-    stage.hidden=dashboard.hidden=recovery.hidden=true;
+    stage.hidden=dashboard.hidden=true;
     sessionActions.hidden=true;
     sessionStatus.textContent="جارٍ فتح حسابك…";
     sessionPanel.hidden=false;
@@ -267,17 +241,15 @@
 
   async function restoreSession(){
     const current=++revision;
-    const pendingAccount=sessionStorage.getItem(recoveryKey);
     showSessionPanel();
     try{
       const profile=await window.ZamnDashboard.request("/api/baynana-email",{action:"session",checkPurchaseRecovery:zamn,includeProfileEmail:!zamn},8000);
       if(revision!==current) return;
-      showAccount(profile,zamn&&pendingAccount===profile.account&&profile.recoveryStatus==="available");
+      showAccount(profile);
     }catch(error){
       if(revision!==current) return;
       if(error.status===401){
         if(localStorage.getItem("baynanaEmailAccount")) clearStoredAccount();
-        sessionStorage.removeItem(recoveryKey);
         showLogin();
         return;
       }
@@ -285,46 +257,6 @@
       sessionActions.hidden=false;
     }
   }
-
-  async function finishRecovery(skip){
-    const profile=recoveringProfile;
-    if(!profile||busy) return;
-    if(skip){showAccount(profile);return;}
-    const revisionAtStart=revision;
-    busy=true;
-    const controls=recoveryForm.querySelectorAll("button,input");
-    controls.forEach(control=>control.disabled=true);
-    recoveryStatus.textContent="جارٍ إرسال طلب الاسترجاع…";
-    try{
-      const result=await window.ZamnDashboard.request("/api/game-access",{action:"recover-purchases",emailAccount:profile.account,phone:$("recoveryPhone").value});
-      if(revision!==revisionAtStart) return;
-      recoveryForm.reset();
-      recoveryStatus.textContent="";
-      showAccount({...profile,recoveryStatus:result.recoveryStatus});
-    }catch(error){
-      if(revision!==revisionAtStart) return;
-      if(error.status===401){ signedOut(); return; }
-      const messages={
-        invalid_phone:"أدخل رقم الجوال المستخدم عند الشراء.",
-        recovery_retry_later:"تقدر ترسل طلب جديد بعد ١٥ دقيقة من قرار الطلب السابق."
-      };
-      recoveryStatus.textContent=messages[error.code]||"تعذّر إكمال الطلب. حاول مرة ثانية.";
-    }finally{
-      busy=false;
-      controls.forEach(control=>control.disabled=false);
-    }
-  }
-
-  recoveryForm.addEventListener("submit",event=>{
-    event.preventDefault();
-    finishRecovery(false);
-  });
-  $("skipPurchaseRecovery").addEventListener("click",()=>finishRecovery(true));
-  $("openPurchaseRecovery").addEventListener("click",()=>{
-    if(!currentProfile)return;
-    recoveryStatus.textContent="";
-    showAccount(currentProfile,true);
-  });
 
   async function request(action,data,busyText){
     if(busy) return;
@@ -384,7 +316,7 @@
         return;
       }
       password.value=confirmation.value=code.value="";
-      showAccount(result,zamn&&action==="verify"&&!checkoutReturn&&result.recoveryStatus==="available");
+      showAccount(result);
     }catch{
       status.textContent=controller.signal.aborted
         ?"استغرق الطلب وقتًا طويلًا. حاول مرة ثانية."
@@ -462,7 +394,7 @@
     if(event.persisted&&stage.hidden) restoreSession();
   });
   window.addEventListener("storage",event=>{
-    if(event.key==="baynanaEmailAccount"&&(!dashboard.hidden||!recovery.hidden)) restoreSession();
+    if(event.key==="baynanaEmailAccount"&&!dashboard.hidden) restoreSession();
   });
   restoreSession();
 })();

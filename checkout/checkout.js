@@ -1,5 +1,5 @@
-import { showBankPreview, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-4';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-4';
+import { showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-5';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-5';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -163,7 +163,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         continuePayment.addEventListener('click', event => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
-          if (selectedProvider === 'bank') return showBankPreview(item);
+          if (selectedProvider === 'bank') return showBankTransfer(item);
           prepare(true, selectedProvider);
         });
         continuePayment.hidden = false;

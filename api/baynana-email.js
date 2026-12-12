@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const { emailDatabase } = require('./_lib/baynana-email-database');
-const { emailPurchaseKey, linkedPhone, purchaseRecoveryStatus } = require('./_lib/zamn-library');
+const { emailPurchaseKey, linkedPhone } = require('./_lib/zamn-library');
 const { isAdminAccount } = require('./_lib/zamn-admin-session');
 const { analyticsAccountId, credentialProof, sign, matches, readSession, isCurrentSession, setSession } = require('./_lib/baynana-email-session');
 const { handleWelcomeUnsubscribe, recordWelcomePresence, welcomeOrigin, welcomeUntil } = require('./_lib/zamn-welcome-mail');
@@ -136,14 +136,13 @@ module.exports = async (req, res) => {
       if (!session) return reply(401, { error: 'login_required' });
       const db = emailDatabase();
       if (!await isCurrentSession(db, session)) return reply(401, { error: 'login_required' });
-      const [profile, phone, recoveryStatus, email] = await Promise.all([
+      const [profile, phone, email] = await Promise.all([
         accountProfile(db, session.id), linkedPhone(db, session.id),
-        req.body?.checkPurchaseRecovery === true ? purchaseRecoveryStatus(db, session.id) : null,
         includeProfileEmail ? accountEmail(db, session.id) : null
       ]);
       if (includeProfileEmail) profile.email = email;
       if (req.body?.includeAnalyticsId === true) profile.analyticsId = analyticsAccountId(session.id);
-      return reply(200, { ...profile, phone, recoveryStatus });
+      return reply(200, { ...profile, phone });
     }
     if (!['register', 'resend', 'verify', 'login', 'reset-send', 'reset-resend', 'reset-verify', 'reset-password'].includes(action)) {
       return reply(422, { error: 'action' });
@@ -191,9 +190,8 @@ module.exports = async (req, res) => {
       const updates = {};
       if (!purchaseKey) updates.purchaseKey = emailPurchaseKey(email);
       if (!storedEmail) updates.email = email;
-      const [profile, recoveryStatus] = await Promise.all([
+      const [profile] = await Promise.all([
         accountProfile(db, id, storedName),
-        req.body?.checkPurchaseRecovery === true ? purchaseRecoveryStatus(db, id) : null,
         account.update({...updates,lastLogin:now}).catch(error => {
           if (Object.keys(updates).length) throw error;
           console.warn('Could not record the account login time.');
@@ -204,7 +202,7 @@ module.exports = async (req, res) => {
         profile.welcomeUntil = welcomeUntil(stored);
       }
       setSession(res, id, sessionVersion);
-      return reply(200, { ...profile, recoveryStatus });
+      return reply(200, { ...profile });
     }
 
     if (action === 'reset-password') {
@@ -232,9 +230,7 @@ module.exports = async (req, res) => {
 
     if (isVerify) {
       if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return reply(422, { error: 'code' });
-      const [profile, recoveryStatus] = isReset ? [null, null] : await Promise.all([
-        accountProfile(db, id, null), req.body?.checkPurchaseRecovery === true ? purchaseRecoveryStatus(db, id) : null
-      ]);
+      const profile = isReset ? null : await accountProfile(db, id, null);
       const token = isReset ? crypto.randomBytes(32).toString('hex') : null;
       let grantHash;
       const result = await account.transaction(current => {
@@ -271,7 +267,7 @@ module.exports = async (req, res) => {
       if (includeProfileEmail) profile.email = email;
       const until = welcomeUntil(result.snapshot.val());
       if (until > now) profile.welcomeUntil = until;
-      return reply(200, { ...profile, name: result.snapshot.child('name').val() || profile.name, recoveryStatus });
+      return reply(200, { ...profile, name: result.snapshot.child('name').val() || profile.name });
     }
 
     if (!process.env.SENDPULSE_API_KEY) return reply(503, { error: 'unavailable' });

@@ -2,8 +2,8 @@ const {ADMIN_GAMES,adminStats,buildAdminStats,customerSuggestions,onlinePresence
 const {trackingUpdates}=require('./_lib/activation-tracking');
 const {ownerEmail,requireAdmin}=require('./_lib/zamn-admin-session');
 const {hasVerifiedCredential,sign}=require('./_lib/baynana-email-session');
-const {emailPurchaseKey,listRecoveryRequests,normalizePurchasePhone,readLibrary,recoveryRequestRef,reviewPhoneRecovery}=require('./_lib/zamn-library');
-const {dispatchNotification,sendRecoveryNotification}=require('./_lib/zamn-notifications');
+const {emailPurchaseKey,normalizePurchasePhone,readLibrary}=require('./_lib/zamn-library');
+const {dispatchNotification}=require('./_lib/zamn-notifications');
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const OWNER_PHONE = '+966591216299';
@@ -153,10 +153,8 @@ module.exports = async function support(req, res) {
         const {listCustomerMail} = await import('./_lib/zamn-admin-mail.mjs');
         return reply(res, 200, await listCustomerMail(accounts, req.query.kind, req.query.after));
       }
-      if (req.query?.action === 'recovery-requests') {
-        const after = req.query?.after || '';
-        if (after && (typeof after !== 'string' || !/^[a-f0-9]{64}$/.test(after))) return reply(res, 400, {error:'invalid_cursor'});
-        return reply(res, 200, {ok:true, ...await listRecoveryRequests(accounts, after)});
+      if (req.query?.action === 'bank-orders') {
+        return reply(res,200,await require('./_lib/bank-transfer').list(accounts,req.query.after));
       }
       if (req.query?.action === 'session') return reply(res, 200, { ok: true });
       if (req.query?.action === 'customer-suggestions') return reply(res, 200, { ok: true, customers: await customerSuggestions(db, accounts) });
@@ -249,20 +247,8 @@ module.exports = async function support(req, res) {
     }
     if (req.method === 'PATCH') {
       const accounts = await requireAdmin(req);
-      if (['review-recovery', 'retry-recovery-notification'].includes(body.action)) {
-        const {id, requestId, decision} = body;
-        if (typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id) ||
-            typeof requestId !== 'string' || !/^[a-f0-9-]{36}$/.test(requestId)) {
-          return reply(res, 422, {error:'invalid_request'});
-        }
-        if (body.action === 'retry-recovery-notification') {
-          const notification = await sendRecoveryNotification(recoveryRequestRef(accounts, id), requestId);
-          return notification ? reply(res, 200, {ok:true, notification}) : reply(res, 404, {error:'request_not_found'});
-        }
-        if (!['approved','rejected'].includes(decision)) return reply(res, 422, {error:'invalid_decision'});
-        const error = await reviewPhoneRecovery(accounts, db, id, requestId, decision);
-        const status = {request_not_found:404, account_not_found:404, no_matching_purchases:404, purchase_unavailable:503}[error] || 409;
-        return error ? reply(res, status, {error}) : reply(res, 200, {ok:true, status:decision});
+      if (['review-bank','retry-bank','bank-receipt'].includes(body.action)) {
+        return await require('./_lib/bank-transfer').review(accounts,body,(code,data)=>reply(res,code,data));
       }
       if (body.action === 'retry-notification') {
         if (!/^[-\w]{20}$/.test(String(body.id || ''))) return reply(res, 400, { error: 'invalid_message' });

@@ -16,7 +16,7 @@
   <script defer src="/js/admin-stats.js?v=admin-layout"></script>
   <script defer src="/js/admin-grants.js?v=customer-picker"></script>
   <script defer src="/js/admin-live.js?v=live-sessions"></script>
-  <script defer src="/js/admin-recovery.js?v=1"></script>
+  <script defer src="/js/admin-recovery.js?v=bank-1"></script>
   <script defer src="/js/admin-sessions.js?v=admin-layout"></script>
   <script defer src="/js/admin-customer-mail.js?v=1"></script>
   <script defer src="/js/admin-game-ratings.js?v=1"></script>
@@ -50,7 +50,7 @@
           <nav id="adminSections" aria-label="أقسام إدارة زامن">
             <a href="#zamnAdminGrants" aria-current="page">ألعاب العملاء</a>
             <a href="#gameRatings">تقييمات الألعاب</a>
-            <a href="#recoveryRequests">طلبات الاسترجاع</a>
+            <a href="#recoveryRequests">التحويلات البنكية</a>
             <a href="#supportInbox">رسائل الدعم</a>
             <a href="#visitorSessions">جلسات الزوار</a>
             <a href="#customerMail">إعدادات البريد</a>
@@ -72,10 +72,10 @@
           </section>
           <section class="admin-panel" id="recoveryRequests" data-admin-view="recoveryRequests" aria-labelledby="recoveryRequestsTitle" hidden>
             <div class="admin-panel-head">
-              <h2 id="recoveryRequestsTitle" tabindex="-1">استرجاع المشتريات</h2>
+              <h2 id="recoveryRequestsTitle" tabindex="-1">طلبات التحويل البنكي</h2>
               <button class="admin-button" type="button" id="reloadRecovery">تحديث الطلبات</button>
             </div>
-            <p class="admin-notice">طابق بيانات الطلب مع عملية الشراء قبل الموافقة.</p>
+            <p class="admin-notice">تحقّق من إيداع المبلغ في حسابك وطابق مرجع الحوالة قبل التفعيل. لا تعتمد على صورة الإيصال وحدها.</p>
             <p class="admin-notice" id="recoveryNotice" role="status"></p>
             <div id="recoveryCards"></div>
             <button class="admin-button" type="button" id="moreRecovery" hidden>عرض طلبات أخرى</button>

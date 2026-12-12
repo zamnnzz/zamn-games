@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-4';
+import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-5';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -62,7 +62,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=pay-4';
+    sheet.href = '/checkout/order-review.css?v=pay-5';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -112,7 +112,7 @@ export function configurePaymentChoices(choices, item, [tabby, tamara, bank], on
   const stream = choices.querySelector('[value="stream"]');
   const later = choices.querySelector('[value="tabby"]');
   choices.querySelector('.zamn-tamara').hidden = !tamara;
-  choices.querySelector('.zamn-bank-option').hidden = !bank;
+  choices.querySelector('.zamn-bank-option').hidden = !bank || bank.halalas !== item.halalas;
   if (bank) bankDetails.set(item, bank);
   const phone = choices.querySelector('.zamn-tamara-phone');
   phone.hidden = true;
@@ -127,13 +127,13 @@ export function configurePaymentChoices(choices, item, [tabby, tamara, bank], on
   stream.checked = true;
   later.disabled = !tabby;
   later.closest('label').hidden = !tabby;
-  choices.hidden = item.provider !== 'stream' && !tabby && !tamara;
+  choices.hidden = item.provider !== 'stream' && !tabby && !tamara && !bank;
   choices.onchange = update;
   update();
 }
 
 const bankDetails = new WeakMap();
-export function showBankPreview(item) {
+export function showBankTransfer(item) {
   const bank = bankDetails.get(item);
   if (!bank) return;
   const dialog = document.createElement('dialog');
@@ -145,20 +145,20 @@ export function showBankPreview(item) {
     <div class="zamn-bank-body">
       <div class="zamn-review-item"><strong>المبلغ المطلوب</strong><span class="zamn-review-price" dir="ltr">${currency}<bdi>${formatTotal(item.halalas)}</bdi></span></div>
       <dl class="zamn-bank-account">
-        <div class="zamn-bank-beneficiary"><dt>المستفيد</dt><dd>${bank.name}</dd></div>
+        <div class="zamn-bank-beneficiary"><dt>اسم صاحب الحساب</dt><dd><bdi>${bank.name}</bdi><button type="button" aria-label="نسخ اسم صاحب الحساب" data-copy>${copyIcon}</button></dd></div>
         <div><dt>رقم الحساب</dt><dd><bdi dir="ltr">${bank.account}</bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
         <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr">${bank.iban}</bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
       </dl>
       <form class="zamn-transfer-form">
-        <label>اسم المحوّل<input name="sender" required placeholder="الاسم كما يظهر في الإيصال"></label>
+        <label>اسم صاحب الحساب المحوّل منه<input minlength="2" maxlength="90" name="sender" required placeholder="الاسم كما يظهر في الإيصال"></label>
         <fieldset class="zamn-receipt"><legend>إيصال التحويل</legend>
-          <div><label>صورة أو ملف PDF<input name="receipt" type="file" accept="image/*,.pdf,application/pdf"></label>
+          <div><label>صورة أو PDF حتى ٣ م.ب<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
           <label>تصوير الإيصال<input name="camera" type="file" accept="image/*" capture="environment"></label></div>
           <output hidden></output>
         </fieldset>
-        <button class="zamn-review-pay" type="submit">معاينة الإيصال</button>
+        <button class="zamn-review-pay" type="submit">تأكيد الدفع</button>
       </form>
-      <small role="status">لا تحوّل الآن. إرسال الإيصالات غير مفعّل، والملف يبقى على جهازك.</small>
+      <small role="status">أرفق إيصال التحويل البنكي، وأدخل اسم صاحب الحساب لإتمام مراجعة طلبك.</small>
     </div>`;
   dialog.querySelector('[data-name]').textContent = item.name;
   dialog.querySelector('.zamn-review-close').onclick = () => dialog.close();
@@ -173,6 +173,7 @@ export function showBankPreview(item) {
         button.classList.add('is-copied');
         status.textContent = button.getAttribute('aria-label').replace('نسخ', 'تم نسخ');
         resetFeedback = setTimeout(() => {
+          if (status.textContent.startsWith('تم نسخ')) status.textContent = instruction;
           button.innerHTML = copyIcon;
           button.classList.remove('is-copied');
         }, 2000);
@@ -195,15 +196,45 @@ export function showBankPreview(item) {
       attachment.hidden = !file;
     };
   }
-  form.onsubmit = event => {
+  const instruction = status.textContent;
+  const submit = form.querySelector('[type=submit]');
+  form.onsubmit = async event => {
     event.preventDefault();
-    if (!form.elements.sender.value.trim()) {
-      form.elements.sender.value = '';
-      form.reportValidity();
-      return;
-    }
-    form.hidden = true;
-    status.textContent = 'معاينة فقط · لم يُرسل الإيصال ولم يُسجّل أي طلب.';
+    if (submit.disabled) return;
+    const sender = form.elements.sender.value.trim();
+    const file = receipt.files[0] || camera.files[0];
+    if (sender.length < 2) { status.textContent='أدخل اسم صاحب الحساب المحوّل منه.'; return; }
+    if (!file || file.size > 3145728) { status.textContent='أرفق إيصالًا لا يتجاوز ٣ ميجابايت.'; return; }
+    submit.disabled = true;
+    status.textContent='جارٍ إرسال الإيصال…';
+    try {
+      const data = await new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload=()=>resolve(reader.result.split(',')[1]);
+        reader.onerror=reject;
+        reader.readAsDataURL(file);
+      });
+      const res=await fetch('/api/game-access',{
+        method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(30000),
+        body:JSON.stringify({action:'bank-submit',product:bank.product,token:bank.token,sender,data})
+      });
+      const result=await res.json();
+      if (!res.ok || !result.ok) {
+        status.textContent=({
+          duplicate:'سبق تقديم هذا الإيصال. تواصل مع الدعم لمراجعة الطلب.',
+          refresh:'تغيّرت بيانات الطلب. حدّث الصفحة قبل إعادة إرسال الإيصال.',
+          slow_down:'انتظر دقيقة قبل إرسال طلب آخر.',
+          invalid_receipt:'تحقق من الاسم وأرفق ملف JPG أو PNG أو WebP أو PDF.',
+          login_required:'سجّل الدخول مجددًا لإرسال الإيصال.'
+        })[result.error] || 'تعذّر تأكيد الاستلام. لا تكرر التحويل، تواصل مع الدعم.';
+        return;
+      }
+      form.hidden=true;
+      dialog.querySelector('.zamn-bank-account').hidden=true;
+      status.textContent=(result.status==='approved'?'تم تفعيل الطلب.':'استلمنا إيصالك. سيتم تفعيل الطلب في حسابك بعد التحقق من وصول المبلغ.')+' رقم الطلب '+result.id.slice(0,12);
+    } catch {
+      status.textContent='تعذّر تأكيد الاستلام. أعد إرسال نفس الإيصال دون تكرار التحويل.';
+    } finally { submit.disabled=false; }
   };
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog);
@@ -294,7 +325,7 @@ export async function showOrderReview(url) {
       pay.querySelector('.zamn-review-price').hidden = selected !== 'stream' || !priced;
     });
     pay.onclick = async () => {
-      if (provider === 'bank') return showBankPreview(item);
+      if (provider === 'bank') return showBankTransfer(item);
       const phone = choices.querySelector('input[type=tel]');
       if (provider === 'tamara' && !phone.disabled && !phone.reportValidity()) return;
       const viaTabby = provider === 'tabby';

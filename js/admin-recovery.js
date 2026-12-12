@@ -10,8 +10,6 @@
   const date = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Riyadh'});
   const emailLabels = {accepted:'أُرسل تنبيه البريد', failed:'تعذّر إرسال التنبيه', not_configured:'تنبيه البريد غير مفعّل', pending:'التنبيه قيد الإرسال'};
   const errors = {
-    no_matching_purchases:'ما لقينا ألعابًا قديمة مرتبطة بهذا الرقم. راجع الفاتورة قبل الموافقة.',
-    phone_already_linked:'هذا الرقم أو الحساب مرتبط باسترجاع آخر.',
     account_not_found:'حساب زامن الخاص بالطلب غير متاح.',
     request_closed:'الطلب تمت مراجعته. حدّث القائمة.',
     request_not_found:'الطلب لم يعد في القائمة. حدّث الطلبات.'
@@ -37,9 +35,8 @@
 
   function card(request) {
     const article = element('article');
-    const phone = element('p', '+' + request.phone);
-    phone.dir = 'ltr';
-    phone.style.textAlign = 'start';
+    const sender = element('p','اسم المحوّل: '+request.sender);
+    const ref = element('p','رقم الطلب: '+request.id.slice(0,12));
     const email = element('p', request.email || 'بريد الحساب غير متاح');
     email.dir = 'auto';
     const time = element('small', date.format(new Date(request.createdAt)));
@@ -47,7 +44,7 @@
     controls.className = 'admin-nav';
     const notification = element('p', emailLabels[request.notification?.status]);
     notification.className = 'admin-notice';
-    article.append(element('strong', request.name), phone, email, time, notification, controls);
+    article.append(element('strong', request.title+" · "+(request.halalas/100).toFixed(2)+" ريال"), ref, sender, email, time, notification, controls);
 
     async function send(update, success) {
       if (!active) return;
@@ -55,7 +52,7 @@
       const buttons = controls.querySelectorAll('button');
       buttons.forEach(button => button.disabled = true);
       try {
-        const result = await window.ZamnSupport.request('PATCH', {id:request.id, requestId:request.requestId, ...update});
+        const result = await window.ZamnSupport.request('PATCH', {id:request.id, ...update});
         if (active && session === currentSession) success(result);
       } catch (error) {
         if (active && session === currentSession) notice.textContent = errors[error.code] || error.message;
@@ -64,20 +61,30 @@
       }
     }
 
+    controls.append(action('تنزيل الإيصال',()=>send({action:'bank-receipt'},result=>{
+      if (!result.data) return notice.textContent='الإيصال غير متاح.';
+      const bytes=Uint8Array.from(atob(result.data),c=>c.charCodeAt(0));
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+      a.download='receipt-'+request.id.slice(0,12)+'.'+request.ext;
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    })));
+
     function review(decision) {
       const approved = decision === 'approved';
-      const message = approved ? 'تأكدت أن صاحب الطلب يملك هذه المشتريات؟' : 'تأكيد رفض طلب الاسترجاع؟';
+      const message = approved ? 'تأكدت من وصول المبلغ وعدم استخدام الحوالة سابقًا؟ سيتم تفعيل الطلب لحساب ' + request.email + '؟' : 'تأكيد رفض طلب التحويل؟';
       if (!window.confirm(message)) return;
-      send({action:'review-recovery',decision}, () => {
+      send({action:'review-bank',decision}, () => {
         requests.delete(request.id);
         render();
-        notice.textContent = approved ? 'تمت الموافقة وربط الألعاب بحساب العميل.' : 'تم رفض الطلب وظهر القرار للعميل في حسابه.';
+        notice.textContent = approved ? 'تمت الموافقة وربط الألعاب بحساب العميل.' : 'تم رفض الطلب.';
       });
     }
 
     controls.append(action('موافقة', () => review('approved'), 'approve'), action('رفض', () => review('rejected'), 'reject'));
     if (request.notification?.status !== 'accepted') {
-      controls.append(action('إعادة تنبيه البريد', () => send({action:'retry-recovery-notification'}, result => {
+      controls.append(action('إعادة تنبيه البريد', () => send({action:'retry-bank'}, result => {
         requests.set(request.id, {...request, notification:result.notification});
         render();
       })));
@@ -98,7 +105,7 @@
     loading = reload.disabled = more.disabled = true;
     notice.textContent = 'جارٍ تحميل الطلبات…';
     try {
-      const query = '?action=recovery-requests' + (append && cursor ? '&after=' + encodeURIComponent(cursor) : '');
+      const query = '?action=bank-orders' + (append && cursor ? '&after=' + encodeURIComponent(cursor) : '');
       const result = await window.ZamnSupport.request('GET', null, query);
       if (!active || currentSession !== session) return;
       if (!append) requests.clear();

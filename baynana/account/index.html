@@ -21,7 +21,7 @@
   <script src="/baynana/checkout/checkout.js?v=8" defer></script>
   <script defer src="./dashboard.js?v=game-ratings"></script>
   <script defer src="/js/zamn-welcome-presence.js?v=1"></script>
-  <script defer src="./account.js?v=zamn-welcome"></script>
+  <script defer src="./account.js?v=email-only-1"></script>
 </head>
 <body>
 <header class="account-header" id="zamnAccountHeader">
@@ -132,19 +132,6 @@
 </form>
 <p class="account-help" id="baynanaEmailStatus" role="status" aria-live="polite"></p>
 </section>
-<section class="account-card" id="recoverPurchases" aria-labelledby="recoveryTitle" hidden>
-  <h3 id="recoveryTitle" tabindex="-1">استرجع مشترياتك القديمة</h3>
-  <p class="account-help">اكتب الجوال اللي اشتريت به. نراجع طلبك، وإذا وافقنا تظهر الألعاب في «مشترياتي».</p>
-  <form method="post" action="/api/game-access" id="purchaseRecoveryPhone">
-    <label for="recoveryPhone">رقم الجوال المستخدم عند الشراء</label>
-    <input class="account-input" id="recoveryPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05XXXXXXXX" maxlength="24" required>
-    <div class="recovery-actions">
-      <button class="account-submit" type="submit">إرسال طلب الاسترجاع</button>
-      <button class="account-secondary" type="button" id="skipPurchaseRecovery">تخطي</button>
-    </div>
-    <p class="account-help dashboard-status" id="recoveryStatus" role="status"></p>
-  </form>
-</section>
 <section class="account-dashboard" id="sharedAccountDashboard" hidden>
   <header class="account-overview">
     <div class="account-identity">
@@ -165,7 +152,6 @@
       <div class="account-library">
         <ul id="zamnAccountGames" class="account-games"></ul>
         <p class="account-help dashboard-status" id="zamnGamesStatus" role="status"></p>
-        <button class="account-secondary" type="button" id="openPurchaseRecovery" hidden>استرجع مشترياتك برقم الجوال</button>
       </div>
       <form method="post" action="/api/game-access" id="accountCodeForm">
         <label for="emailAccountGameCode">كود اللعبة أو الباقة</label>

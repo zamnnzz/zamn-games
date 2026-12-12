@@ -3,8 +3,8 @@ const {emailDatabase,purchaseDatabase}=require('./_lib/baynana-email-database');
 const {readSession,isCurrentSession}=require('./_lib/baynana-email-session');
 const {CODES,BUNDLES}=require("./_lib/activation-catalog");
 const {trackingUpdates}=require("./_lib/activation-tracking");
-const {normalizePurchasePhone,requestPhoneRecovery,recoveryRequestRef,readLibrary}=require("./_lib/zamn-library");
-const {sendRecoveryNotification}=require("./_lib/zamn-notifications");
+const {readLibrary}=require("./_lib/zamn-library");
+
 function digits(v){return String(v||'').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\D/g,'');}
 function reply(res,status,data){res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');res.status(status).end(JSON.stringify(data));}
 module.exports=async function(req,res){
@@ -14,7 +14,7 @@ module.exports=async function(req,res){
   if(origin){let host;try{host=new URL(origin).host;}catch{return reply(res,403,{ok:false,error:'forbidden'});}if(host!==req.headers.host)return reply(res,403,{ok:false,error:'forbidden'});}
   const body=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
   const {action}=body;
-  if(!['library','activate','recover-purchases','skip-recovery','baynana-progress','baynana-rounds','family-feud-progress','photos-progress','million-progress','guess-person-progress','zoom-progress','mn-ana-progress'].includes(action)){
+  if(!['library','activate','bank-info','bank-submit','baynana-progress','baynana-rounds','family-feud-progress','photos-progress','million-progress','guess-person-progress','zoom-progress','mn-ana-progress'].includes(action)){
    return reply(res,422,{ok:false,error:'invalid_action'});
   }
   const session=readSession(req);
@@ -37,17 +37,8 @@ module.exports=async function(req,res){
    const result=await questionProgress(db,emailId,action,body.owner,body.questions,{reset:body.reset,revision:body.revision});
    return reply(res,result.status,result.body);
   }
-  if(action==='skip-recovery')return reply(res,200,{ok:true});
-  if(action==='recover-purchases'){
-   const phone=normalizePurchasePhone(body.phone);
-   if(!phone)return reply(res,422,{ok:false,error:'invalid_phone'});
-   const {error,status,request,created}=await requestPhoneRecovery(db,emailId,phone);
-   if(error)return reply(res,error==='login_required'?401:429,{ok:false,error});
-   if(created){
-    await sendRecoveryNotification(recoveryRequestRef(db,emailId),request.requestId)
-     .catch(()=>console.error('purchase recovery notification: dispatch_failed'));
-   }
-   return reply(res,created?201:200,{ok:true,recoveryStatus:status});
+  if(action==='bank-info'||action==='bank-submit'){
+   return await require('./_lib/bank-transfer').customer(db,emailId,body,(code,data)=>reply(res,code,data));
   }
   if(body.action==='baynana-rounds'){
    const {batchLimit,saveRounds,listRounds}=require('./_lib/baynana-rounds');

@@ -243,7 +243,9 @@ main:has(#payment-methods) { width: min(424px, calc(100% - 24px)); }
 .zamn-bank-account dt { font-size: .8rem; color: var(--zamn-muted); }
 .zamn-bank-account dd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
 .zamn-bank-account bdi { font: 650 .93rem/1.4 system-ui,sans-serif; overflow-wrap: anywhere; }
-.zamn-bank-beneficiary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.zamn-bank-beneficiary { text-align: right; }
+.zamn-bank-beneficiary dd { direction: rtl; justify-content: flex-start; }
+.zamn-bank-beneficiary bdi { font-family: inherit; font-weight: 800; }
 .zamn-bank-account [data-copy] { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; color: #a600ef; background: transparent; cursor: pointer; }
 .zamn-bank-account [data-copy]:hover { background: #efe7fa; }
 .zamn-transfer-form { display: grid; min-width: 0; gap: 8px; }
