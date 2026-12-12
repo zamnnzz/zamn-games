@@ -1,4 +1,4 @@
-import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-6';
+import { checkoutLogin, startPayment, startTabbyPayment, paymentAvailability, startTamara, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-15';
 
 const amount = new Intl.NumberFormat('ar-SA', { numberingSystem: 'latn', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quantity = new Intl.NumberFormat('ar-SA');
@@ -27,9 +27,17 @@ export function renderPriceBreakdown(summary, item) {
   const rows = hasDiscount
     ? [
       { label: discount.originalLabel || 'السعر قبل الخصم', value: discount.originalHalalas, kind: 'original' },
-      { label: `خصم ${discount.label}`, value: discount.originalHalalas - halalas, kind: 'saving' }
+      { label: item.selection ? "وفّرت مع العرض" : `خصم ${discount.label}`, value: discount.originalHalalas - halalas, kind: 'saving' }
     ]
-    : [{ label: item.games ? 'سعر الباقة' : 'سعر اللعبة', value: halalas }];
+    : [{ label: item.selection?'سعر السلة':item.games ? 'سعر الباقة' : 'سعر اللعبة', value: halalas }];
+  if(item.coupon && hasDiscount){
+    const before=item.beforeCoupon?.originalHalalas;
+    rows[1].label='خصم الكوبون';
+    if(Number.isSafeInteger(before)&&before>discount.originalHalalas){
+      rows[0].value=before;
+      rows.splice(1,0,{label:item.selection?'خصم العرض':'خصم المنتج',value:before-discount.originalHalalas,kind:'saving'});
+    }
+  }
   rows.push({ label: 'المبلغ الإجمالي', value: halalas, kind: 'total' });
 
   for (const { label, value, kind } of rows) {
@@ -47,6 +55,13 @@ export function renderPriceBreakdown(summary, item) {
 export async function getItem(params) {
   const [slug] = params.getAll('product');
   if (!slug || params.getAll('product').length !== 1) return;
+  if(slug.startsWith('cart1-') || slug==='new-games-offer'){
+    const res=await fetch('/api/zamn-stream?basket='+encodeURIComponent(slug),{signal:AbortSignal.timeout(6000)});
+    if(!res.ok) return;
+    const item=await res.json();
+    if(slug!=='new-games-offer'||!item.firstPurchase)return item;
+    return {...item,slug,name:'عرض الألعاب الجديدة'};
+  }
   catalogRequest ??= fetch('/api/zamn-stream', { signal: AbortSignal.timeout(6000) })
     .then(response => {
       if (!response.ok) throw new Error('Catalog unavailable');
@@ -62,7 +77,7 @@ function loadStyles() {
   styles ??= new Promise((resolve, reject) => {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/checkout/order-review.css?v=pay-6';
+    sheet.href = '/checkout/order-review.css?v=pay-14';
     sheet.onload = resolve;
     sheet.onerror = () => { sheet.remove(); styles = null; reject(new Error('Review styles unavailable')); };
     document.head.append(sheet);
@@ -105,37 +120,140 @@ export function paymentChoices() {
         <span>تحويل بنكي</span>
       </label>
     </div>
+    <div role="status" data-method-status hidden></div>
+    <label class="zamn-gift">
+      <input type="checkbox" data-gift>
+      <span><strong>إرسال كهدية</strong><small>بتحصل على كود ترسله لمن تحب، وتنضاف الألعاب لحسابه أول ما يستخدمه.</small></span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffda78" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v11H4zM2 6.5h20v4H2zM12 6.5V21M12 6.5c-1-7-10-5-6 0zm0 0c1-7 10-5 6 0z"/></svg>
+    </label>
   </fieldset>`;
 }
 
-export function configurePaymentChoices(choices, item, [tabby, tamara, bank], onChange) {
+const namesFor=ids=>ids.map(slug=>window.ZAMN_GAMES?.find(game=>game.slug===slug)?.name||slug).join('، ');
+export function checkPurchases(choices,product,signal){
+  const gift=choices.querySelector('[data-gift]');
+  const note=document.createElement('div');
+  note.className='purchase-note';
+  note.setAttribute('role','status');
+  choices.parentElement.querySelector('.purchase-note')?.remove();
+  choices.after(note);
+  let data;
+  function render(){
+    const owned=gift.checked?[]:data?.owned||[];
+    const pending=(gift.checked?data?.pendingGifts:data?.pending)||[];
+    note.replaceChildren();
+    if(owned.length){
+      note.append('عندك في ألعابي: '+namesFor(owned)+'. اختر «إرسال كهدية» أو عدّل طلبك.');
+    }
+    if(pending.length){
+      const link=document.createElement('a');
+      link.href='/baynana/account/?section=zamn&account=1#orders';
+      link.textContent='راجع طلباتي';
+      note.append(' عندك حوالة '+(gift.checked?'هدية ':'')+'قيد المراجعة لـ '+namesFor(pending)+'. لا تدفع مرة ثانية. ',link);
+    }
+    note.hidden=!owned.length&&!pending.length;
+    return !owned.length;
+  }
+  note.hidden=true;
+  gift.onchange=render;
+  gift.disabled=false;
+  const ready=fetch('/api/game-access',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'cart-status',product}),signal:AbortSignal.timeout(6000)})
+    .then(res=>res.ok?res.json():null).catch(()=>null).then(value=>{
+      if(!signal?.aborted){data=value;gift.disabled=!!(gift.checked && value?.owned?.length);render()}
+    });
+  return async ()=>{
+    await ready;
+    if(signal?.aborted)return false;
+    if(!render()){note.scrollIntoView({block:'nearest'});return false}
+    return true;
+  };
+}
+
+export function configurePaymentChoices(choices, item, checks, onChange) {
   const stream = choices.querySelector('[value="stream"]');
-  const later = choices.querySelector('[value="tabby"]');
-  choices.querySelector('.zamn-tamara').hidden = !tamara;
-  choices.querySelector('.zamn-bank-option').hidden = !bank || bank.halalas !== item.halalas;
-  if (bank) bankDetails.set(item, bank);
+  const notice = choices.querySelector('[data-method-status]');
+  const names = {tabby:'تابي', tamara:'تمارا', bank:'التحويل البنكي'};
+  const pending = new Set(checks);
+  const failed = new Set();
+  function renderNotice() {
+    notice.replaceChildren();
+    notice.hidden = !pending.size && !failed.size;
+    if (pending.size) {
+      notice.textContent = 'جارٍ تحميل ' + Array.from(pending, c => names[c.provider]).join(' و') + '…';
+    } else if (failed.size) {
+      notice.textContent = 'تعذّر تحميل ' + Array.from(failed, c => names[c.provider]).join(' و') + ' ';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = 'إعادة المحاولة';
+      retry.onclick = () => {
+        for (const check of failed) {
+          pending.add(check);
+          apply(check, check.retry());
+        }
+        failed.clear();
+        renderNotice();
+      };
+      notice.append(retry);
+    }
+  }
+  async function apply(check, result) {
+    const value = await result;
+    if (check.signal?.aborted) return;
+    pending.delete(check);
+    if (value === undefined) failed.add(check);
+    if (value && (check.provider !== 'bank' || value.halalas === (item.coupon?item.discount.originalHalalas:item.halalas))) {
+      if (check.provider === 'bank') bankDetails.set(item, value);
+      const input = choices.querySelector('[value="' + check.provider + '"]');
+      input.disabled = false;
+      input.closest('label').hidden = false;
+      choices.hidden = false;
+    }
+    renderNotice();
+  }
+  for (const check of checks) {
+    const input = choices.querySelector('[value="' + check.provider + '"]');
+    input.disabled = input.closest('label').hidden = true;
+    apply(check, check.result);
+  }
+  renderNotice();
   const phone = choices.querySelector('.zamn-tamara-phone');
   phone.hidden = true;
   delete phone.dataset.required;
   phone.querySelector('input').value = '';
   const update = () => {
-    const selected = choices.querySelector('input:checked').value;
+    const selected = choices.querySelector('input[name=payment-method]:checked').value;
     phone.hidden = selected !== 'tamara' || !phone.dataset.required;
     phone.querySelector('input').disabled = phone.hidden;
     onChange(selected);
   };
   stream.checked = true;
-  later.disabled = !tabby;
-  later.closest('label').hidden = !tabby;
-  choices.hidden = item.provider !== 'stream' && !tabby && !tamara && !bank;
+  choices.hidden = item.provider !== 'stream';
   choices.onchange = update;
   update();
 }
 
 const bankDetails = new WeakMap();
-export function showBankTransfer(item) {
-  const bank = bankDetails.get(item);
+export async function showBankTransfer(item,gift=false) {
+  let bank = bankDetails.get(item);
+  const coupon=item.coupon?{code:item.coupon,net:item.halalas}:undefined;
+  if(coupon&&bank){
+    try{
+      const res=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'bank-info',product:bank.product,gift,coupon}),signal:AbortSignal.timeout(10000)});
+      const next=(await res.json()).bank;
+      if(!res.ok||!next?.hold||next.product!==bank.product||next.halalas!==coupon.net)throw Error();
+      bank=next;
+    }catch{
+      window.alert('تعذّر حجز الخصم للتحويل. لا تحوّل الآن، تأكد من الكوبون وحاول مجددًا.');
+      return;
+    }
+  }
   if (!bank) return;
+  if(bank.giftOnly && !gift){
+    window.alert('اللعبة موجودة في حسابك. اختر «إرسال كهدية» للمتابعة.');
+    return;
+  }
   const dialog = document.createElement('dialog');
   const copyIcon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M19 10h1a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2h-8a1 1 0 0 1-1-1v-1"/></svg>';
   dialog.className = 'zamn-order-review zamn-bank-preview';
@@ -144,6 +262,7 @@ export function showBankTransfer(item) {
   dialog.innerHTML = `<header class="zamn-review-header"><div class="zamn-review-heading"><h2>التحويل البنكي</h2><p data-name></p></div><button class="zamn-review-close" aria-label="إغلاق">×</button></header>
     <div class="zamn-bank-body">
       <div class="zamn-review-item"><strong>المبلغ المطلوب</strong><span class="zamn-review-price" dir="ltr">${currency}<bdi>${formatTotal(item.halalas)}</bdi></span></div>
+      ${coupon&&Number.isFinite(bank.holdUntil)?'<p>الخصم محجوز حتى '+new Date(bank.holdUntil).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})+' بتوقيت جهازك. أرفق الإيصال قبل انتهاء الحجز.</p>':''}
       <dl class="zamn-bank-account">
         <div class="zamn-bank-fixed"><dt>اختر الحساب البنكي</dt><dd>مصرف الراجحي - ${bank.name}</dd></div>
         <div class="zamn-bank-beneficiary"><dt>اسم صاحب الحساب</dt><dd><bdi>${bank.name}</bdi><button type="button" aria-label="نسخ اسم صاحب الحساب" data-copy>${copyIcon}</button></dd></div>
@@ -165,7 +284,7 @@ export function showBankTransfer(item) {
       </form>
       <small role="status"></small>
     </div>`;
-  dialog.querySelector('[data-name]').textContent = item.name;
+  dialog.querySelector('[data-name]').textContent = (gift?'هدية · ':'')+item.name;
   dialog.querySelector('.zamn-review-close').onclick = () => dialog.close();
   const status = dialog.querySelector('[role="status"]');
   for (const button of dialog.querySelectorAll('[data-copy]')) {
@@ -229,11 +348,13 @@ export function showBankTransfer(item) {
       });
       const res=await fetch('/api/game-access',{
         method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(30000),
-        body:JSON.stringify({action:'bank-submit',product:bank.product,token:bank.token,sender,data})
+        body:JSON.stringify({action:'bank-submit',gift,coupon,hold:bank.hold,product:bank.product,token:bank.token,sender,data})
       });
       const result=await res.json();
       if (!res.ok || !result.ok) {
         status.textContent=({
+          coupon_unavailable:'تعذّر تأكيد الخصم. لا تكرّر التحويل، تواصل مع الدعم وأرفق الإيصال.',
+          offer_pending:'يوجد طلب سابق للخصم. لا تكرّر التحويل، تواصل مع الدعم لمراجعة إيصالك.',
           duplicate:'سبق تقديم هذا الإيصال. تواصل مع الدعم لمراجعة الطلب.',
           refresh:'تغيّرت بيانات الطلب. حدّث الصفحة قبل إعادة إرسال الإيصال.',
           slow_down:'انتظر دقيقة قبل إرسال طلب آخر.',
@@ -244,7 +365,11 @@ export function showBankTransfer(item) {
       }
       form.hidden=true;
       dialog.querySelector('.zamn-bank-account').hidden=true;
-      status.textContent=(result.status==='approved'?'تم تفعيل الطلب.':'استلمنا إيصالك. سيتم تفعيل الطلب في حسابك بعد التحقق من وصول المبلغ.')+' رقم الطلب '+result.id.slice(0,12);
+      status.textContent=(gift?'تلقى كود الهدية في «طلباتي» بعد اعتماد الحوالة.':result.status==='approved'?'تم تفعيل الطلب.':'استلمنا إيصالك. سيتم تفعيل الطلب في حسابك بعد التحقق من وصول المبلغ.')+' رقم الطلب '+result.ref;
+      const track = document.createElement('a');
+      track.href = '/orders/';
+      track.textContent = 'متابعة الطلب';
+      status.append(document.createElement('br'),track);
     } catch {
       status.textContent='تعذّر تأكيد الاستلام. أعد إرسال نفس الإيصال دون تكرار التحويل.';
     } finally { submit.disabled=false; }
@@ -274,6 +399,7 @@ function createReview() {
           <span class="zamn-review-price" dir="ltr" data-review-item-price>${currency}<bdi data-review-total></bdi></span>
         </div>
         <dl class="zamn-review-amounts" data-review-amount></dl>
+        <button type="button" data-review-coupon style="align-self:start;background:none;border:0;color:#612ca9;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px">عندك كود خصم؟</button>
         ${paymentChoices()}
       </div>
     </div>
@@ -308,17 +434,21 @@ export async function showOrderReview(url) {
   const pay = review.querySelector('[data-review-pay]');
   const choices = review.querySelector('.zamn-payment-choices');
   const product = url.searchParams.get('product');
-  const tabbyRequest = paymentAvailability(product);
   const attempt = new AbortController();
+  const checks = paymentAvailability(product, attempt.signal);
   review.addEventListener('close', () => attempt.abort(), { once: true });
   const secure = review.querySelector('[data-review-secure]');
   status.hidden = redirect.hidden = details.hidden = pay.hidden = secure.hidden = true;
   choices.disabled = false;
   pay.disabled = false;
-  const show = (item, tabby) => {
+  const show = item => {
     if (!item) {
       status.textContent = 'تعذّر تحميل تفاصيل الطلب. أغلق النافذة وحاول مرة ثانية.';
       status.hidden = false;
+      return;
+    }
+    if(item.slug && item.slug!==product){
+      location.replace('/checkout/?'+new URLSearchParams({product:item.slug,...(url.searchParams.get('gift')==='1'?{gift:1}:{})}));
       return;
     }
     const priced = Number.isInteger(item.halalas);
@@ -330,15 +460,26 @@ export async function showOrderReview(url) {
     const discounted = renderPriceBreakdown(review.querySelector('.zamn-review-amounts'), item);
     review.querySelector('[data-review-item-price]').hidden = !priced || discounted;
     review.querySelectorAll('[data-review-total]').forEach(element => { element.textContent = priced ? formatTotal(item.halalas) : ''; });
+    const couponButton=review.querySelector('[data-review-coupon]');
+    couponButton.hidden=!priced||product==='new-games-offer'||!!item.free?.length;
+    couponButton.onclick=()=>{
+      const query=new URLSearchParams({product});
+      if(choices.querySelector('[data-gift]').checked)query.set('gift','1');
+      location.assign('/checkout/?'+query+'#coupon-code');
+    };
     url.searchParams.set('pay', '1');
+    choices.querySelector('[data-gift]').checked=url.searchParams.get('gift')==='1';
+    const allowed=checkPurchases(choices,product,attempt.signal);
     let provider;
-    configurePaymentChoices(choices, item, tabby, selected => {
+    configurePaymentChoices(choices, item, checks, selected => {
       provider = selected;
       review.querySelector('[data-pay-label]').textContent = selected === 'tamara' ? 'ادفع مع تمارا' : selected === 'bank' ? 'عرض تفاصيل التحويل' : selected === 'tabby' ? 'ادفع مع تابي' : priced ? 'ادفع' : 'انتقل للدفع';
       pay.querySelector('.zamn-review-price').hidden = selected !== 'stream' || !priced;
     });
     pay.onclick = async () => {
-      if (provider === 'bank') return showBankTransfer(item);
+      if(!await allowed() || pay.disabled)return;
+      const gift=choices.querySelector('[data-gift]').checked;
+      if (provider === 'bank') return showBankTransfer(item,gift);
       const phone = choices.querySelector('input[type=tel]');
       if (provider === 'tamara' && !phone.disabled && !phone.reportValidity()) return;
       const viaTabby = provider === 'tabby';
@@ -350,12 +491,12 @@ export async function showOrderReview(url) {
       redirect.hidden = false;
       payLabel.textContent = 'جارٍ التحويل…';
       try {
-        const target = await (provider === 'tamara' ? startTamara(product, phone.value) : viaTabby ? startTabbyPayment(product) : startPayment(product));
+        const target = await (provider === 'tamara' ? startTamara(product, phone.value,gift) : viaTabby ? startTabbyPayment(product,gift) : startPayment(product,gift));
         if (!attempt.signal.aborted) location.assign(target);
       } catch (error) {
         if (attempt.signal.aborted) return;
         if (error.status === 401) {
-          const next = provider === 'tamara' ? '/checkout/?product=' + encodeURIComponent(product) : viaTabby ? tabbyCheckoutPath(product) : url.pathname + url.search;
+          const next = gift ? '/checkout/?product='+encodeURIComponent(product)+'&gift=1' : provider === 'tamara' ? '/checkout/?product=' + encodeURIComponent(product) : viaTabby ? tabbyCheckoutPath(product) : url.pathname + url.search;
           location.assign(checkoutLogin(next));
           return;
         }
@@ -364,7 +505,7 @@ export async function showOrderReview(url) {
           phone.parentElement.dataset.required = '1';
           phone.parentElement.hidden = phone.disabled = false;
         }
-        status.textContent = error.code === 'phone_required' ? 'أدخل رقم الجوال للمتابعة مع تمارا.' : error.code === 'tabby_unavailable_for_order'
+        status.textContent = error.code === 'offer_pending' ? 'خصم أول شراء مرتبط بطلب آخر. راجع طلباتك أو أكمل محاولة الدفع السابقة.' : error.code === 'price_changed' ? 'تغيّرت أهلية خصم أول شراء. افتح الطلب من جديد لمراجعة السعر.' : error.code === 'already_owned' ? 'اللعبة مفعّلة عندك. تقدر ترسلها كهدية.' : error.code === 'phone_required' ? 'أدخل رقم الجوال للمتابعة مع تمارا.' : error.code === 'tabby_unavailable_for_order'
           ? 'تابي غير متاح لهذا الطلب. تقدر تختار وسيلة دفع ثانية.'
           : 'تعذّر فتح الدفع الآن. حاول مرة ثانية.';
         status.hidden = false;
@@ -379,9 +520,9 @@ export async function showOrderReview(url) {
   status.hidden = false;
   review.showModal();
   review.scrollTop = 0;
-  const [{ item }, tabby] = await Promise.all([itemRequest, tabbyRequest]);
+  const { item } = await itemRequest;
   if (attempt.signal.aborted) return;
   status.hidden = true;
-  show(item, tabby);
+  show(item);
 }
 

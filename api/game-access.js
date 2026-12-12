@@ -14,7 +14,17 @@ module.exports=async function(req,res){
   if(origin){let host;try{host=new URL(origin).host;}catch{return reply(res,403,{ok:false,error:'forbidden'});}if(host!==req.headers.host)return reply(res,403,{ok:false,error:'forbidden'});}
   const body=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
   const {action}=body;
-  if(!['library','activate','bank-info','bank-submit','baynana-progress','baynana-rounds','family-feud-progress','photos-progress','million-progress','guess-person-progress','zoom-progress','mn-ana-progress'].includes(action)){
+  if(action==='store-coupons'){
+   if(process.env.ZAMN_COUPON_STORE!=='disabled')return reply(res,200,await require('./_lib/coupons').list(emailDatabase(),true));
+   return reply(res,200,{rows:[],now:Date.now()});
+  }
+  if(action==='admin-coupons'){
+   let adminDb;
+   try{adminDb=await require('./_lib/zamn-admin-session').requireAdmin(req)}
+   catch(error){if(error.message==='unauthorized')return reply(res,403,{error:'forbidden'});throw error}
+   return await require('./_lib/coupons').manage(adminDb,body,(status,data)=>reply(res,status,data));
+  }
+  if(!['coupon-preview','cart-status','orders','library','activate','bank-info','bank-submit','baynana-progress','baynana-rounds','family-feud-progress','photos-progress','million-progress','guess-person-progress','zoom-progress','mn-ana-progress'].includes(action)){
    return reply(res,422,{ok:false,error:'invalid_action'});
   }
   const session=readSession(req);
@@ -24,6 +34,29 @@ module.exports=async function(req,res){
   const db=emailDatabase();
   if(!await isCurrentSession(db,session))return reply(res,401,{ok:false,error:'login_required'});
   const emailId=session.id;
+  if(action==='coupon-preview'){
+   const {checkoutProduct}=await import('./_lib/zamn-checkout.mjs');
+   const item=checkoutProduct(body.product);
+   if(!item||await require('./_lib/cart').priceChanged(db,emailId,item.slug))return reply(res,409,{error:'price_changed'});
+   const result=await require('./_lib/coupons').preview(db,emailId,item,body.code);
+   return reply(res,result.net?200:422,result);
+  }
+  if(action==='cart-status'){
+   const cart=require('./_lib/cart');
+   const data=await cart.cartStatus(db,emailId);
+   if(body.product){
+    const {checkoutProduct}=await import('./_lib/zamn-checkout.mjs');
+    const item=checkoutProduct(body.product);
+    if(!item)return reply(res,422,{error:'invalid_product'});
+    data.owned=cart.conflicts(item.slug,item.games,data.owned);
+    for(const key of ['pending','pendingGifts'])data[key]=data[key].filter(id=>item.games.includes(id));
+   }
+   return reply(res,200,{ok:true,...data});
+  }
+  if(action==='orders'){
+   const orders=await require('./_lib/customer-orders').customerOrders(db,emailId);
+   return reply(res,200,{ok:true,orders});
+  }
   if(action==='mn-ana-progress'){
    const {games,storeAvailable}=await readLibrary(db,purchaseDatabase(),emailId);
    if(!games.includes('mn-ana')){
@@ -38,6 +71,18 @@ module.exports=async function(req,res){
    return reply(res,result.status,result.body);
   }
   if(action==='bank-info'||action==='bank-submit'){
+   if(action==='bank-info' && await require('./_lib/cart').priceChanged(db,emailId,body.product))
+    return reply(res,409,{error:'price_changed'});
+   if(action==='bank-info' && require('./_lib/cart').isOffer(body.product)){
+    const active=(await db.ref('zamnFirstCheckoutV1/'+emailId).get()).val();
+    if(active?.until>Date.now())return reply(res,409,{error:'offer_pending'});
+   }
+   if(action==='bank-info' && body.gift!==true){
+    const {checkoutProduct}=await import('./_lib/zamn-checkout.mjs');
+    const item=checkoutProduct(body.product);
+    if(item && await require('./_lib/cart').alreadyOwned(db,emailId,item.slug,item.games,false))
+     return reply(res,409,{error:'already_owned'});
+   }
    return await require('./_lib/bank-transfer').customer(db,emailId,body,(code,data)=>reply(res,code,data));
   }
   if(body.action==='baynana-rounds'){
@@ -69,6 +114,11 @@ module.exports=async function(req,res){
    const bucket=Math.floor(Date.now()/900000),id=crypto.createHash('sha256').update(ip).digest('hex');
    const limit=await db.ref('activationRateV1/'+id).transaction(v=>{if(v?.bucket===bucket&&v.count>=15)return;return {bucket,count:v?.bucket===bucket?v.count+1:1};});
    if(!limit.committed)return reply(res,429,{ok:false,error:'too_many_attempts'});
+   if(typeof body.code==='string' && /^ZAMN/i.test(body.code.trim())){
+    const result=await require('./_lib/gifts').redeem(db,emailId,body.code);
+    if(result!=='ok')return reply(res,result==='gift_used'?409:422,{ok:false,error:result});
+    return reply(res,200,{ok:true,...await readLibrary(db,store,emailId)});
+   }
    const entered=digits(body.code),bundle=BUNDLES[entered];
    const gamePath='baynanaEmailPlayers/'+emailId+'/games/';
    let grants;

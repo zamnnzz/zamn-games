@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const src=require('node:fs').readFileSync('checkout/order-review.js','utf8');
+const doc={createElement(){const nodes={dt:{},bdi:{}};return {querySelector:s=>nodes[s],nodes}}};
+const render=Function('document','currency','formatTotal',src.slice(src.indexOf('export function renderPriceBreakdown'),src.indexOf('export async function getItem')).replace('export ','')+'return renderPriceBreakdown')(doc,'',n=>(n/100).toFixed(2));
+const summary={replaceChildren(){this.rows=[]},append(r){this.rows.push([r.nodes.dt.textContent,r.nodes.bdi.textContent])}};
+const item={halalas:2238,selection:['a','b','c'],coupon:'ZAMN20',discount:{label:'الكوبون',originalHalalas:2798}};
+render(summary,item);
+assert.deepEqual(summary.rows.map(r=>r[1]),['27.98','−5.60','22.38']);
+item.beforeCoupon={originalHalalas:4097,label:'عرض'};
+render(summary,item);
+assert.deepEqual(summary.rows,[['السعر قبل الخصم','40.97'],['خصم العرض','−12.99'],['خصم الكوبون','−5.60'],['المبلغ الإجمالي','22.38']]);
+render(summary,{...item,halalas:2798,coupon:null,discount:item.beforeCoupon});
+assert.deepEqual(summary.rows.map(r=>r[1]),['40.97','−12.99','27.98']);
+console.log('summary passed');

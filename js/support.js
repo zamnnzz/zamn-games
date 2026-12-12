@@ -25,13 +25,6 @@
     if(!response.ok){const error=Error(errors[data.error]||'تعذر تنفيذ الطلب، حاول مجددًا.');error.code=data.error;throw error}return data;
   }
   function notice(id,message,error=false){$(id).textContent=message;$(id).dataset.error=String(error)}
-  function showDialog(id){lastFocus=document.activeElement;$(id).hidden=false;requestAnimationFrame(()=>$(id).querySelector('input:not([tabindex="-1"]),button')?.focus())}
-  function closeDialog(id){$(id).hidden=true;lastFocus?.focus()}
-  function openCustomer(){
-    const name = $('supportSenderName');
-    if (!name.value) name.value = (localStorage.getItem('baynanaEmailPlayerName') || '').slice(0,80);
-    showDialog('supportModal');
-  }
   function openInbox(){
     if(authenticated)return;
     authenticated=true;
@@ -130,47 +123,13 @@
   }
   function init(){
     if($('supportInbox'))return;
-    const shell=document.createElement('div');shell.innerHTML=`
-      <button type="button" class="support-launch" id="supportLaunch">الدعم داخل الموقع</button>
-      <div class="support-overlay" id="supportModal" hidden><section class="support-dialog" role="dialog" aria-modal="true" aria-labelledby="supportTitle"><button type="button" class="support-close" data-support-close="supportModal" aria-label="إغلاق">×</button><h2 id="supportTitle">حنا معك</h2><p>عندك سؤال أو واجهتك مشكلة؟ اكتب لنا وبنتواصل معك على واتساب.</p><form id="supportForm"><label>اسمك<input id="supportSenderName" name="name" autocomplete="name" maxlength="80" required></label><label>رقم التواصل على واتساب<input id="supportSenderPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx أو رقمك مع مفتاح الدولة" maxlength="32" required></label><label>رسالتك<textarea id="supportMessage" name="message" minlength="5" maxlength="2000" required placeholder="اذكر اسم اللعبة ووصف المشكلة"></textarea></label><div class="support-honeypot" aria-hidden="true"><label>الموقع<input name="website" id="supportWebsite" tabindex="-1" autocomplete="off"></label></div><p class="support-note">بإرسال الرسالة توافق على حفظ اسمك ورقمك ورسالتك لدى دعم زامن للرد على استفسارك. لا ترسل كلمات مرور أو بيانات دفع.</p><button type="submit" id="supportSend">إرسال للدعم</button><p class="support-notice" id="supportSendNotice" role="status" aria-live="polite"></p></form><a class="support-alternative" href="https://wa.me/message/ZDFHGX5MVYMOF1" target="_blank" rel="noopener noreferrer">تواصل مع الدعم عبر واتساب ↗</a><p class="support-note support-whatsapp-note">يفتح تطبيق واتساب أو واتساب ويب للتواصل معنا مباشرة.</p></section></div>
-    `;
-    shell.hidden=adminPage;
-    document.body.append(shell);
+    if(!adminPage)return;
     const inbox=document.createElement('section');inbox.className='support-inbox';inbox.id='supportInbox';inbox.hidden=true;inbox.setAttribute('aria-labelledby','supportInboxTitle');inbox.innerHTML=`<div class="support-inbox-head"><h2 id="supportInboxTitle">رسائل العملاء</h2><div class="support-inbox-actions"><button class="support-action support-secondary" id="supportRefresh" type="button">تحديث الرسائل</button><button class="support-action support-secondary" id="supportAdminLogout" type="button">خروج الإدارة</button></div></div><p class="support-live" id="supportInboxNotice" role="status" aria-live="polite"></p><div class="support-tabs" role="tablist" aria-label="أقسام رسائل الدعم"><button type="button" role="tab" id="supportNewTab" aria-controls="supportMessageList" aria-selected="true"><span class="support-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span class="support-tab-copy"><strong>رسائل جديدة</strong><small>بانتظار المتابعة</small></span><span class="support-tab-count" id="supportNewCount">0</span></button><button type="button" role="tab" id="supportDoneTab" aria-controls="supportMessageList" aria-selected="false" tabindex="-1"><span class="support-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="m8 12 3 3 5-6M8 2v4m8-4v4"/></svg></span><span class="support-tab-copy"><strong>تم التعامل معها</strong><small>رسائل مكتملة</small></span><span class="support-tab-count" id="supportDoneCount">0</span></button></div><div class="support-list" id="supportMessageList" role="tabpanel" aria-labelledby="supportNewTab"></div><button class="support-action support-secondary" id="supportOlder" type="button" hidden>رسائل أقدم</button>`;
     if(adminPage) {
       inbox.querySelector('h2').tabIndex=-1;
       ($('adminSupportPane') || $('adminWorkspace')).append(inbox);
     }
-    document.querySelectorAll('[data-support-open]').forEach(e=>e.addEventListener('click',openCustomer));
-    $('supportLaunch').onclick=openCustomer;
-    document.querySelectorAll('[data-support-close]').forEach(b=>b.onclick=()=>closeDialog(b.dataset.supportClose));
-    $('supportModal').addEventListener('click',event=>{if(event.target===$('supportModal'))closeDialog('supportModal')});
-    document.addEventListener('keydown',e=>{const dialog=$('supportModal').hidden?null:$('supportModal');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();closeDialog(dialog.id)}if(e.key==='Tab'){const focusable=[...dialog.querySelectorAll('button,input,textarea,a[href]')].filter(e=>!e.disabled&&e.tabIndex!==-1&&e.getClientRects().length);const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
-    $('supportForm').onsubmit=async event=>{
-      event.preventDefault();
-      if(sending)return;
-      sending=true;
-      const button=$('supportSend');
-      button.disabled=true;
-      notice('supportSendNotice','جاري الإرسال…');
-      try{
-        await api('POST',{
-          name:$('supportSenderName').value, phone:$('supportSenderPhone').value,
-          message:$('supportMessage').value, website:$('supportWebsite').value, page:location.pathname
-        });
-        $('supportMessage').value='';
-        $('supportSenderPhone').value='';
-        notice('supportSendNotice','وصلتنا رسالتك، بنرد عليك على واتساب.');
-      }catch(error){
-        notice('supportSendNotice',error.message,true);
-        if(error.code==='invalid_contact_phone')$('supportSenderPhone').focus();
-      }finally{
-        sending=false;
-        button.disabled=false;
-      }
-    };
-    window.ZamnSupport={authenticateOwner,open:openCustomer,request:api};
-    if(!adminPage)return;
+    window.ZamnSupport={authenticateOwner,request:api};
     for(const [id,status]of [['supportNewTab','new'],['supportDoneTab','done']])$(id).onclick=()=>{activeStatus=status;renderInbox();};
     document.querySelector('.support-tabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();activeStatus=(e.key==='ArrowLeft'||e.key==='End')?'done':'new';renderInbox();$(activeStatus==='new'?'supportNewTab':'supportDoneTab').focus();};
     setInterval(()=>{if(!document.hidden&&!$('supportInbox').hidden)document.querySelectorAll('#supportInbox time[data-created-at]').forEach(el=>el.textContent=relativeTime(el.dataset.createdAt));},60000);

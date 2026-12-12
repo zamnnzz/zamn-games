@@ -31,3 +31,74 @@ h1 { margin-block: 24px 14px; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height
   .payment { margin-block-start: 9px; }
   #payment-methods:not(:empty) + .actions #continue-payment { margin-block-start: 9px; }
 }
+
+/* Standalone cart checkout */
+main.basket:has(#payment-methods){
+  width:min(960px,100% - 28px);padding-block:18px 36px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  align-items:start;gap:18px 24px;color:#341751;
+}
+.basket header,.basket h1{grid-column:1/-1}
+.basket header{flex-direction:row-reverse;background:none;color:inherit;padding-inline:0;border-bottom:1px solid #ded1f0;border-radius:0}
+.basket .brand{gap:8px;font-size:18px}
+.basket .brand img,.basket .checkout-games img{border-radius:12px}
+.basket .back{display:flex;gap:8px;text-decoration:none;font-size:15px;color:#592899}
+.basket .back::before{content:'→';font: bold 21px system-ui}
+main.basket:has(#payment-methods) h1{margin:0;font-size:1.7rem}
+main.basket:has(#payment-methods) :is(.summary,.payment){
+  min-width:0;background:white;border:1px solid #e3d8f3;border-radius:22px;
+  padding:20px;margin:0;box-shadow:0 5px #42245e0b;
+}
+.basket .summary{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.basket #product-name,.basket .zamn-payment-choices legend{font-size:19px;font-weight:900}
+.basket .checkout-games{display:grid;gap:0;list-style:none;padding:0;margin:0}
+.basket .checkout-games li{display:flex;align-items:center;gap:12px;padding:8px 0}
+.basket .checkout-games li+li{border-top:1px solid #f2edf9}
+.basket .checkout-games span{flex:1;line-height:1.35}
+.basket .checkout-games bdi{white-space:nowrap;font-size:15px}
+.basket .checkout-games strong{font-size:14px;color:#126746;background:#dff9ed;border-radius:14px;padding:3px 10px}
+.basket #price-breakdown,.basket .price{margin:0;border-top:1px dashed #cebce6;padding:12px 0 0;width:100%}
+.basket .price{justify-content:flex-start}
+.basket .price::after{content:'الإجمالي';margin-left:auto;font:800 17px Tajawal,system-ui}
+.basket .zamn-payment-choices legend{margin-bottom:12px}
+.basket #payment-methods .zamn-payment-options{display:flex;flex-direction:column;gap:9px}
+.basket #payment-methods .zamn-payment-option{display:flex;align-items:center;justify-content:start;min-height:54px;padding:10px 12px;gap:10px}
+.basket #payment-methods .zamn-payment-option input{position:static;flex:none}
+.basket #payment-methods .zamn-payment-copy{display:flex;flex:1;justify-content:space-between;align-items:center;gap:6px}
+.basket #payment-methods .pay-caption{order:-1;font-size:15px}
+.basket #payment-methods :has(>.zamn-payment-brands){flex-wrap:wrap}
+.basket #payment-methods .zamn-payment-brands{display:flex;flex:1 0 190px;gap:3px;max-width:250px}
+.basket #payment-methods .pay-mark{flex:1;min-width:0;height:27px;border:none}
+.basket #payment-methods .pay-mark img{height:26px}
+.basket #payment-methods .zamn-bank-option{justify-content:flex-start}
+.basket #payment-methods .zamn-gift{margin-top:14px;background:#fff;border-style:dashed}
+.basket #payment-methods .zamn-gift:has(:checked){background:#fff8de}
+.basket #continue-payment{min-height:52px;font-size:18px;background:#612ca9;border-radius:15px;box-shadow:0 4px #371459}
+.basket #continue-payment:hover{background:#50218d}
+@media(max-width:800px){
+  main.basket:has(#payment-methods){grid-template-columns:minmax(0,1fr);width:min(520px,100% - 22px);gap:12px;padding-top:4px}
+  main.basket:has(#payment-methods) :is(.summary,.payment){padding:14px}
+  .basket .checkout-games img{width:36px;height:36px}
+  .basket .checkout-games li{padding:5px 0}
+  .basket .summary{gap:8px}
+  .basket #payment-methods .zamn-payment-brands{flex-basis:100%;max-width:100%}
+}
+
+main .summary:has(#coupon:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#coupon label{display:block;margin-block:4px 7px;font-size:15px;color:#612ca9}
+#coupon form{display:flex;gap:8px}
+#coupon input,#coupon button{font:inherit;border-radius:12px;padding:8px 12px;min-height:44px}
+#coupon input{flex:1;min-width:0;width:0;border:1px solid #cdbce6;text-align:right;font-size:16px}
+#coupon button{cursor:pointer;background:#612ca9;border:none;color:white}
+#coupon small:not(:empty){display:block;margin-top:7px;color:#614783}
+.basket #price-breakdown .zamn-review-saving{padding-block:3px}
+@media(max-width:800px){
+  .basket #payment-methods .zamn-payment-option{min-height:48px;padding:7px 10px}
+  .basket .actions:has(#continue-payment:not([hidden])){position:sticky;bottom:0;background:white;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}
+}
+#coupon-applied{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#edfbf4;color:#126144;border:1px solid #bae6d1;border-radius:14px;font-size:14px}
+#coupon-applied>span{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#147550;color:white;font:bold 17px system-ui}
+#coupon-applied div{flex:1;min-width:0}
+#coupon-applied bdi{overflow-wrap:anywhere;font:bold 14px system-ui}
+#coupon-applied strong{display:block;font-size:16px;font-weight:900}
+#coupon-applied button{font:inherit;color:inherit;background:transparent;border:none;text-decoration:underline;cursor:pointer;min-height:40px}

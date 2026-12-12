@@ -200,7 +200,7 @@ async function readLibrary(db, store, id, removalCode) {
   if (codes.has('1850') || codes.has('17007')) codes.add(CODES['photos-1']);
   const orders = collectOrders(...phoneOrders,emailOrders);
   applyRemovals(codes,direct,orders);
-  return { ...(removalCode ? {priorOrders:matchingOrders(orders,removalCode)} : {}), games: Object.keys(CODES).filter(slug => codes.has(CODES[slug])), phoneLinked: Boolean(phone), storeAvailable: Boolean(store) };
+  return { hasStoreOrders:Object.keys(orders).length>0, ...(removalCode ? {priorOrders:matchingOrders(orders,removalCode)} : {}), games: Object.keys(CODES).filter(slug => codes.has(CODES[slug])), phoneLinked: Boolean(phone), storeAvailable: Boolean(store) };
 }
 
 module.exports = { applyRemovals, collectOrders, emailPurchaseKey, linkedPhone, listRecoveryRequests, normalizePurchasePhone, purchaseRecoveryStatus, readLibrary, recoveryRequestRef, requestPhoneRecovery, reviewPhoneRecovery };

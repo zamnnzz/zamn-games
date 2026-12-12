@@ -36,7 +36,7 @@
   function card(request) {
     const article = element('article');
     const sender = element('p','اسم المحوّل: '+request.sender);
-    const ref = element('p','رقم الطلب: '+request.id.slice(0,12));
+    const ref = element('p','رقم الطلب: '+request.ref);
     const email = element('p', request.email || 'بريد الحساب غير متاح');
     email.dir = 'auto';
     const time = element('small', date.format(new Date(request.createdAt)));
@@ -44,7 +44,7 @@
     controls.className = 'admin-nav';
     const notification = element('p', emailLabels[request.notification?.status]);
     notification.className = 'admin-notice';
-    article.append(element('strong', request.title+" · "+(request.halalas/100).toFixed(2)+" ريال"), ref, sender, email, time, notification, controls);
+    article.append(element('strong', (request.gift?"🎁 هدية · ":"")+request.title+" · "+(request.halalas/100).toFixed(2)+" ريال"), ref, sender, email, time, notification, controls);
 
     async function send(update, success) {
       if (!active) return;
@@ -55,7 +55,7 @@
         const result = await window.ZamnSupport.request('PATCH', {id:request.id, ...update});
         if (active && session === currentSession) success(result);
       } catch (error) {
-        if (active && session === currentSession) notice.textContent = errors[error.code] || error.message;
+        if (active && session === currentSession) notice.textContent = (error.code==='offer_pending'?'خصم أول شراء مستخدم أو مرتبط بطلب آخر. راجع الحوالة قبل اعتمادها.':errors[error.code] || error.message);
       } finally {
         buttons.forEach(button => button.disabled = false);
       }
@@ -66,19 +66,21 @@
       const bytes=Uint8Array.from(atob(result.data),c=>c.charCodeAt(0));
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
-      a.download='receipt-'+request.id.slice(0,12)+'.'+request.ext;
+      a.download='receipt-'+request.ref+'.'+request.ext;
       a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     })));
 
     function review(decision) {
       const approved = decision === 'approved';
-      const message = approved ? 'تأكدت من وصول المبلغ وعدم استخدام الحوالة سابقًا؟ سيتم تفعيل الطلب لحساب ' + request.email + '؟' : 'تأكيد رفض طلب التحويل؟';
+      const message = approved && request.gift?'تأكدت من وصول المبلغ لإصدار كود هدية للعميل؟':approved ? 'تأكدت من وصول المبلغ وعدم استخدام الحوالة سابقًا؟ سيتم تفعيل الطلب لحساب ' + request.email + '؟' : 'تأكيد رفض طلب التحويل؟';
       if (!window.confirm(message)) return;
-      send({action:'review-bank',decision}, () => {
+      const reason = approved ? '' : window.prompt('سبب الرفض الذي سيظهر للعميل (اختياري، حتى ٢٤٠ حرفًا)');
+      if (reason === null) return;
+      send({action:'review-bank',decision,reason:reason.slice(0,240)}, () => {
         requests.delete(request.id);
         render();
-        notice.textContent = approved ? 'تمت الموافقة وربط الألعاب بحساب العميل.' : 'تم رفض الطلب.';
+        notice.textContent = approved && request.gift?'تم إصدار كود الهدية.':approved ? 'تمت الموافقة وربط الألعاب بحساب العميل.' : 'تم رفض الطلب.';
       });
     }
 

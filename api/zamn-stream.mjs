@@ -9,8 +9,9 @@ const { CODES, BUNDLES } = require('./_lib/activation-catalog');
 const { sign, readSession, isCurrentSession } = require('./_lib/baynana-email-session');
 const { recordWelcomeCheckout } = require('./_lib/zamn-welcome-mail');
 const bundles = new Map(Object.values(BUNDLES).map(bundle => [`bundle-${bundle.id}`, bundle]));
-const productGames = slug => catalog[slug]?.games || bundles.get(slug)?.games || [slug];
-const paidOrder = product => ({ state: 'paid', product, games: productGames(product) });
+const cart = require('./_lib/cart');
+const productGames = slug => cart.cartProduct(slug,true)?.games || catalog[slug]?.games || bundles.get(slug)?.games || [slug];
+const paidOrder = (product,gift=false) => ({ state: 'paid', product, ...(gift?{gift:true,games:[]}:{games:productGames(product)}) });
 const sharedLinks = new Map(Object.entries(catalog).flatMap(([slug, item]) =>
   [item.streamLinkId, item.previousStreamLinkId].filter(Boolean).map(id => [id, slug])));
 const reply = (body, status = 200) => Response.json(body, {
@@ -38,7 +39,7 @@ function checkoutRedirect(location) {
 async function openCheckout(request, url, config) {
   const id = url.searchParams.get('open');
   const slug = url.searchParams.get('product');
-  if (!config || !uuid(id) || !Object.hasOwn(catalog, slug)) return reply({ error: 'invalid_order' }, 404);
+  if (!config || !uuid(id) || (!Object.hasOwn(catalog, slug) && !cart.cartProduct(slug,true))) return reply({ error: 'invalid_order' }, 404);
   const mode = request.headers.get('sec-fetch-mode');
   if ((mode && mode !== 'navigate') || /prefetch/i.test(
     [request.headers.get('sec-purpose'), request.headers.get('purpose')].join(' '))) {
@@ -55,9 +56,10 @@ async function openCheckout(request, url, config) {
   const ref = db.ref('zamnStreamOrdersV1/' + id);
   const order = (await ref.get()).val();
   if (order?.account !== session.id || order.slug !== slug) return checkoutRedirect(review);
-  if (order.state === 'paid') return checkoutRedirect('/baynana/account/?section=zamn');
-  if (order.state !== 'ready' || order.expiresAt <= Date.now() || !checkoutUrl(order.url)) return checkoutRedirect(review);
-  if (process.env.VERCEL_ENV === 'production' && !order.reminderSentAt) {
+  if (order.state === 'paid') return checkoutRedirect(order.gift?'/baynana/account/?section=zamn&account=1#orders':'/baynana/account/?section=zamn');
+  if(await cart.priceChanged(db,session.id,slug))return checkoutRedirect(review);
+  if (order.state !== 'ready' || order.expiresAt <= Date.now() || !checkoutUrl(order.url)) return checkoutRedirect(order.gift?review+'&gift=1':review);
+  if (process.env.VERCEL_ENV === 'production' && !order.gift && !order.slug.startsWith("cart1-") && !order.reminderSentAt) {
     try {
       const { waitUntil } = await import('@vercel/functions');
       waitUntil(scheduleCheckoutReminder(ref, id).catch(() => console.warn('Could not queue a checkout reminder.')));
@@ -115,24 +117,28 @@ async function checkoutProduct(config, slug, signal) {
 }
 
 function usesStream(slug, config) {
+  if(cart.cartProduct(slug)) return true;
   const item = catalog[slug];
   return Boolean(item.streamProductId || item.streamLinkId || config?.products.has(slug));
 }
 
-async function createLink(db, config, account, slug, attemptId) {
+async function createLink(db, config, account, slug, attemptId, gift=false,coupon=null) {
   if (!uuid(attemptId)) return reply({ error: 'invalid_product' }, 422);
-  const item = catalog[slug];
+  const basket=cart.cartProduct(slug);
+  const item = {...(basket || catalog[slug])};
+  if(coupon)item.halalas=coupon.net;
   const order = db.ref(`zamnStreamOrdersV1/${attemptId}`);
   const now = Date.now();
   const reserved = await order.transaction(current => current ?? {
-    account, slug, halalas: item.halalas, expiresAt: now + 30 * 60 * 1000, state: 'creating'
+    account, slug, gift, coupon, halalas: item.halalas, expiresAt: now + 30 * 60 * 1000, state: 'creating'
   });
   const existing = reserved.snapshot.val();
-  if (existing.account !== account || existing.slug !== slug) return reply({ error: 'invalid_order' }, 404);
+  if ((coupon||existing.coupon)&&!require('./_lib/coupons').same(coupon,existing.coupon))return reply({error:'new_attempt_required'},409);
+  if (existing.account !== account || existing.slug !== slug || !!existing.gift !== gift) return reply({ error: 'invalid_order' }, 404);
   // Reserve one upstream call per order, even when the browser retries concurrently.
   const lock = await order.child('createLock').transaction(value => value ? undefined : now);
   if (!lock.committed) {
-    if (existing.state === 'paid') return reply(paidOrder(existing.slug));
+    if (existing.state === 'paid') return reply(paidOrder(existing.slug,existing.gift));
     if (existing.expiresAt <= now || existing.state === 'failed') return reply({ error: 'new_attempt_required' }, 409);
     if (existing.state === 'ready') {
       if (!existing.consumerId) return reply({ error: 'new_attempt_required' }, 409);
@@ -148,19 +154,40 @@ async function createLink(db, config, account, slug, attemptId) {
   }
 
   const callback = new URL('/checkout/', config.origin);
-  callback.search = new URLSearchParams({ product: slug, order: attemptId });
+  callback.search = new URLSearchParams({ product: slug, order: attemptId,...(gift?{gift:1}:{}) });
   const success = new URL(callback);
   success.searchParams.set('return', 'success');
   const failure = new URL(callback);
   failure.searchParams.set('return', 'failure');
   try {
     const signal = AbortSignal.timeout(15000);
-    const productId = await checkoutProduct(config, slug, signal);
+    if(coupon&&!await require('./_lib/coupons').change(db,account,coupon,'S_'+attemptId,'hold')){
+      await order.update({state:'failed'});
+      return reply({error:'coupon_unavailable'},409);
+    }
+    let discountedId;
+    if(coupon){
+      const cached=db.ref('zamnStreamNetProductsV1/'+slug+'/'+item.halalas);
+      discountedId=(await cached.get()).val();
+      if(!uuid(discountedId)){
+        const product=await stream(config,'/products',{
+          name:'زامن · '+item.name.slice(0,75),type:'ONE_OFF',
+          prices:[{currency:'SAR',amount:(item.halalas/100).toFixed(2)}]
+        },signal);
+        if(!uuid(product.id))throw new Error('Invalid product');
+        discountedId=product.id;
+        await cached.set(discountedId);
+      }
+    }
+    const productId = coupon?[discountedId]:basket
+      ? await Promise.all(basket.paid.map(game=>checkoutProduct(config,game,signal)))
+      : await checkoutProduct(config,slug,signal);
+    const ids = Array.isArray(productId)?productId:[productId];
     const consumerId = await checkoutCustomer(db, config, account, signal);
     const link = await stream(config, '/payment_links', {
-      name: `ألعاب زامن - ${item.name}`, currency: 'SAR', contact_information_type: 'EMAIL',
+      name: basket ? 'سلة زامن · '+basket.games.length+' ألعاب' : `ألعاب زامن - ${item.name}`, currency: 'SAR', contact_information_type: 'EMAIL',
       organization_consumer_id: consumerId,
-      items: [{ product_id: productId, quantity: 1, allow_custom_quantity: false }],
+      coupons: [],items: ids.map(product_id=>({product_id, quantity:1, allow_custom_quantity:false})),
       max_number_of_payments: 1, valid_until: new Date(existing.expiresAt).toISOString(),
       payment_methods: { visa: true, mastercard: true, installment: false, bnpl: false, bank_transfer: false },
       success_redirect_url: success.href, failure_redirect_url: failure.href,
@@ -173,6 +200,7 @@ async function createLink(db, config, account, slug, attemptId) {
     await order.update({ state: 'ready', productId, consumerId, linkId: link.id, url: link.url });
     return reply({ url: link.url, orderId: attemptId });
   } catch {
+    if(coupon)await require('./_lib/coupons').change(db,account,coupon,'S_'+attemptId,'release');
     await order.update({ state: 'failed' });
     return reply({ error: 'checkout_unavailable' }, 503);
   }
@@ -183,7 +211,15 @@ function verifiedInvoiceAmount(invoice, expectedHalalas, productId) {
   if (invoice.status !== 'COMPLETED' || invoice.currency !== 'SAR' ||
       invoice.subscription_id || invoice.metered_subscription_id ||
       !total || total > expectedHalalas || priceInHalalas(invoice.paid_amount) !== total ||
-      !Array.isArray(invoice.items) || invoice.items.length !== 1) return null;
+      !Array.isArray(invoice.items)) return null;
+  if(Array.isArray(productId)){
+    if(!productId.length || total!==expectedHalalas || invoice.items.length!==productId.length) return null;
+    const expected=[...productId].sort();
+    if(invoice.items.some(i=>!i || Number(i.quantity)!==1) ||
+       invoice.items.map(i=>i.product_id).sort().some((id,i)=>id!==expected[i])) return null;
+    return total;
+  }
+  if(invoice.items.length!==1) return null;
 
   const [item] = invoice.items;
   if (!item || Number(item.quantity) !== 1 || (productId && item.product_id !== productId)) return null;
@@ -196,14 +232,15 @@ function verifiedInvoiceAmount(invoice, expectedHalalas, productId) {
   return hasCoupon && priceInHalalas(invoice.original_amount) === expectedHalalas ? total : null;
 }
 
-function purchaseUpdates(invoiceId, account, slug, halalas, activatedAt) {
+function purchaseUpdates(invoiceId, account, slug, halalas, activatedAt, giftCode) {
   const gameCodes = productGames(slug).map(game => CODES[game]);
   if (!gameCodes.length || gameCodes.some(code => !code)) return null;
   const accountPath = `baynanaEmailPlayers/${account}`;
   const purchase = { gameCodes, product: slug, halalas, currency: 'SAR' };
   if (activatedAt) purchase.activatedAt = activatedAt;
   const updates = { [`${accountPath}/zamnStreamPurchases/${invoiceId}`]: purchase };
-  for (const code of gameCodes) updates[`${accountPath}/games/${code}`] = true;
+  if(giftCode) purchase.giftCode=giftCode;
+  else for (const code of gameCodes) updates[`${accountPath}/games/${code}`] = true;
   return updates;
 }
 
@@ -212,13 +249,18 @@ async function settle(db, orderId, order, invoice) {
   if (order.state !== 'ready' || invoice.payment_link_id !== order.linkId ||
       (order.consumerId && invoice.organization_consumer_id !== order.consumerId)) return false;
   const paidHalalas = verifiedInvoiceAmount(invoice, order.halalas, order.productId);
-  if (paidHalalas === null) return false;
-  const updates = purchaseUpdates(invoice.id, order.account, order.slug, paidHalalas, Date.now());
+  if (paidHalalas !== order.halalas) return false;
+  if(order.coupon)await require('./_lib/coupons').settle(db,order,'S_'+orderId);
+  const extra={};
+  const giftCode=order.gift?await require('./_lib/gifts').issue(db,extra,'S',invoice.id,order.account,productGames(order.slug)):null;
+  const updates = purchaseUpdates(invoice.id, order.account, order.slug, paidHalalas, Date.now(),giftCode);
+  if(updates) Object.assign(updates,extra);
   if (!updates) return false;
   // A single update and deterministic keys make browser returns and duplicate webhooks safe together.
   updates[`zamnStreamOrdersV1/${orderId}/invoiceId`] = invoice.id;
   updates[`zamnStreamOrdersV1/${orderId}/state`] = 'paid';
   await db.ref().update(updates);
+  await require('./_lib/order-numbers').afterPayment(db,'S',invoice.id,order.account);
   return true;
 }
 
@@ -239,7 +281,10 @@ async function settleShared(db, config, slug, invoice) {
   const registered = reservation.snapshot.val();
   if (registered?.account !== account || registered?.slug !== slug) return;
   const updates = purchaseUpdates(invoice.id, account, slug, paidHalalas, registered.activatedAt);
-  if (updates) await db.ref().update(updates);
+  if (updates) {
+    await db.ref().update(updates);
+    await require('./_lib/order-numbers').afterPayment(db,'S',invoice.id,account);
+  }
 }
 
 async function webhook(request, config, getDb) {
@@ -274,6 +319,20 @@ export default {
       const config = savedConfig?.origin === url.origin ? savedConfig : null;
       if (request.method === 'GET') {
         if (url.searchParams.has('open')) return await openCheckout(request, url, config);
+        if(url.searchParams.has('cart') || url.searchParams.has('basket')){
+          const basket=url.searchParams.get('basket');
+          const selection=url.searchParams.has('cart')?url.searchParams.get('cart').split(','):
+            basket==='new-games-offer'?catalog[basket].games:cart.cartProduct(basket)?.games;
+          if(!cart.cartQuote(selection))return reply({error:'invalid_cart'},422);
+          const session=readSession({headers:{cookie:request.headers.get('cookie')||''}});
+          let eligible=true;
+          if(session){
+            const db=require('./_lib/baynana-email-database').emailDatabase();
+            if(!await isCurrentSession(db,session))return reply({error:'login_required'},401);
+            eligible=await cart.firstPurchase(db,session.id);
+          }
+          return reply({...cart.summary(cart.cartQuote(selection,eligible)),firstPurchase:eligible});
+        }
         const products = config ? Object.keys(catalog).filter(slug => usesStream(slug, config)) : [];
         const summaries = Object.fromEntries(Object.entries(catalog).map(([slug, item]) => {
           const games = item.games || bundles.get(slug)?.games;
@@ -308,24 +367,34 @@ export default {
       if (!await isCurrentSession(db, session)) return reply({ error: 'login_required' }, 401);
       const body = await request.json();
       if (body?.action === 'create') {
-        if (typeof body.product !== 'string' || !Object.hasOwn(catalog, body.product)) return reply({ error: 'invalid_product' }, 422);
+        if (typeof body.product !== 'string' || (!Object.hasOwn(catalog, body.product) && !cart.cartProduct(body.product))) return reply({ error: 'invalid_product' }, 422);
+        if (await cart.priceChanged(db,session.id,body.product))return reply({error:'price_changed'},409);
+        if (await cart.alreadyOwned(db,session.id,body.product,productGames(body.product),body.gift)) return reply({error:'already_owned'},409);
         if (process.env.VERCEL_ENV === 'production' && config) {
           await recordWelcomeCheckout(db, session.id).catch(() => console.warn('Could not record checkout for the welcome email.'));
         }
+        const coupon=require('./_lib/coupons').request(body,{slug:body.product,halalas:(cart.cartProduct(body.product)||catalog[body.product]).halalas});
+        if(coupon===false)return reply({error:'coupon_unavailable'},409);
+        if ((body.gift||coupon) && !usesStream(body.product, config)) return reply({error:"checkout_unavailable"},503);
         if (!usesStream(body.product, config)) return reply({ storeUrl: catalog[body.product].storeUrl });
         if (!config) return reply({ error: 'checkout_unavailable' }, 503);
-        return await createLink(db, config, session.id, body.product, body.orderId);
+        if(!uuid(body.orderId))return reply({error:'invalid_order'},422);
+        const attempt='stream:'+body.orderId;
+        if(!await cart.reserveOffer(db,session.id,body.product,attempt))return reply({error:'offer_pending'},409);
+        const result=await createLink(db,config,session.id,body.product,body.orderId,body.gift===true,coupon);
+        if(!result.ok && result.status!==409 && cart.isOffer(body.product))await cart.releaseOffer(db,session.id,attempt);
+        return result;
       }
       if (body?.action !== 'confirm' || !uuid(body.orderId) || !uuid(body.invoiceId)) return reply({ error: 'invalid_order' }, 422);
       if (!config) return reply({ error: 'checkout_unavailable' }, 503);
       const order = (await db.ref('zamnStreamOrdersV1/' + body.orderId).get()).val();
       if (!order || order.account !== session.id) return reply({ error: 'invalid_order' }, 404);
-      if (order.state === 'paid' && order.invoiceId === body.invoiceId) return reply(paidOrder(order.slug));
+      if (order.state === 'paid' && order.invoiceId === body.invoiceId) return reply(paidOrder(order.slug,order.gift));
       if (order.state !== 'ready') return reply({ state: 'pending' });
       if (!await allowed(db, session.id, 'confirm')) return reply({ error: 'rate_limited' }, 429);
       const invoice = await stream(config, '/invoices/' + body.invoiceId);
       const paid = invoice.id === body.invoiceId && await settle(db, body.orderId, order, invoice);
-      return reply(paid ? paidOrder(order.slug) : { state: 'pending' });
+      return reply(paid ? paidOrder(order.slug,order.gift) : { state: 'pending' });
     } catch {
       return reply({ error: 'checkout_unavailable' }, 503);
     }

@@ -419,7 +419,7 @@ document.addEventListener("click",e=>{
     const url=new URL(href,location.origin);
     if(!url.searchParams.has('product') || url.searchParams.has('pay') || url.searchParams.has('return')) return;
     e.preventDefault();
-    import('/checkout/order-review.js?v=pay-6').then(module=>module.showOrderReview(url))
+    import('/checkout/order-review.js?v=pay-45').then(module=>module.showOrderReview(url))
       .catch(()=>location.assign(href));
     return;
   }
@@ -484,3 +484,12 @@ function openLightbox(src,alt){
 
 document.addEventListener("DOMContentLoaded",syncRouteIcon);
 window.addEventListener("pageshow",syncRouteIcon);
+
+// Direct product landing pages share the store cart.
+if(!document.querySelector('script[src^="/checkout/cart.js"]') && document.getElementById('gameBuyBtn')){
+  const style=document.createElement('link');
+  style.rel='stylesheet';
+  style.href='/checkout/cart.css?v=16';
+  document.head.append(style);
+  import('/checkout/cart.js?v=15');
+}

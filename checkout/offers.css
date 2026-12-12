@@ -1,0 +1,37 @@
+#storeCoupons{max-width:1080px;margin:auto;direction:rtl}
+#storeCoupons:empty{display:none}
+#storeCoupons .z-ticket{display:flex;align-items:center;position:relative;overflow:hidden;gap:18px;margin:15px 0 28px;padding:10px 24px;color:white;border:2px solid #2c124f;border-radius:25px;box-shadow:0 6px #301350;background:radial-gradient(circle at 85% 0%,#9861eb,transparent 38%),linear-gradient(112deg,#35105c,#6629b9);font:700 16px/1.55 Tajawal,system-ui;text-align:right;isolation:isolate}
+.z-ticket:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#ffffff38 1.3px,transparent 1.7px) 0 0/12px 12px;mask-image:linear-gradient(90deg,black,transparent 35%,transparent 70%,black)}
+.z-ticket .z-art{width:17%;max-width:180px;flex:none}
+.z-ticket .z-offer{flex:1}
+#storeCoupons .z-offer h2{color:white;margin:4px 0;font:900 clamp(22px,3vw,35px)/1.25 Tajawal,system-ui;letter-spacing:0}
+.z-time{color:#ffeb97;font-size:14px;font-variant-numeric:tabular-nums}
+.z-rule{font-size:15px;color:#f1e8ff}
+.z-stub{width:24%;display:grid;align-items:center;border-right:2px dashed #ffffff66;padding:12px 24px 12px 0}
+#storeCoupons button{width:100%;min-width:0;display:grid;gap:3px;place-items:center;cursor:pointer;padding:11px 6px;border:2px solid #331452;border-radius:15px;background:#ffdf78;color:#31134f;box-shadow:0 4px #291040;font:800 14px Tajawal,system-ui}
+#storeCoupons button:active{transform:translateY(2px);box-shadow:0 2px #291040}
+.z-stub bdi{font:900 21px system-ui;letter-spacing:1px;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:720px){
+ #storeCoupons .z-ticket{display:grid;grid-template-columns:1fr 23%;padding:16px;gap:14px 6px;border-radius:20px}
+ .z-ticket .z-art{grid-area:1/2;width:100%}
+ .z-ticket .z-offer{grid-area:1/1}
+ .z-ticket .z-rule,.z-ticket .z-time{font-size:13px}
+ .z-stub{grid-column:1/-1;width:auto;padding:12px 0 0;border:0;border-top:2px dashed #ffffff66}
+ #storeCoupons button{display:flex;justify-content:space-around;gap:12px;padding:9px 12px}
+ .z-stub bdi{font-size:17px}
+ .z-stub span{flex:none}
+}
+#storeFilters:empty{display:none}
+#storeCoupons .z-ticket{padding:10px 18px;gap:14px;margin:8px 0 18px;border-radius:18px;box-shadow:0 4px #301350}
+#storeCoupons .z-art{max-width:100px}
+#storeCoupons .z-offer h2{font-size:clamp(19px,2.3vw,26px);margin:2px 0}
+#storeCoupons .z-rule,#storeCoupons .z-time{font-size:13px}
+#storeCoupons .z-stub{padding-block:4px}
+#storeCoupons button{padding:7px}
+@media(max-width:720px){
+ #storeCoupons .z-ticket{grid-template-columns:minmax(0,1fr) minmax(95px,30%);gap:10px;padding:12px}
+ #storeCoupons .z-art{display:none}
+ #storeCoupons .z-stub{grid-area:1/2;border:0;padding:0;min-width:0}
+ #storeCoupons button{display:grid;font-size:12px;gap:3px}
+ #storeCoupons .z-stub bdi{font-size:15px}
+}

@@ -336,3 +336,21 @@ main:has(#payment-methods) { width: min(424px, calc(100% - 24px)); }
 .zamn-bank-preview .zamn-bank-body { gap:6px; padding-block:8px; }
 .zamn-bank-preview .zamn-bank-account div { padding-block:3px; }
 .zamn-bank-preview .zamn-transfer-form { gap:6px; }
+
+[data-method-status] { margin-top:6px; font:600 13px/1.5 Tajawal,system-ui,sans-serif; color:#594773; text-align:center }
+[data-method-status] button { font:inherit; color:#542ba0; background:transparent; border:0; text-decoration:underline; cursor:pointer }
+.zamn-gift{margin-top:9px;display:flex;gap:10px;align-items:center;border-radius:13px;padding:8px 12px;cursor:pointer;text-align:right;background:#faf7ff;border:1px solid #dccced;color:#45226c;font:700 15px/1.4 Tajawal,system-ui,sans-serif}
+.zamn-gift input{width:18px;height:18px;margin:0;accent-color:#652ab2}
+.zamn-gift svg,.zamn-gift input{flex:none}
+.zamn-gift span{flex:1}
+.zamn-gift small{display:none;font-size:13px;font-weight:500;margin-top:2px}
+.zamn-gift:has(:checked){background:#fff5d7;border-color:#d8a339}
+.zamn-gift:has(:checked) small{display:block}
+@media(max-height:720px){.zamn-gift{padding:5px 9px;margin-top:5px}.zamn-review-details:has(.zamn-gift){gap:6px}}
+
+.purchase-note:not([hidden]){background:#fff2d3;padding:10px 12px;border-radius:12px;color:#603813;font:700 15px/1.6 Tajawal,system-ui,sans-serif;margin-top:8px}
+.purchase-note a{color:#55229c}
+.summary:has(.checkout-games){display:grid;grid-template-columns:minmax(0,1fr)}
+.checkout-games{display:grid;gap:6px;list-style:none;padding:0;margin:0}
+.checkout-games li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.checkout-games strong{color:#116443;background:#d9f7e9;border-radius:10px;padding:2px 10px}

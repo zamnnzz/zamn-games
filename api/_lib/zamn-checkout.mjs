@@ -7,6 +7,7 @@ const catalog = require('./zamn-stream-catalog.json');
 const bundles = new Map(Object.values(BUNDLES).map(bundle => ['bundle-' + bundle.id, bundle.games]));
 
 export function checkoutProduct(slug) {
+  if (typeof slug==='string' && slug.startsWith('cart1-')) return require('./cart').cartProduct(slug);
   if (typeof slug !== 'string' || !Object.hasOwn(catalog, slug)) return null;
   const item = catalog[slug];
   const games = item.games ?? bundles.get(slug) ?? [slug];

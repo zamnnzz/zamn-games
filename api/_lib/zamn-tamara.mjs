@@ -56,7 +56,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
   }
 
   async function settle(db, id, order) {
-    const paid = {state:'paid', product: order.product, games: order.games};
+    const paid = {state:'paid', product: order.product, ...(order.gift?{gift:true,games:[]}:{games:order.games})};
     if (order.state === 'paid') return paid;
     if (!uuid(order.remote)) throw new Error('Session pending');
     const path = '/orders/' + order.remote;
@@ -81,20 +81,27 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
         shipping_info: {shipped_at: new Date().toISOString(), shipping_company: 'Zamn Digital'}
       });
     }
-    if (['canceled','cancelled','declined','expired','fully_refunded'].includes(state)) return {state:'failed'};
+    if (['canceled','cancelled','declined','expired','fully_refunded'].includes(state)){
+      if(order.coupon)await require('./coupons').change(db,order.account,order.coupon,'M_'+id,'release');
+      if(live && require('./cart').isOffer(order.product))await require('./cart').releaseOffer(db,order.account,'tamara:'+id);
+      return {state:'failed'};
+    }
     if (state !== 'fully_captured') return {state:'pending'};
     const player = 'baynanaEmailPlayers/' + order.account;
     const updates = { [orders + '/' + id + '/state']: 'paid' };
     if (live) {
+      if(order.coupon)await require('./coupons').settle(db,order,'M_'+id);
       const gameCodes = order.games.map(game => CODES[game]);
       if (gameCodes.some(code => !code)) throw new Error('Unknown game');
       updates[player + '/zamnTamaraPurchases/' + id] = {
         product: order.product, paymentId: order.remote, halalas: order.halalas,
         currency:'SAR', gameCodes, activatedAt: Date.now()
       };
-      for (const code of gameCodes) updates[player + '/games/' + code] = true;
+      if(order.gift) updates[player+'/zamnTamaraPurchases/'+id].giftCode=await require('./gifts').issue(db,updates,'M',id,order.account,order.games);
+      else for (const code of gameCodes) updates[player + '/games/' + code] = true;
     }
     await db.ref().update(updates);
+    if(live) await require('./order-numbers').afterPayment(db,'M',id,order.account);
     return paid;
   }
 
@@ -108,6 +115,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       return reply({product:item.slug});
     }
     if (!enabled || request.method !== 'POST') return reply({error:'unavailable'},503);
+    let release;
     try {
       const hook = url.searchParams.has('webhook');
       if (hook && !authenticated(request,url,env.TAMARA_NOTIFICATION_TOKEN)) return reply({},403);
@@ -135,24 +143,40 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       const item = checkoutProduct(body.product);
       const phone = String(body.phone || '').replace(/[ +()-]/g,'').replace(/^(966|0)/,'');
       if (body.action !== 'create' || !item || (body.phone && !/^5\d{8}$/.test(phone))) return reply({error:'invalid_order'},422);
+      if(await require('./cart').priceChanged(db,session.id,item.slug))return reply({error:'price_changed'},409);
+      if (await require('./cart').alreadyOwned(db,session.id,item.slug,item.games,body.gift)) return reply({error:'already_owned'},409);
       const customer = await liveCustomer(db,session.id);
       if (!customer) return reply({error:'incomplete_account'},422);
+      const cart=require('./cart');
+      const coupon=require('./coupons').request(body,item);
+      if(coupon===false||coupon&&!live)return reply({error:'coupon_unavailable'},409);
+      if(coupon)item.halalas=coupon.net;
+      if(live && cart.isOffer(item.slug)){
+        if(!await cart.reserveOffer(db,session.id,item.slug,'tamara:'+id))return reply({error:'offer_pending'},409);
+        release=()=>cart.releaseOffer(db,session.id,'tamara:'+id);
+      }
       const now = Date.now();
       const reserved = await ref.transaction(current => current === null ? {
-        account:session.id, product:item.slug, halalas:item.halalas, games:item.games, createdAt:now, state:'creating'
+        account:session.id, coupon, gift:body.gift===true, product:item.slug, halalas:item.halalas, games:item.games, createdAt:now, state:'creating'
       } : undefined);
       if (!reserved.committed) {
         const existing = reserved.snapshot.val();
-        if (existing?.account !== session.id || existing.product !== item.slug) return reply({},409);
+        if(!require('./coupons').same(existing?.coupon,coupon))return reply({error:'new_attempt_required'},409);
+        if (existing?.account !== session.id || existing.product !== item.slug || !!existing.gift!==(body.gift===true)) return reply({},409);
         if (existing.remote) {
           const result = await settle(db,id,existing);
           if (result.state === 'paid') return reply(result);
+          if(existing.coupon&&now-existing.createdAt>=1800000)return reply({error:'new_attempt_required'},409);
           if (result.state === 'pending' && existing.halalas === item.halalas) return reply({url:existing.url});
         }
         return reply({error: now - existing.createdAt < 30000 && !existing.remote ? 'pending' : 'new_attempt_required'},409);
       }
-      const back = origin + '/checkout/?' + new URLSearchParams({product:item.slug,provider:'tamara',order:id}) + '&return=';
+      const back = origin + '/checkout/?' + new URLSearchParams({product:item.slug,provider:'tamara',order:id,...(body.gift===true?{gift:1}:{})}) + '&return=';
       const [first, ...rest] = customer.buyer.name.split(/\s+/);
+      if(coupon){
+        if(!await require('./coupons').change(db,session.id,coupon,'M_'+id,'hold'))return reply({error:'coupon_unavailable'},409);
+        release=()=>require('./coupons').change(db,session.id,coupon,'M_'+id,'release');
+      }
       const total = money(item.halalas);
       const result = await api('/checkout', {
         order_reference_id:id, total_amount:total, shipping_amount:money(0), tax_amount:money(0),
@@ -168,6 +192,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       await ref.update({remote:result.order_id,checkoutId:result.checkout_id,url:target.href,state:'ready'});
       return reply({url:target.href});
     } catch (error) {
+      if(release && [400,422].includes(error.status))await release();
       if (error.needsPhone) return reply({error:'phone_required'},422);
       return reply({error:'checkout_unavailable'},503);
     }

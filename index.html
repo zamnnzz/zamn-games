@@ -66,6 +66,10 @@
 <link rel="stylesheet" href="/css/section-nav.css?v=9b92cf54f6a4">
 <link rel="stylesheet" href="/css/section-context.css?v=193-performance"><script defer src="/js/section-context.js?v=193-account-typing"></script><link rel="stylesheet" href="/css/baynana-promo.css?v=193-performance">
 <link rel="stylesheet" href="/css/zamn-welcome.css?v=taller-pocket-cards">
+<link rel="preload" as="style" href="/checkout/order-review.css?v=pay-14" fetchpriority="low">
+<link rel="modulepreload" href="/checkout/order-review.js?v=pay-45" fetchpriority="low">
+<link rel="stylesheet" href="/checkout/offers.css?v=2">
+<script defer src="/js/store-coupons.js?v=1"></script>
 </head>
 <body data-admin-on-demand>
 <header class="zamn-site-header zamn-home-header"><div class="zamn-header-inner"><a class="zamn-header-brand" href="/" aria-label="زامن"><img src="/images/zamn-mark.webp" alt="" width="38" height="38" decoding="async"><strong>زامن</strong></a><div class="zamn-experience-switch"><nav class="zamn-section-nav zamn-home-switch" aria-label="اختر بين ألعاب زامن وبيننا تحدي"><a href="/" class="is-active" aria-current="true"><span class="experience-choice-text"><strong>ألعاب زامن</strong></span></a><a class="baynana-nav-link" role="link" aria-disabled="true"><span class="experience-choice-text"><strong>بيننا تحدّي</strong></span><span class="baynana-new-badge">قريبًا</span></a></nav></div><a class="login-float" id="homeLogin" href="/baynana/account/?section=zamn">تسجيل الدخول <span aria-hidden="true"><span class="z-icon z-icon-game" aria-hidden="true"></span></span></a></div></header>
@@ -113,27 +117,21 @@
 </section>
 <main class="page-bg" id="homeMain">
 <section class="games-section" id="games-list">
+<div id="storeCoupons"></div>
 <header class="zamn-store-heading">
   <h2 class="zamn-games-heading" id="games-heading">ألعابنا</h2>
-  <p>اختاروا اللعبة اللي تناسب جمعتكم.</p>
 </header>
-<div class="zamn-store-tools">
-  <div class="zamn-store-filters" id="storeFilters" hidden>
-    <div class="zamn-store-options" role="group" aria-label="تصفية الألعاب">
-      <button type="button" data-store-mode="all" aria-pressed="true">الكل</button>
-      <button type="button" data-store-mode="new" aria-pressed="false">الجديدة</button>
-      <button type="button" data-store-mode="owned" aria-pressed="false">ألعابي</button>
-    </div>
-  </div>
-  <a class="zamn-store-packages" href="#packages"><span class="z-icon z-icon-card" aria-hidden="true"></span> الباقات</a>
-</div>
+<div id="storeFilters" hidden></div>
 <div class="zamn-store-feedback">
   <p id="storeGameStatus" class="zamn-store-status" role="status"></p>
   <a href="/baynana/account/?section=zamn&amp;account=1" id="storeLoginLink" hidden>تسجيل الدخول</a>
   <button type="button" id="storeRetryLibrary" hidden>إعادة المحاولة</button>
 </div>
 <section aria-labelledby="games-heading" class="game-category games-all-category">
-<div class="games-row games-new-row" aria-label="الألعاب الجديدة"><div class="new-games-offer"><span class="new-games-offer-label">عرض الألعاب الجديدة</span><h3>خذ اللعبتين والثالثة علينا مجانًا</h3><p>حماس أكثر لجمعّتكم</p><a class="new-games-order" aria-haspopup="dialog" data-zamn-checkout-product="new-games-offer" href="/checkout/?product=new-games-offer">اطلب الآن</a></div><a class="game-card empty-card zoom-game-card" data-game-slug="zoom" aria-label="لعبة زوم" href="/zoom"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="لعبة زوم" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/zoom-fitted-360.webp" srcset="/images/cards/zoom-fitted-360.webp 360w, /images/cards/zoom-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">لعبة زوم</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>تكبير تدريجي</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>تخمين الصور</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a class="game-card empty-card" aria-label="من سيربح المليون" data-game-slug="million" href="/million"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="من سيربح المليون" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/million-fitted-360.webp" srcset="/images/cards/million-fitted-360.webp 360w, /images/cards/million-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">من سيربح المليون</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>٢٠٠ سؤال</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>شاشة للمقدّم</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a aria-label="خمن الشخصية" class="game-card empty-card" data-game-slug="guess-person" href="/guess-person"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="خمن الشخصية من العين والفم والصوت" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-person-fitted-360.webp" srcset="/images/cards/guess-person-fitted-360.webp 360w, /images/cards/guess-person-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">خمن الشخصية</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>١٣٠ تحديًا</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>مع مقدم أو بدونه</span></span></div><div class="game-btn">العب الآن</div></div></a></div>
+<div class="games-row games-new-row" aria-label="الألعاب الجديدة"><div class="new-games-offer">
+  <div class="new-games-title"><h3>الألعاب الجديدة</h3><span id="newGamesDeal" hidden>خذ ٣ بسعر ثنتين</span></div>
+  <button type="button" id="addNewGames" disabled aria-live="polite">أضف للسلة</button>
+</div><a class="game-card empty-card zoom-game-card" data-game-slug="zoom" aria-label="لعبة زوم" href="/zoom"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="لعبة زوم" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/zoom-fitted-360.webp" srcset="/images/cards/zoom-fitted-360.webp 360w, /images/cards/zoom-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">لعبة زوم</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>تكبير تدريجي</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>تخمين الصور</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a class="game-card empty-card" aria-label="من سيربح المليون" data-game-slug="million" href="/million"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="من سيربح المليون" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/million-fitted-360.webp" srcset="/images/cards/million-fitted-360.webp 360w, /images/cards/million-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">من سيربح المليون</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>٢٠٠ سؤال</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>شاشة للمقدّم</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a aria-label="خمن الشخصية" class="game-card empty-card" data-game-slug="guess-person" href="/guess-person"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="خمن الشخصية من العين والفم والصوت" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-person-fitted-360.webp" srcset="/images/cards/guess-person-fitted-360.webp 360w, /images/cards/guess-person-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">خمن الشخصية</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>١٣٠ تحديًا</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>مع مقدم أو بدونه</span></span></div><div class="game-btn">العب الآن</div></div></a></div>
 <div class="games-row games-row-4">
 
 
@@ -468,6 +466,7 @@
 <section aria-label="خيارات اللعبة" class="game-actions-panel">
 <a class="action-wide action-play" href="#" id="gamePlayBtn" rel="noopener"><span class="z-icon z-icon-play" aria-hidden="true"></span> العب الآن</a>
 <a class="action-wide action-buy" href="#" id="gameBuyBtn" rel="noopener"><span class="z-icon z-icon-card" aria-hidden="true"></span> اشتر الآن</a>
+<button type="button" id="addCartGame">أضف للسلة</button>
 <button class="action-wide action-trial" id="gameTrialBtn" type="button"><span class="z-icon z-icon-game" aria-hidden="true"></span> جرّب مجانًا</button>
 </section><p class="family-hero-note">شاشة للعرض · جوال للمقدم · جرس للاعبين</p>
 </div>
@@ -542,8 +541,10 @@
 <iframe allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen="" id="gameIframe" title="لعبة زامن"></iframe>
 </div>
 <script defer src="/js/games.js?v=20261206-mn-access"></script>
-<script defer src="/js/app.js?v=pay-6"></script>
-<script defer src="/js/support.js?v=zamn-welcome\"></script>
+<link rel="stylesheet" href="/checkout/cart.css?v=22">
+<script defer src="/checkout/cart.js?v=19"></script>
+<script defer src="/js/app.js?v=pay-27"></script>
+<script defer src="/js/support.js?v=wa-1"></script>
 <script defer src="/js/store-discovery.js?v=cards-no-price"></script>
 <script defer src="/js/account.js?v=20261206-mn-access"></script>
 <script>

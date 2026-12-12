@@ -12,15 +12,30 @@
   <link rel="stylesheet" href="/css/admin-stats.css?v=20261107-customer-whatsapp-v95">
   <link rel="stylesheet" href="/css/admin-grants.css?v=customer-picker">
   <link rel="stylesheet" href="/css/admin-layout.css?v=game-ratings">
-  <script defer src="/js/support.js?v=zamn-welcome\"></script>
+  <script defer src="/js/support.js?v=wa-1"></script>
   <script defer src="/js/admin-stats.js?v=admin-layout"></script>
   <script defer src="/js/admin-grants.js?v=email-revoke-1"></script>
   <script defer src="/js/admin-live.js?v=live-sessions"></script>
-  <script defer src="/js/admin-recovery.js?v=bank-1"></script>
+  <script defer src="/js/admin-recovery.js?v=bank-6"></script>
   <script defer src="/js/admin-sessions.js?v=admin-layout"></script>
   <script defer src="/js/admin-customer-mail.js?v=1"></script>
   <script defer src="/js/admin-game-ratings.js?v=1"></script>
+  <script defer src="/js/admin-order-search.js?v=2"></script>
+  <script defer src="/js/admin-coupons.js?v=2"></script>
   <script defer src="/js/admin-layout.js?v=1"></script>
+  <style>
+    #couponEditor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;align-items:end;background:#f9f5ff;padding:16px;border-radius:18px}
+    #couponEditor label{display:grid;gap:6px;font-weight:700;min-width:0}
+    #couponEditor :is(input,select){width:100%;box-sizing:border-box;min-width:0;padding:10px;border:1px solid #d8cbea;border-radius:10px;font:inherit;background:white;color:#32144f}
+    #couponEditor .show-coupon{display:flex;align-items:center;min-height:44px}
+    #couponEditor .show-coupon input{width:20px;height:20px;accent-color:#6025ab}
+    #couponList article span{flex:1 1 200px;line-height:1.8}
+    #couponList article bdi{overflow-wrap:anywhere}
+    #couponList article .stop{background:#fff0ef;color:#9c2331;border:1px solid #fecace}
+    #couponList article{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-top:1px solid #e5daf2}
+    #couponList bdi{color:#562794;font:bold 17px system-ui}
+    #couponList button{margin-inline-start:auto}
+  </style>
 </head>
 <body data-zamn-admin>
   <main class="admin-layout" id="homeMain">
@@ -51,7 +66,9 @@
             <a href="#zamnAdminGrants" aria-current="page">ألعاب العملاء</a>
             <a href="#gameRatings">تقييمات الألعاب</a>
             <a href="#recoveryRequests">التحويلات البنكية</a>
-            <a href="#supportInbox">رسائل الدعم</a>
+            <a href="#coupons">كوبونات الخصم</a>
+            <a href="#orderLookup">بحث برقم الطلب</a>
+            <a href="#supportInbox">أرشيف الدعم</a>
             <a href="#visitorSessions">جلسات الزوار</a>
             <a href="#customerMail">إعدادات البريد</a>
             <button type="button" id="adminTracking" aria-haspopup="dialog">التتبّع والتفعيل</button>
@@ -60,6 +77,32 @@
           <p class="admin-notice" id="adminLogoutNotice" role="status"></p>
         </div>
         <div class="admin-workspace-content">
+          <section class="admin-panel" id="coupons" data-admin-view="coupons" hidden>
+            <h2 tabindex="-1">كوبونات الخصم</h2>
+            <p>تبدأ المدة عند الإنشاء. اترك حدود الاستخدام فارغة إذا ما تبي تحددها. الربط بالدفع الفعلي لم يُفعّل بعد.</p>
+            <form id="couponEditor">
+              <label>رمز الكوبون<input name="code" placeholder="ZAMN20" dir="ltr" required maxlength="24" minlength="3" autocomplete="off"></label>
+              <label>نوع الخصم<select name="kind"><option value="percent">نسبة مئوية ٪</option><option value="fixed">مبلغ بالريال</option></select></label>
+              <label>قيمة الخصم<input name="amount" type="number" required min="1" max="99" placeholder="20"></label>
+              <label>أقل قيمة للطلب بالريال<input name="minimum" type="number" min="0" max="100000" step=".01" placeholder="بدون حد أدنى"></label>
+              <label>أقصى خصم بالريال<input name="cap" type="number" min=".01" max="1000" step=".01" placeholder="بدون سقف"></label>
+              <label>مدة الصلاحية بالأيام<input name="days" type="number" min="1" max="3650" required value="7"></label>
+              <label>عدد المرات لكل عميل<input name="perUser" type="number" min="1" max="1000000" placeholder="غير محدود"></label>
+              <label>إجمالي مرات الاستخدام<input name="globalLimit" type="number" min="1" max="1000000" placeholder="غير محدود"></label>
+              <label class="show-coupon"><input name="visible" type="checkbox">إظهار الكوبون في المتجر</label>
+              <button class="admin-button">إنشاء كوبون</button>
+            </form>
+            <p role="status" id="couponStatus"></p>
+            <div id="couponList"></div>
+          </section>
+          <section class="admin-panel" id="orderLookup" data-admin-view="orderLookup" hidden>
+            <h2 tabindex="-1">بحث برقم الطلب</h2>
+            <form id="orderSearchForm" style="display:flex;gap:8px;flex-wrap:wrap">
+              <input name="reference" aria-label="رقم الطلب" dir="ltr" placeholder="رقم الطلب" maxlength="40" required style="font:inherit;min-width:0;flex:1;padding:10px;border-radius:10px;border:1px solid #b399cd">
+              <button class="admin-button" type="submit">بحث</button>
+            </form>
+            <div id="orderMatches" aria-live="polite"></div>
+          </section>
           <div id="adminGamesPane" data-admin-view="zamnAdminGrants"></div>
           <section class="admin-panel" id="gameRatings" data-admin-view="gameRatings" aria-labelledby="gameRatingsTitle" hidden>
             <div class="admin-panel-head">

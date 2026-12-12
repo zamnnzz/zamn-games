@@ -150,6 +150,9 @@ module.exports = async function support(req, res) {
         return reply(res, 200, { ok: true, reports });
       }
       const accounts = await requireAdmin(req);
+      if (req.query?.action === 'order-lookup') {
+        return reply(res,200,await require('./_lib/order-lookup').lookup(accounts,req.query.ref));
+      }
       if (req.query?.action === 'customer-mail') {
         const {listCustomerMail} = await import('./_lib/zamn-admin-mail.mjs');
         return reply(res, 200, await listCustomerMail(accounts, req.query.kind, req.query.after));
@@ -268,49 +271,7 @@ module.exports = async function support(req, res) {
       await db.ref(BASE + '/messages').update(updates);
       return reply(res, 200, { ok: true });
     }
-    if (body.website) return reply(res, 200, { ok: true });
-    const name = String(body.name || '').trim(), number = normalizePurchasePhone(body.phone), message = String(body.message || '').trim();
-    if (!number) return reply(res, 422, { error: 'invalid_contact_phone' });
-    if (!name || name.length > 80 || message.length < 5 || message.length > 2000) return reply(res, 422, { error: 'invalid_fields' });
-    const now = Date.now();
-    const fingerprint = crypto.createHmac('sha256', key).update(number + '\0' + message.normalize('NFC').replace(/\s+/g, ' ')).digest('hex');
-    const phoneHash = crypto.createHmac('sha256', key).update('phone:' + number).digest('hex');
-    const phoneLimit = db.ref(BASE + '/limits/' + phoneHash);
-    const previous = (await phoneLimit.get()).val();
-    // Return the already-saved ticket when a double click or retry repeats a message.
-    if (previous?.fingerprint === fingerprint && previous.id && now - Number(previous.at) < 120000) {
-      if ((await db.ref(BASE + '/messages/' + previous.id).get()).exists()) return reply(res, 201, { ok: true, id: previous.id });
-      if (now - Number(previous.leaseAt || previous.at) < 10000) return reply(res, 409, { error: 'message_processing' });
-    }
-    const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-    const ipHash = crypto.createHmac('sha256', key).update('ip:' + ip).digest('hex');
-    const ipLimit = await db.ref(BASE + '/limits/' + ipHash).transaction(old => {
-        if (old && now - Number(old.at) < 30000) return;
-        return { at: now };
-    });
-    if (!ipLimit.committed) { res.setHeader('Retry-After', '30'); return reply(res, 429, { error: 'rate_limited' }); }
-    const candidate = db.ref(BASE + '/messages').push().key;
-    const lease = crypto.randomBytes(16).toString('hex');
-    const claim = await phoneLimit.transaction(old => {
-      if (old?.fingerprint === fingerprint && old.id && now - Number(old.at) < 120000) {
-        if (now - Number(old.leaseAt || old.at) < 10000) return old;
-        return { ...old, leaseAt: now, lease };
-      }
-      if (old && now - Number(old.at) < 30000) return;
-      return { at: now, id: candidate, fingerprint, leaseAt: now, lease };
-    });
-    if (!claim.committed) { res.setHeader('Retry-After', '30'); return reply(res, 429, { error: 'rate_limited' }); }
-    const reservation = claim.snapshot.val();
-    const ref = db.ref(BASE + '/messages/' + reservation.id);
-    if (reservation.lease !== lease) {
-      if ((await ref.get()).exists()) return reply(res, 201, { ok: true, id: reservation.id });
-      return reply(res, 409, { error: 'message_processing' });
-    }
-    await ref.transaction(old => old || { createdAt: reservation.at, status: 'new', notification: { status: 'pending' }, sealed: seal({ name, phone: number, message, page: String(body.page || '').slice(0,300) }, key) });
-    // Email failure must never turn a saved support message into a failed submission.
-    try { await sendNotification(ref, { id: reservation.id, name, phone: number, message, createdAt: reservation.at }); }
-    catch { console.error('support notification: dispatch_failed'); }
-    return reply(res, 201, { ok: true, id: reservation.id });
+    return reply(res,410,{error:'support_moved_to_whatsapp'});
   } catch (error) {
     const code = error.message;
     if (code === 'unauthorized') return reply(res, 401, { error: code });

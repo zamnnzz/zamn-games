@@ -1,6 +1,7 @@
 import { rememberPurchase } from '/checkout/purchase-feedback.js?v=1';
 
 export async function checkoutRequest(body, provider = 'stream') {
+  if(body.action==='create' && globalThis.zamnCheckoutCoupon?.product===body.product)body.coupon=globalThis.zamnCheckoutCoupon;
   const endpoint = provider === 'tamara' ? '/api/zamn-tabby?tamara=1' : provider === 'tabby' ? '/api/zamn-tabby' : '/api/zamn-stream';
   const response = await fetch(endpoint, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -23,6 +24,15 @@ export function purchaseDestination(product) {
 }
 
 export function purchaseSuccessDestination(result) {
+  if(result.state==='paid' && result.product){
+    for(const key of ['localStorage','sessionStorage']){
+      try{
+        const store=window[key];
+        if(JSON.parse(store.getItem('zamn-cart-v1'))?.slug===result.product)store.removeItem('zamn-cart-v1');
+      }catch{}
+    }
+  }
+  if(result.gift) return '/baynana/account/?section=zamn&account=1#orders';
   const destination = purchaseDestination(result.product);
   if (result.state !== 'paid' || !rememberPurchase(destination, result.games)) return destination;
   return destination + '#purchase-confirmed';
@@ -55,50 +65,70 @@ function orderIdFor(product) {
   return orderId;
 }
 
-async function createCheckout(product) {
-  const makeOrder = () => checkoutRequest({ action: 'create', product, orderId: orderIdFor(product) });
+async function createCheckout(product, gift=false) {
+  const attempt=gift?'gift:'+product:product;
+  const makeOrder = () => checkoutRequest({ action: 'create', product, ...(gift?{gift:true}:{}), orderId: orderIdFor(attempt) });
   try {
     return await makeOrder();
   } catch (error) {
     if (!['new_attempt_required', 'invalid_order'].includes(error.code)) throw error;
-    clearPaymentAttempt(product);
+    clearPaymentAttempt(attempt);
     return makeOrder();
   }
 }
 
-export async function startPayment(product) {
-  const result = await createCheckout(product);
+export async function startPayment(product, gift=false) {
+  const attempt=gift?'gift:'+product:product;
+  const result = await createCheckout(product,gift);
   if (result.state === 'paid') {
-    clearPaymentAttempt(product);
+    clearPaymentAttempt(attempt);
     return purchaseSuccessDestination(result);
   }
   const link = new URL(result.storeUrl || result.url);
   const valid = result.storeUrl ? link.origin === 'https://zamn1.com' : isStreamCheckout(link);
   if (!valid || link.username || link.password) throw new Error('Invalid checkout URL');
   if (result.storeUrl) {
-    clearPaymentAttempt(product);
+    clearPaymentAttempt(attempt);
     return link.href;
   }
   return result.orderId ? openStreamCheckout(product, result.orderId) : link.href;
 }
 
-export function paymentAvailability(product) {
-  const bank = fetch('/api/game-access', {
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action:'bank-info',product}),signal:AbortSignal.timeout(6000)
-  }).then(res=>res.ok?res.json():null).then(data=>data?.bank).catch(()=>null);
-  return Promise.all([available(product,'tabby'),available(product,'tamara'),bank]);
-}
-
-async function available(product, provider) {
-  if (!product) return false;
-  try {
-    const response = await fetch('/api/zamn-tabby?' + new URLSearchParams(provider === 'tamara' ? {product, tamara:'1'} : {product}), { signal: AbortSignal.timeout(3000) });
-    if (!response.ok) return false;
-    const data = await response.json();
-    if (data.product !== product) return false;
-    return true;
-  } catch { return false; }
+// Only retry availability checks. Never repeat payment creation here.
+export function paymentAvailability(product, signal) {
+  async function check(provider) {
+    const bank = provider === 'bank';
+    const query = new URLSearchParams({ product });
+    if (provider === 'tamara') query.set('tamara', '1');
+    for (const timeout of [4500, 8000]) {
+      if (!product || signal?.aborted) return null;
+      try {
+        const deadline = AbortSignal.timeout(timeout);
+        const options = {signal: signal && AbortSignal.any ? AbortSignal.any([signal, deadline]) : deadline};
+        if (bank) Object.assign(options, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'bank-info',product})
+        });
+        const response = await fetch(bank ? '/api/game-access' : '/api/zamn-tabby?' + query, options);
+        if(bank && response.status===409 && (await response.json()).error==='already_owned'){
+          const giftResponse=await fetch('/api/game-access',{...options,body:JSON.stringify({action:'bank-info',product,gift:true})});
+          if(!giftResponse.ok)return null;
+          const giftBank=(await giftResponse.json()).bank;
+          return giftBank?.product===product?{...giftBank,giftOnly:true}:null;
+        }
+        if (response.status === 408 || response.status >= 500) continue;
+        if (!response.ok) return null;
+        const data = await response.json();
+        return bank ? (data.bank?.product === product ? data.bank : null) : data.product === product;
+      } catch {
+        if (signal?.aborted) return null;
+      }
+    }
+    return undefined;
+  }
+  return ['tabby','tamara','bank'].map(provider => ({
+    provider, result:check(provider), retry:()=>check(provider), signal
+  }));
 }
 
 export function tabbyCheckoutPath(product) {
@@ -113,26 +143,27 @@ export function clearTabbyAttempt(product) {
   try { sessionStorage.removeItem(tabbyAttemptKey(product)); } catch {}
 }
 
-export async function startTabbyPayment(product) {
+export async function startTabbyPayment(product, gift=false) {
+  const attempt=gift?'gift:'+product:product;
   function makeOrder() {
     let orderId;
-    try { orderId = sessionStorage.getItem(tabbyAttemptKey(product)); } catch {}
+    try { orderId = sessionStorage.getItem(tabbyAttemptKey(attempt)); } catch {}
     if (!orderId) {
       orderId = crypto.randomUUID();
-      try { sessionStorage.setItem(tabbyAttemptKey(product), orderId); } catch {}
+      try { sessionStorage.setItem(tabbyAttemptKey(attempt), orderId); } catch {}
     }
-    return checkoutRequest({ action: 'create', product, orderId }, 'tabby');
+    return checkoutRequest({ action: 'create', product, ...(gift?{gift:true}:{}), orderId }, 'tabby');
   }
 
   let result;
   try { result = await makeOrder(); }
   catch (error) {
     if (!['new_attempt_required', 'invalid_order'].includes(error.code)) throw error;
-    clearTabbyAttempt(product);
+    clearTabbyAttempt(attempt);
     result = await makeOrder();
   }
   if (result.state === 'paid') {
-    clearTabbyAttempt(product);
+    clearTabbyAttempt(attempt);
     return purchaseSuccessDestination(result);
   }
   const link = new URL(result.url);
@@ -146,21 +177,22 @@ export function clearTamaraAttempt(product) {
   try { sessionStorage.removeItem('zamn-tamara:' + product); } catch {}
 }
 
-export async function startTamara(product, phone) {
-  const key = 'zamn-tamara:' + product;
+export async function startTamara(product, phone, gift=false) {
+  const attempt=gift?'gift:'+product:product;
+  const key = 'zamn-tamara:' + attempt;
   let orderId;
   try { orderId = sessionStorage.getItem(key); } catch {}
   orderId ||= crypto.randomUUID();
   try { sessionStorage.setItem(key, orderId); } catch {}
   let result;
   try {
-    result = await checkoutRequest({action:'create', product, phone, orderId}, 'tamara');
+    result = await checkoutRequest({action:'create', product, ...(gift?{gift:true}:{}), phone, orderId}, 'tamara');
   } catch (error) {
-    if (['phone_required','new_attempt_required'].includes(error.code) || error.status === 401) clearTamaraAttempt(product);
+    if (['phone_required','new_attempt_required'].includes(error.code) || error.status === 401) clearTamaraAttempt(attempt);
     throw error;
   }
   if (result.state === 'paid') {
-    clearTamaraAttempt(product);
+    clearTamaraAttempt(attempt);
     return purchaseSuccessDestination(result);
   }
   const target = new URL(result.url);

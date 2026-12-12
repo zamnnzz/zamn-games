@@ -1,0 +1,142 @@
+.library-switch{display:flex;gap:5px;margin:16px;padding:5px;background:#f0e8ff;border-radius:28px;border:1px solid #d4bdef}
+.library-switch button,#orderPanel button{cursor:pointer;font:inherit;color:#542689;border:0;background:transparent;font-weight:700}
+.library-switch button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;font-size:17px;min-height:43px;border-radius:24px}
+.library-switch button[aria-pressed=true]{color:white;background:#592797;box-shadow:0 3px #36174a}
+.library-switch button[aria-pressed=true] svg{color:#ffda77}
+#orderPanel{padding:2px 17px 10px;color:#321747;text-align:right}
+#orderPanel #list{display:grid;gap:15px}
+#orderPanel .ticket{background:#fff;border:1.5px solid #61398c;border-radius:17px;box-shadow:3px 3px #492267;overflow:hidden}
+#orderPanel .row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:3px 14px;padding:14px 16px}
+#orderPanel .row>div,#orderPanel img{grid-row:1/3}
+#orderPanel img{width:60px;height:60px;object-fit:cover;border-radius:14px;border:1px solid #492267;box-shadow:2px 2px #492267;transform:rotate(3deg)}
+#orderPanel h2,#orderPanel p{margin:0;line-height:1.55}
+#orderPanel h2{font-size:18px;color:#35164f;font-weight:900}
+#orderPanel .meta,#orderPanel .actions{font-size:14px;color:#735988}
+#orderPanel .row strong{text-align:center;font-size:17px}
+#orderPanel .badge{grid-column:3;background:#dcf8e9;color:#146044;padding:3px 10px;border-radius:20px;font-size:13px;text-align:center;font-weight:700;white-space:nowrap}
+#orderPanel .pending{background:#ffedb9;color:#784600}
+#orderPanel .rejected{background:#ffe4ed;color:#9b2145}
+#orderPanel .info{margin:0 16px 11px;font-size:14px;overflow-wrap:anywhere}
+#orderPanel .actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 16px;background:#f8f4ff;border-top:1px dashed #ceb8e3}
+#orderPanel bdi{font:700 13px system-ui;color:#59347e}
+#orderPanel .actions a{color:#126443;font-weight:700;display:inline-flex;align-items:center;margin-inline-start:auto;min-height:34px;padding:0 5px}
+#orderPanel button:hover{text-decoration:underline}
+#orderPanel #refresh{display:block;margin:14px auto 0;padding:8px;font-size:14px}
+#orderPanel #message:not(:empty){text-align:center;padding:14px}
+#orderPanel .actions bdi{overflow-wrap:anywhere;user-select:all}
+@media(max-width:540px){
+.library-switch{margin:12px}
+#orderPanel{padding-inline:12px}
+#orderPanel .row{grid-template-columns:42px minmax(0,1fr) auto;gap:3px 9px;padding:13px 10px}
+#orderPanel img{width:42px;height:42px;border-radius:10px}
+#orderPanel h2,#orderPanel .row strong{font-size:15px}
+#orderPanel .badge,#orderPanel .meta,#orderPanel .actions,#orderPanel bdi{font-size:12px}
+#orderPanel .badge{padding:3px 7px}
+#orderPanel .actions{padding-inline:10px}
+#orderPanel .info{font-size:13px;margin-inline:10px}
+}
+#orderPanel .order-gift{margin:10px;padding:12px;background:#fff5d7;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:9px;font-size:14px}
+#orderPanel .order-gift strong,#orderPanel .order-gift bdi{width:100%}
+#orderPanel .order-gift bdi{user-select:all;font:700 clamp(11px,3.6vw,16px) monospace;overflow-wrap:anywhere;text-align:center}
+#orderPanel .actions{padding-block:9px}
+#orderPanel .order-gift button,#orderPanel a.wa-action,.baynana-account-help a.wa-action{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:40px;padding:6px 12px;border:1.5px solid #075641;border-radius:13px;
+  color:white;background:#117956;box-shadow:0 3px #075641;text-decoration:none;
+  font-size:14px;font-weight:800;line-height:1.4;cursor:pointer;transition:transform .15s,filter .15s
+}
+#orderPanel .order-gift :is(button,a){flex:1 0 115px;margin-bottom:3px}
+#orderPanel .order-gift button{background:#6230a3;border-color:#41196e;box-shadow:0 3px #41196e}
+#orderPanel .actions a.wa-action{background:#e5faef;color:#086044;border-color:#8ccbb3;box-shadow:0 2px #8ccbb3;min-height:36px;font-size:13px}
+.wa-action::before{
+  content:"";width:19px;height:19px;flex:none;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.8 17.2A10 10 0 1 1 7 20.6L2 22z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 6.6c.5-.3 1.2-.3 1.5.3l1.1 2.5c.2.6-.5 1.2-1 1.7a8 8 0 0 0 3.8 3.4l1.3-1.5c.2-.2.5-.2.8-.1l2.3 1.1c.8.4.2 2-.3 2.5-1.4 1.4-3.7 1-6.5-.8-2.5-1.7-6.3-6.5-3-9.1'/%3E%3C/svg%3E") center/contain no-repeat
+}
+.wa-action:hover,#orderPanel .order-gift button:hover{filter:brightness(1.08)}
+.wa-action:active,#orderPanel .order-gift button:active{transform:translateY(2px)}
+.wa-action:focus-visible,#orderPanel .order-gift button:focus-visible{outline:3px solid #8541da;outline-offset:3px}
+
+#zamnAccountHeader #zamnAccountBack{display:inline-flex;direction:rtl;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 15px;border:2px solid #391464;border-radius:15px;box-shadow:0 3px #391464;background:#ffdf83;color:#391464;font:900 16px/1.3 Tajawal,system-ui,sans-serif;text-decoration:none}
+#zamnAccountHeader #zamnAccountBack:hover{background:#ffeaab;text-decoration:none}
+#zamnAccountHeader #zamnAccountBack:active{transform:translateY(2px);box-shadow:0 1px #391464}
+
+#zamnAccountHeader{background:#341359;border:0;box-shadow:none}
+#zamnAccountHeader .account-header-inner{
+ display:flex;align-items:center;justify-content:space-between;direction:rtl;gap:16px;
+ width:min(960px,92%);margin:auto;padding:calc(9px + env(safe-area-inset-top,0px)) 0 11px
+}
+#zamnAccountHeader #zamnAccountBack{flex:none}
+#zamnAccountHeader .zamn-page-brand{
+ display:flex;flex-direction:row-reverse;align-items:center;gap:10px;min-width:0;
+ color:white;font:900 19px/1.4 AccountInterface,system-ui,sans-serif
+}
+#zamnAccountHeader .zamn-page-brand img{flex:none;border-radius:10px}
+#zamnAccountHeader a:focus-visible{outline:3px solid white;outline-offset:4px}
+.zamn-account-context body:has(#sharedAccountDashboard:not([hidden])){background:#f7f4fc}
+.zamn-account-context .account-content:has(#sharedAccountDashboard:not([hidden])){padding-block-start:16px}
+.zamn-account-context #sharedAccountDashboard .account-overview{padding:4px 4px 16px}
+.zamn-account-context .account-identity :is(.account-player-mark,.account-overview-label){display:none}
+.zamn-account-context .account-identity>div{min-width:0}
+.zamn-account-context #sharedAccountName{font-size:clamp(20px,4vw,25px);color:#39185c;line-height:1.4}
+#zamnAccountSection{background:white;border:2px solid #39185c;border-radius:24px;box-shadow:0 5px #39185c;--library-padding:clamp(12px,2vw,20px)}
+#zamnAccountSection .library-switch{background:#efe7ff;border:0;border-radius:17px;margin:var(--library-padding);padding:5px;gap:7px}
+#zamnAccountSection .library-switch button{border-radius:13px;min-height:46px;font-weight:900}
+#zamnAccountSection .library-switch button[aria-pressed=true]{background:#6026ab;box-shadow:0 3px #32154f,inset 0 2px #985be3}
+#zamnAccountSection #libraryPanel{padding-top:0;grid-template-columns:minmax(0,1fr)}
+#zamnAccountGames{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:20px}
+#zamnAccountGames>li{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:stretch;gap:6px;
+ border:1px solid #e1d7ef;border-radius:20px;box-shadow:0 3px 0 #eee7f7;padding:10px 10px 4px;background:#fff
+}
+#zamnAccountGames a{
+ display:flex;flex-direction:column;align-items:stretch;padding:0;gap:0;text-align:center;
+ color:#32154f;font-weight:900;text-decoration:none;background:transparent;border-radius:13px
+}
+#zamnAccountGames a img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;flex:none;border-radius:13px}
+#zamnAccountGames .library-game-title{
+ display:grid;place-items:center;flex:1;padding:12px 2px;font-size:clamp(16px,2vw,19px);
+ font-weight:900;line-height:1.45;text-wrap:balance;overflow-wrap:anywhere
+}
+#zamnAccountGames .library-play{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+ font-size:16px;background:#6026ab;color:white;border-radius:12px;box-shadow:0 2px #401578
+}
+#zamnAccountGames .library-play::before{content:"";border-block:6px solid transparent;border-left:10px solid #ffdf78}
+#zamnAccountGames a:is(:hover,:focus-visible) .library-play{background:#7332cc}
+#zamnAccountGames a:active .library-play{transform:translateY(2px);box-shadow:none}
+#zamnAccountGames :is(.account-rating-trigger,.account-rating-saved){
+ display:grid;place-items:center;min-height:44px;padding:4px;text-align:center;
+ white-space:normal;font-size:14px;line-height:1.5;background:transparent;border:0
+}
+#zamnAccountGames .account-rating-trigger{color:#694a84}
+#zamnAccountGames .account-rating-trigger:enabled:hover{background:#f6f1ff}
+#zamnAccountSection #accountCodeForm{
+ margin:0;padding:14px 16px 16px;min-width:0;gap:10px;
+ border:1px solid #e3d6f6;border-radius:16px;background:#f8f5ff;color:#38175f
+}
+#accountCodeForm label{display:flex;align-items:center;gap:8px;font-size:16px}
+#accountCodeForm .account-code-row{min-width:0;gap:9px;align-items:stretch}
+#accountCodeForm .account-code-row input{
+ width:100%;min-width:0;min-height:46px;margin:0;padding:8px 12px;font-size:16px;
+ background:white;border:1px solid #cfc0e5;border-radius:12px;color:#30154f
+}
+#accountCodeForm input::placeholder{direction:rtl;text-align:right;color:#756588}
+#accountCodeForm input:focus{outline:2px solid #7940c2;outline-offset:1px}
+#accountCodeForm .account-code-row button{
+ background:#6026ab;color:white;box-shadow:0 2px #401578;min-height:46px;
+ border:0;border-radius:12px;font-size:15px;white-space:nowrap
+}
+#accountCodeForm button:enabled:hover{background:#7435c3}
+#accountCodeForm button:disabled{opacity:.65;cursor:wait}
+@media(min-width:800px){
+ #zamnAccountSection #accountCodeForm{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:24px}
+}
+@media(max-width:560px){
+ .zamn-account-context .account-content:has(#sharedAccountDashboard:not([hidden])){padding-inline:12px}
+ #zamnAccountGames{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px}
+ #zamnAccountGames>li{padding:7px 7px 2px;border-radius:16px}
+ #zamnAccountGames .library-play{font-size:15px;gap:6px}
+ #zamnAccountSection .library-switch button{font-size:15px;gap:4px}
+ #zamnAccountSection #accountCodeForm{padding:11px}
+}
+@media(max-width:360px){#accountCodeForm .account-code-row{grid-template-columns:minmax(0,1fr)}}

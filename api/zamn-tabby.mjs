@@ -12,13 +12,13 @@ const { isAdminAccount } = require('./_lib/zamn-admin-session');
 const completeBundle = 'bundle-complete';
 function orderProduct(order) {
   if (order.product === undefined && order.halalas === undefined) return checkoutProduct(completeBundle);
-  const item = checkoutProduct(order.product);
+  const item = checkoutProduct(order.product) || require('./_lib/cart').cartProduct(order.product,true);
   if (!item || !Number.isSafeInteger(order.halalas) || order.halalas <= 0) return null;
-  return { ...item, halalas: order.halalas };
+  return { ...item, slug:order.product, halalas: order.halalas };
 }
 
 const amount = item => (item.halalas / 100).toFixed(2);
-const paidOrder = item => ({ state: 'paid', product: item.slug, games: item.games });
+const paidOrder = (item,gift=false) => ({ state: 'paid', product: item.slug, ...(gift?{gift:true,games:[]}:{games:item.games}) });
 
 const liveOrigin = 'https://zamn.games';
 const webhookUrl = liveOrigin + '/api/zamn-tabby?webhook=1';
@@ -62,11 +62,11 @@ async function tabby(settings, path, body) {
   return response.json();
 }
 
-function checkoutBody(origin, orderId, merchant, customer, item) {
+function checkoutBody(origin, orderId, merchant, customer, item,gift=false) {
   const price = amount(item);
   const callback = outcome => {
     const url = new URL('/checkout/', origin);
-    url.search = new URLSearchParams({ product: item.slug, provider: 'tabby', order: orderId, return: outcome });
+    url.search = new URLSearchParams({ product: item.slug, provider: 'tabby', order: orderId, return: outcome,...(gift?{gift:1}:{}) });
     return url.href;
   };
   return {
@@ -92,18 +92,19 @@ function testCustomer() {
   };
 }
 
-async function createCheckout(db, settings, account, orderId, origin, customer, item) {
+async function createCheckout(db, settings, account, orderId, origin, customer, item,gift=false,coupon=null) {
   const ref = db.ref(settings.orders + '/' + orderId);
   const now = Date.now();
   const reserved = await ref.transaction(current => current === null
-    ? { account, product: item.slug, halalas: item.halalas, state: 'creating', createdAt: now }
+    ? { account, gift, coupon, product: item.slug, halalas: item.halalas, state: 'creating', createdAt: now }
     : undefined);
   const order = reserved.snapshot.val();
-  if (order?.account !== account) return reply({ error: 'invalid_order' }, 404);
+  if (order?.account !== account || !!order.gift!==gift) return reply({ error: 'invalid_order' }, 404);
+  if((coupon||order.coupon)&&!require('./_lib/coupons').same(coupon,order.coupon))return reply({error:'new_attempt_required'},409);
   const scheduledItem = orderProduct(order);
   if (scheduledItem?.slug !== item.slug) return reply({ error: 'invalid_order' }, 404);
   if (!reserved.committed) {
-    if (order.state === 'paid') return reply(paidOrder(scheduledItem));
+    if (order.state === 'paid') return reply(paidOrder(scheduledItem,order.gift));
     if (order.state === 'ready' && order.createdAt + 30 * 60000 > now && checkoutUrl(order.url)) {
       return reply({ url: order.url });
     }
@@ -120,9 +121,14 @@ async function createCheckout(db, settings, account, orderId, origin, customer, 
     return reply({ error: 'rate_limited' }, 429);
   }
   try {
-    const result = await tabby(settings, '/api/v2/checkout', checkoutBody(origin, orderId, settings.merchant, customer, item));
+    if(coupon&&!await require('./_lib/coupons').change(db,account,coupon,'T_'+orderId,'hold')){
+      await ref.update({state:'failed'});
+      return reply({error:'coupon_unavailable'},409);
+    }
+    const result = await tabby(settings, '/api/v2/checkout', checkoutBody(origin, orderId, settings.merchant, customer, item,gift));
     const url = checkoutUrl(result.configuration?.available_products?.installments?.[0]?.web_url);
     if (result.status !== 'created' || !uuid(result.payment?.id) || result.payment.is_test !== settings.test || !url) {
+      if(coupon)await require('./_lib/coupons').change(db,account,coupon,'T_'+orderId,'release');
       await ref.update({ state: 'failed' });
       return reply({ error: 'tabby_unavailable_for_order' }, 422);
     }
@@ -130,6 +136,7 @@ async function createCheckout(db, settings, account, orderId, origin, customer, 
     return reply({ url });
   } catch (error) {
     await ref.update({ state: 'failed' });
+    if(coupon)await require('./_lib/coupons').change(db,account,coupon,'T_'+orderId,'release');
     if ([400, 422].includes(error.status)) return reply({ error: 'tabby_unavailable_for_order' }, 422);
     return reply({ error: 'checkout_unavailable' }, 503);
   }
@@ -157,6 +164,8 @@ async function settle(db, settings, orderId, order) {
   const status = payment.status?.toUpperCase();
   if (['REJECTED', 'EXPIRED'].includes(status) || payment.is_expired) {
     await db.ref(settings.orders + '/' + orderId).update({ state: 'failed' });
+    if(order.coupon)await require('./_lib/coupons').change(db,order.account,order.coupon,'T_'+orderId,'release');
+    if(!settings.test && require('./_lib/cart').isOffer(item.slug))await require('./_lib/cart').releaseOffer(db,order.account,'tabby:'+orderId);
     return 'failed';
   }
   if (status === 'AUTHORIZED') {
@@ -172,6 +181,7 @@ async function settle(db, settings, orderId, order) {
 
   const gameCodes = item.games.map(game => CODES[game]);
   if (gameCodes.some(code => !code)) throw new Error('Missing game activation code');
+  if(order.coupon)await require('./_lib/coupons').settle(db,order,'T_'+orderId);
   const orderPath = settings.orders + '/' + orderId;
   const player = 'baynanaEmailPlayers/' + order.account;
   const updates = {
@@ -181,8 +191,11 @@ async function settle(db, settings, orderId, order) {
       activatedAt: payment.captures[0].created_at ? Date.parse(payment.captures[0].created_at) || order.createdAt : order.createdAt
     }
   };
-  for (const code of gameCodes) updates[player + '/games/' + code] = true;
+  if(order.gift){
+    if(!settings.test) updates[player+'/zamnTabbyPurchases/'+orderId].giftCode=await require('./_lib/gifts').issue(db,updates,'T',orderId,order.account,item.games);
+  } else for (const code of gameCodes) updates[player + '/games/' + code] = true;
   await db.ref().update(updates);
+  if(!settings.test) await require('./_lib/order-numbers').afterPayment(db,'T',orderId,order.account);
   return 'paid';
 }
 
@@ -322,9 +335,19 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
           const live = await liveSettings(db, settings);
           if (!live || (!live.enabled && !isAdminAccount(session.id))) return reply({ error: 'checkout_unavailable' }, 503);
         }
+        if(await require('./_lib/cart').priceChanged(db,session.id,item.slug))return reply({error:'price_changed'},409);
+        if (!settings.test && await require('./_lib/cart').alreadyOwned(db,session.id,item.slug,item.games,body.gift)) return reply({error:'already_owned'},409);
         const customer = settings.test ? testCustomer() : await liveCustomer(db, session.id);
         if (!customer) return reply({ error: 'incomplete_account' }, 422);
-        return await createCheckout(db, settings, session.id, body.orderId, url.origin, customer, item);
+        const cart=require('./_lib/cart');
+        const coupon=require('./_lib/coupons').request(body,item);
+        if(coupon===false||coupon&&settings.test)return reply({error:'coupon_unavailable'},409);
+        if(coupon)item.halalas=coupon.net;
+        const attempt='tabby:'+body.orderId;
+        if(!settings.test && !await cart.reserveOffer(db,session.id,item.slug,attempt))return reply({error:'offer_pending'},409);
+        const result=await createCheckout(db,settings,session.id,body.orderId,url.origin,customer,item,body.gift===true,coupon);
+        if(!settings.test && !result.ok && result.status!==409 && cart.isOffer(item.slug))await cart.releaseOffer(db,session.id,attempt);
+        return result;
       }
       if (body.action !== 'confirm') return reply({ error: 'invalid_order' }, 422);
       const order = (await db.ref(settings.orders + '/' + body.orderId).get()).val();
@@ -332,7 +355,7 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
       if (order.state === 'failed') return reply({ state: 'failed' });
       const state = await settle(db, settings, body.orderId, order);
       const item = orderProduct(order);
-      if (state === 'paid') return item ? reply(paidOrder(item)) : reply({ error: 'invalid_order' }, 422);
+      if (state === 'paid') return item ? reply(paidOrder(item,order.gift)) : reply({ error: 'invalid_order' }, 422);
       return reply({ state });
     } catch {
       return reply({ error: 'checkout_unavailable' }, 503);

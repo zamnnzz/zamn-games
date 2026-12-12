@@ -136,7 +136,14 @@
       img.loading = 'lazy';
       link.href = game.path;
       link.target = '_top';
-      link.append(img, game.name);
+      const title = document.createElement('strong');
+      title.className = 'library-game-title';
+      title.textContent = game.name;
+      const play = document.createElement('span');
+      play.className = 'library-play';
+      play.textContent = 'افتح اللعبة';
+      link.setAttribute('aria-label', 'افتح اللعبة، ' + game.name);
+      link.append(img, title, play);
       const rate = document.createElement('button');
       rate.type = 'button';
       rate.className = 'account-rating-trigger';
@@ -242,7 +249,9 @@
     const current = ++view;
     profile = currentProfile;
     const name = String(currentProfile.name || '').trim();
-    $('sharedAccountName').textContent = name || 'لاعب';
+    const heading = $('sharedAccountName');
+    heading.textContent = name || 'لاعب';
+    heading.dir = 'auto';
     $('sharedAccountStatus').textContent = '';
     gamesStatus.textContent = '';
     document.getElementById('zamnPurchaseFeedback')?.remove();
@@ -288,7 +297,7 @@
   $('accountCodeForm').addEventListener('submit', async event => {
     event.preventDefault();
     const input = $('emailAccountGameCode');
-    const code = digits(input.value);
+    const code = /^ZAMN/i.test(input.value.trim()) ? input.value.trim() : digits(input.value);
     const button = event.currentTarget.querySelector('[type="submit"]');
     if (!code || button.disabled) return;
     const current = view;
@@ -299,11 +308,11 @@
       if (current !== view) return;
       input.value = '';
       await renderGames(result, current);
-      if (current === view) gamesStatus.textContent = 'تم حفظ اللعبة أو الباقة في حسابك.';
+      if (current === view) gamesStatus.textContent = /^ZAMN/i.test(code)?'تمت إضافة هديتك إلى ألعابي.':'تم حفظ اللعبة أو الباقة في حسابك.';
     } catch (error) {
       if (current !== view) return;
       if (error.status === 401) return leaveDashboard();
-      gamesStatus.textContent = error.code === 'invalid_code' ? 'كود التفعيل غير صحيح.' : 'تعذّر تفعيل الكود. حاول مرة ثانية.';
+      gamesStatus.textContent = error.code === 'gift_used' ? 'سبق استخدام كود الهدية.' : error.code === 'invalid_code' ? 'كود التفعيل غير صحيح.' : 'تعذّر تفعيل الكود. حاول مرة ثانية.';
     } finally {
       button.disabled = false;
     }
