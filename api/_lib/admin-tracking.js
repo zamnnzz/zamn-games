@@ -3,8 +3,7 @@ const { analyticsAccountId, hasVerifiedCredential, sign } = require('./baynana-e
 const { isAdminAccount, ownerEmail } = require('./zamn-admin-session');
 const { applyRemovals, collectOrders, emailPurchaseKey, normalizePurchasePhone } = require('./zamn-library');
 
-const ownerPhone = '966591216299';
-const ADMIN_GAMES = [{"id":1,"slug":"horof-bell","name":"لعبة حروف","path":"/hrof","code":"1950"},{"id":3,"slug":"photos-1","name":"تحدي الصور","path":"/thdi","code":"116677"},{"id":7,"slug":"fawazeer","name":"فوازير","path":"/fwzr","code":"20026"},{"id":8,"slug":"guess-link","name":"خمن الرابط","path":"/link","code":"20066"},{"id":6,"slug":"family-feud","name":"فاميلي فيود","path":"/family","code":"19009"},{"id":9,"slug":"alatrash","name":"مين الأطرش في الزفة","path":"/atrsh","code":"140004"},{"id":10,"slug":"top-ten","name":"لعبة توب تن","path":"/top10","code":"119900"},{"id":11,"slug":"mn-ana","name":"لعبة من أنا؟","path":"/mnana","code":"191909"},{"id":12,"slug":"aljawab-almajhool","name":"لعبة الجواب المجهول","path":"/aljawab","code":"109010"},{"id":13,"slug":"guess-person","name":"خمن الشخصية","path":"/guess-person","code":"203040"},{"id":14,"slug":"million","name":"من سيربح المليون","path":"/million","code":"506070"},{"id":15,"slug":"zoom","name":"لعبة زوم","path":"/zoom","code":"224433"}];
+const {ADMIN_GAMES,ownerPhone}=require('./game-metrics-catalog');
 
 const timeZone = 'Asia/Riyadh';
 const dayFormatter = new Intl.DateTimeFormat('en-CA', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'});

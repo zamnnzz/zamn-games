@@ -173,7 +173,92 @@
   }
   const deal=document.getElementById('newGamesDeal');
   const newButton=document.getElementById('addNewGames');
-  const newGames=['zoom','million','guess-person'].map(slug=>games.find(g=>g.slug===slug)).filter(Boolean);
+  const weeklyRow=newButton?.closest('.games-new-row');
+  const ordinaryRow=document.querySelector('#games-list .games-row-4');
+  const allCards=[...document.querySelectorAll('#games-list .games-row > .game-card[data-game-slug]')];
+  const original=allCards.slice(0,3).map(card=>card.dataset.gameSlug);
+  let newGames=original.map(id=>games.find(g=>g.slug===id)).filter(Boolean);
+  function displayWeekly(slugs){
+    const ranked=slugs.length===3;
+    const ids=ranked?slugs:original;
+    const top=ids.map(id=>allCards.find(c=>c.dataset.gameSlug===id));
+    const items=ids.map(id=>games.find(game=>game.slug===id));
+    if(top.includes(undefined)||items.includes(undefined)||new Set(ids).size!==3)throw Error('Invalid lineup');
+    const title=ranked?'الأكثر لعبًا هذا الأسبوع':'اختيارات زامن';
+    weeklyRow.setAttribute('aria-label',title);
+    weeklyRow.querySelector('h3').textContent=title;
+    weeklyRow.classList.add('is-weekly');
+    weeklyRow.classList.toggle('week-unranked',!ranked);
+    // Rebuild from the original order, never from last week's sorted list.
+    weeklyRow.querySelectorAll('[data-place]').forEach(card=>card.remove());
+    if(ranked)ordinaryRow.append(...allCards.filter(card=>!top.includes(card)),...top);
+    else ordinaryRow.append(...allCards);
+    top.forEach((source,i)=>{
+      const card=document.createElement('a');
+      card.href=source.getAttribute('href');
+      card.className='weekly-link';
+      card.dataset.gameSlug=source.dataset.gameSlug;
+      const caption=source.querySelector('.game-title').cloneNode(true);
+      if(ranked)card.setAttribute('aria-label',caption.textContent.trim()+'، المركز '+['الأول','الثاني','الثالث'][i]);
+      card.append(caption);
+      weeklyRow.append(card);
+      card.dataset.place=String(i+1);
+      const medal=document.createElement('span');
+      medal.className='week-medal';
+      medal.textContent=['١','٢','٣'][i];
+      medal.setAttribute('aria-hidden','true');
+      const cover=new Image();
+      cover.src=items[i].squareImage;
+      cover.alt='';
+      cover.className='weekly-cover';
+      const art=document.createElement('span');
+      art.className='weekly-art';
+      if(ranked&&i===0)art.innerHTML=`<svg class="weekly-crown" viewBox="0 0 88 34" aria-hidden="true">
+        <path fill="#fff1ad" d="M12 10q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M76 6q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+        <path fill="#ffbd31" stroke="#fff2a3" stroke-width="2" stroke-linejoin="round" d="M28 25 24 9l11 7 9-12 9 12 11-7-4 16Z"/>
+        <path fill="#ffe67a" d="m35 16 9-12 9 12-3 9H38Z"/>
+        <path fill="#b35079" d="m44 12 4 5-4 5-4-5Z"/>
+        <path d="M29 30h30" stroke="#ffe375" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#fff4b4"><circle cx="24" cy="9" r="3"/><circle cx="64" cy="9" r="3"/><circle cx="44" cy="4" r="3"/></g>
+      </svg>`;
+      art.append(cover);
+      if(ranked)art.append(medal);
+      card.append(art);
+    });
+    newGames=items;
+    count();
+  }
+  function watchWeekly(){
+    if(!weeklyRow||!ordinaryRow)return;
+    displayWeekly([]);
+    let deadline=0,timer,busy=false;
+    async function refresh(){
+      if(busy||document.hidden)return;
+      clearTimeout(timer);
+      const now=Date.now();
+      if(now>=deadline){
+        busy=true;
+        const controller=new AbortController();
+        const cancel=setTimeout(()=>controller.abort(),6500);
+        try{
+          const response=await fetch('/api/game-access?weekly=1',{signal:controller.signal,credentials:'omit'});
+          if(!response.ok)throw Error();
+          const result=await response.json();
+          const left=result.next-result.now-Number(response.headers.get('age')||0)*1000;
+          if(!(left>0&&left<=604800000))throw Error();
+          deadline=Date.now()+left;
+          displayWeekly(result.slugs);
+        }catch{
+          if(weeklyRow.classList.contains('is-weekly'))displayWeekly([]);
+          deadline=Date.now()+300000;
+        }finally{clearTimeout(cancel);busy=false}
+      }
+      timer=setTimeout(refresh,Math.max(1000,deadline-Date.now()+300));
+    }
+    document.addEventListener('visibilitychange',refresh);
+    window.addEventListener('pageshow',refresh);
+    refresh();
+  }
   const missingNew=()=>newGames.filter(g=>!owned(g.slug)&&!selected.has(g.slug));
   function count(){
     if(deal)deal.hidden=!accountReady||cartAccount?.firstPurchase===false||
@@ -182,7 +267,13 @@
       const missing=missingNew().length;
       newButton.disabled=!missing;
       const label=!accountReady&&newButton.dataset.waiting?'جارٍ الإضافة…':!accountReady?'أضف للسلة':!missing?(newGames.every(g=>owned(g.slug))?'في ألعابك':'✓ في السلة'):'أضف للسلة';
-      newButton.innerHTML=(missing?icon:'')+'<span>'+label+'</span>';
+      const ranked=weeklyRow?.classList.contains('is-weekly');
+      if(ranked)for(const card of weeklyRow.querySelectorAll('[data-place]')){
+        card.classList.toggle('week-owned',!!owned(card.dataset.gameSlug));
+      }
+      const action=ranked&&label==='أضف للسلة'&&accountReady?
+        ['','أضف لعبة للسلة','أضف لعبتين للسلة','أضف الثلاث للسلة'][missing]:label;
+      newButton.innerHTML=(missing?icon:'')+'<span>'+action+'</span>';
       newButton.setAttribute('aria-label',missing?'أضف للسلة، عدد الألعاب '+missing:label);
     }
     const badge=trigger.querySelector('b');
@@ -484,7 +575,7 @@
   });
   function fly(game,source=add,delay=0,last=true){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches || !source.animate)return;
-    const cover=source===newButton && document.querySelector('.games-new-row [data-game-slug="'+game.slug+'"] img');
+    const cover=source===newButton && (document.querySelector('.games-new-row [data-game-slug="'+game.slug+'"] .weekly-cover')||document.querySelector('.games-new-row [data-game-slug="'+game.slug+'"] img'));
     const rect=cover && cover.getBoundingClientRect();
     const from=rect && rect.width && rect.top+rect.height/2<innerHeight && rect.top>0
       ?rect:source.getBoundingClientRect();
@@ -515,6 +606,7 @@
   }
   if(newButton)newButton.onclick=async()=>{
     if(newButton.dataset.waiting)return;
+    const chosen=newGames;
     if(!accountReady){
       newButton.dataset.waiting='1';
       count();
@@ -524,6 +616,7 @@
       count();
       if(!newButton.isConnected)return;
     }
+    if(chosen!==newGames && chosen.some(g=>!newGames.includes(g)))return;
     const pending=missingNew();
     if(!pending.length)return;
     ++version;
@@ -565,6 +658,7 @@
   });
   window.addEventListener('zamn-admin-games-changed',()=>dialog.open?open():loadAccount());
   restore();
+  watchWeekly();
   if(location.hash==='#cart')history.replaceState(null,'','/cart');
   if(cartPath())open();
   else {

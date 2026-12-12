@@ -8,6 +8,14 @@ const {readLibrary}=require("./_lib/zamn-library");
 function digits(v){return String(v||'').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\D/g,'');}
 function reply(res,status,data){res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json; charset=utf-8');res.status(status).end(JSON.stringify(data));}
 module.exports=async function(req,res){
+ if(req.method==='GET'&&req.query?.weekly==='1'){
+  try{
+   const data=await require('./_lib/weekly-games').weekly(purchaseDatabase());
+   const ttl=Math.max(0,Math.min(3600,Math.floor((data.next-Date.now())/1000)));
+   res.setHeader('Cache-Control','public, max-age=0, s-maxage='+ttl);
+   return res.status(200).json(data);
+  }catch{return reply(res,503,{ok:false,error:'weekly_unavailable'})}
+ }
  if(req.method!=='POST')return reply(res,405,{ok:false,error:'method_not_allowed'});
  try{
   const origin=req.headers.origin;

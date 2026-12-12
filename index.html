@@ -94,6 +94,96 @@
 <script defer src="/js/store-coupons.js?v=2"></script>
 </head>
 <body data-admin-on-demand>
+<style>
+#zamn-intro{
+ --size:clamp(84px,min(30vw,23vh),190px);
+ position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 44%,#9051ec,#5823ac 54%,#28104f);
+ animation:zi-out 2.5s both;isolation:isolate;touch-action:manipulation
+}
+#zamn-intro::before,#zamn-intro::after{content:"";position:absolute;inset:0;pointer-events:none}
+#zamn-intro::before{background:radial-gradient(#ffffff38 1.4px,transparent 1.6px) 0 0/21px 21px;mask-image:radial-gradient(ellipse,#0000 32%,#000 100%)}
+#zamn-intro::after{background:linear-gradient(118deg,transparent 39%,#ffde68 39.1% 47%,#fff4b2 47.1% 48%,transparent 48.1%);transform:translateX(-110%);animation:zi-swipe .5s 2s both}
+#zamn-intro .zi-skip{position:absolute;z-index:5;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;background:transparent;border:0;box-shadow:none;color:rgba(255,255,255,.86);font:700 16px/1.4 Tajawal,system-ui;cursor:pointer;transition:color .15s}
+#zamn-intro .zi-skip:is(:hover,:focus-visible){color:white}
+#zamn-intro .zi-skip:focus-visible{outline:3px solid #ffe381;outline-offset:3px}
+#zamn-intro .zi-scene{width:var(--size);font-size:var(--size);height:1.65em;position:relative;text-align:center;animation:zi-leave 2.5s both}
+#zamn-intro .zi-logo{position:relative;display:block;width:1em;height:1em;overflow:hidden;border:.032em solid white;border-radius:27%;box-sizing:border-box;box-shadow:0 .065em #361063,0 .16em .3em #2c054958;animation:zi-pop 1.31s .35s both;z-index:2}
+#zamn-intro .zi-logo img{display:block;width:100%;height:100%;object-fit:cover}
+#zamn-intro .zi-logo:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,#ffffff9c 48%,transparent 68%);animation:zi-swipe .52s 1.43s both}
+#zamn-intro strong{display:block;font:900 .44em/1.35 Tajawal,system-ui;color:white;text-shadow:0 .075em #361063;margin-top:.19em;animation:zi-name .36s 1.46s both}
+#zamn-intro .zi-orbit{position:absolute;inset:0 0 auto;height:1em;animation:zi-turn 1.62s both}
+#zamn-intro .zi-cover{position:absolute;left:50%;top:50%;margin:-.26em;width:.52em;height:.52em;box-sizing:border-box;border-radius:23%;box-shadow:0 0 0 .016em #fff,0 .05em #35115c,0 .1em .22em #21074d66;animation:zi-travel 1.5s var(--lag) both}
+#zamn-intro .zi-scene:before{content:"";position:absolute;inset:0 0 auto;height:1em;box-sizing:border-box;border:.025em solid #ffe687;border-radius:50%;animation:zi-ripple .48s 1.36s both}
+#zamn-intro .zi-spark{position:absolute;width:.125em;height:.17em;background:#ffe887;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);animation:zi-shine .77s 1.39s both}
+@keyframes zi-travel{
+ 0%{opacity:0;transform:translate(var(--from-x),var(--from-y)) rotate(-85deg) scale(.48)}
+ 18%{opacity:1}
+ 43%{transform:translate(var(--x),var(--y)) rotate(var(--r))}
+ 72%{transform:translate(calc(var(--x)*1.04),calc(var(--y)*1.04)) rotate(calc(var(--r) + 8deg));animation-timing-function:cubic-bezier(.54,.02,.62,.57)}
+ 100%{transform:translate(0,0) rotate(34deg) scale(.42)}
+}
+@keyframes zi-turn{0%{transform:rotate(-33deg)}43%{transform:rotate(-5deg)}72%{transform:rotate(4deg)}100%{transform:rotate(31deg)}}
+@keyframes zi-ripple{0%{opacity:0;transform:scale(.7)}25%{opacity:.85}100%{opacity:0;transform:scale(2.2)}}
+@keyframes zi-pop{0%{transform:scale(.04) rotate(-28deg);opacity:0}30%{opacity:1}52%{transform:scale(.9) rotate(3deg)}70%{transform:scale(.79) rotate(-5deg)}86%{transform:scale(1.06) rotate(1deg)}100%{transform:none}}
+@keyframes zi-name{from{opacity:0;transform:translateY(35%)}to{opacity:1;transform:none}}
+@keyframes zi-shine{0%,100%{transform:scale(0) rotate(-40deg)}32%,77%{transform:scale(1) rotate(15deg)}}
+@keyframes zi-swipe{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+@keyframes zi-leave{0%,79%{transform:none}84%{opacity:1;transform:scale(1.04)}95%,100%{transform:scale(.78);opacity:0}}
+@keyframes zi-out{0%,84%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#zamn-intro{display:none}}
+</style>
+<template id="zi-template">
+ <div id="zamn-intro">
+  <button class="zi-skip" type="button" aria-label="تخطّي المقدمة">تخطّي<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5m7-10-5 5 5 5"/></svg></button>
+  <div class="zi-scene" aria-hidden="true">
+   <div class="zi-orbit">
+    <img class="zi-cover" alt="" src="/images/square/horof-bell-v2.webp" style="--x:-0.58em;--y:-0.89em;--from-x:-39vw;--from-y:-76vh;--r:-15deg;--lag:0ms">
+    <img class="zi-cover" alt="" src="/images/square/mn-ana-v2.webp" style="--x:0.58em;--y:-0.89em;--from-x:39vw;--from-y:-76vh;--r:9deg;--lag:21ms">
+    <img class="zi-cover" alt="" src="/images/square/million.webp" style="--x:1.13em;--y:0em;--from-x:77vw;--from-y:0vh;--r:11deg;--lag:42ms">
+    <img class="zi-cover" alt="" src="/images/square/aljawab-almajhool.webp" style="--x:0.58em;--y:0.89em;--from-x:39vw;--from-y:76vh;--r:-10deg;--lag:63ms">
+    <img class="zi-cover" alt="" src="/images/square/fawazeer.webp" style="--x:-0.58em;--y:0.89em;--from-x:-39vw;--from-y:76vh;--r:9deg;--lag:84ms">
+    <img class="zi-cover" alt="" src="/images/square/guess-person.webp" style="--x:-1.13em;--y:0em;--from-x:-77vw;--from-y:0vh;--r:-15deg;--lag:105ms">
+   </div>
+   <i class="zi-spark" style="left:-24%;top:33%"></i><i class="zi-spark" style="right:-21%;top:9%"></i>
+   <span class="zi-logo"><img src="/images/site/zamn-pwa-512.png" alt="" width="512" height="512" fetchpriority="high"></span>
+   <strong>زامن</strong>
+  </div>
+ </div>
+</template>
+<script>
+(()=>{
+ const url=new URL(location.href);
+ const preview=['localhost','127.0.0.1'].includes(url.hostname)&&url.search==='?intro=1';
+ if(url.pathname!=='/'||url.hash||(url.search&&!preview)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!preview){
+  try{
+   const navigationType=performance.getEntriesByType('navigation')[0]?.type;
+   if(navigationType==='reload'||navigationType==='back_forward')return;
+   const source=document.referrer||window.navigation?.activation?.from?.url;
+   if(source&&new URL(source).origin===url.origin)return;
+   const now=Date.now();
+   // Keep the cooldown across tabs, even when the original tab has closed.
+   const lastShown=Number(localStorage.getItem('zamn-intro')||sessionStorage.getItem('zamn-intro'));
+   if(lastShown>0&&now>=lastShown&&now-lastShown<10*60*1000)return;
+   localStorage.setItem('zamn-intro',String(now));
+  }catch{return}
+ }
+ const intro=document.getElementById('zi-template').content.firstElementChild.cloneNode(true);
+ const skipKey=e=>{if(e.key==='Escape')finish()};
+ const finish=()=>{intro.remove();window.removeEventListener('keydown',skipKey);window.removeEventListener('pagehide',finish)};
+ intro.addEventListener('click',finish);
+ window.addEventListener('keydown',skipKey);
+ window.addEventListener('pagehide',finish);
+ intro.addEventListener('animationend',event=>{if(event.animationName==='zi-out')finish()});
+ for(const image of intro.querySelectorAll('.zi-cover')){
+   image.onerror=()=>image.remove();
+ }
+ document.body.append(intro);
+ setTimeout(finish,2600);
+})();
+</script>
+
 <header class="zamn-site-header zamn-home-header"><div class="zamn-header-inner"><a class="zamn-header-brand" href="/" aria-label="زامن"><img src="/images/zamn-mark.webp" alt="" width="38" height="38" decoding="async"><strong>زامن</strong></a><div class="zamn-experience-switch"><nav class="zamn-section-nav zamn-home-switch" aria-label="اختر بين ألعاب زامن وبيننا تحدي"><a href="/" class="is-active" aria-current="true"><span class="experience-choice-text"><strong>ألعاب زامن</strong></span></a><a class="baynana-nav-link" role="link" aria-disabled="true"><span class="experience-choice-text"><strong>بيننا تحدّي</strong></span><span class="baynana-new-badge">قريبًا</span></a></nav></div><a class="login-float" id="homeLogin" href="/baynana/account/?section=zamn">تسجيل الدخول <span aria-hidden="true"><span class="z-icon z-icon-game" aria-hidden="true"></span></span></a></div></header>
 
 <div class="home-screen-tip" hidden="" id="homeScreenTip">
@@ -150,8 +240,8 @@
   <button type="button" id="storeRetryLibrary" hidden>إعادة المحاولة</button>
 </div>
 <section aria-labelledby="games-heading" class="game-category games-all-category">
-<div class="games-row games-new-row" aria-label="الألعاب الجديدة"><div class="new-games-offer">
-  <div class="new-games-title"><h3>الألعاب الجديدة</h3><span id="newGamesDeal" hidden>خذ ٣ بسعر ثنتين</span></div>
+<div class="games-row games-new-row" aria-label="ألعاب زامن"><div class="new-games-offer">
+  <div class="new-games-title"><h3>اختاروا ٣ ألعاب</h3><span id="newGamesDeal" hidden>خذ ٣ بسعر ثنتين</span></div>
   <button type="button" id="addNewGames" disabled aria-live="polite">أضف للسلة</button>
 </div><a class="game-card empty-card zoom-game-card" data-game-slug="zoom" aria-label="لعبة زوم" href="/zoom"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="لعبة زوم" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/zoom-fitted-360.webp" srcset="/images/cards/zoom-fitted-360.webp 360w, /images/cards/zoom-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">لعبة زوم</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>تكبير تدريجي</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>تخمين الصور</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a class="game-card empty-card" aria-label="من سيربح المليون" data-game-slug="million" href="/million"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="من سيربح المليون" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/million-fitted-360.webp" srcset="/images/cards/million-fitted-360.webp 360w, /images/cards/million-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">من سيربح المليون</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>٢٠٠ سؤال</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>شاشة للمقدّم</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a aria-label="خمن الشخصية" class="game-card empty-card" data-game-slug="guess-person" href="/guess-person"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="خمن الشخصية من العين والفم والصوت" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-person-fitted-360.webp" srcset="/images/cards/guess-person-fitted-360.webp 360w, /images/cards/guess-person-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">خمن الشخصية</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>١٣٠ تحديًا</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>مع مقدم أو بدونه</span></span></div><div class="game-btn">العب الآن</div></div></a></div>
 <div class="games-row games-row-4">
@@ -644,8 +734,8 @@
 <iframe allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen="" id="gameIframe" title="لعبة زامن"></iframe>
 </div>
 <script defer src="/js/games.js?v=20261206-mn-access"></script>
-<link rel="stylesheet" href="/checkout/cart.css?v=28">
-<script defer src="/checkout/cart.js?v=23"></script>
+<link rel="stylesheet" href="/checkout/cart.css?v=31">
+<script defer src="/checkout/cart.js?v=25"></script>
 <script defer src="/js/app.js?v=pay-35"></script>
 <script defer src="/js/support.js?v=wa-1"></script>
 <script defer src="/js/store-discovery.js?v=cards-no-price"></script>
