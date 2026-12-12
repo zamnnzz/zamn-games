@@ -10,7 +10,7 @@
 .z-stub{width:24%;display:grid;align-items:center;border-right:2px dashed #ffffff66;padding:12px 24px 12px 0}
 #storeCoupons button{width:100%;min-width:0;display:grid;gap:3px;place-items:center;cursor:pointer;padding:11px 6px;border:2px solid #331452;border-radius:15px;background:#ffdf78;color:#31134f;box-shadow:0 4px #291040;font:800 14px Tajawal,system-ui}
 #storeCoupons button:active{transform:translateY(2px);box-shadow:0 2px #291040}
-.z-stub bdi{font:900 21px system-ui;letter-spacing:1px;overflow-wrap:anywhere;max-width:100%}
+.z-stub bdi{font:900 21px system-ui;letter-spacing:normal;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:720px){
  #storeCoupons .z-ticket{display:grid;grid-template-columns:1fr 23%;padding:16px;gap:14px 6px;border-radius:20px}
  .z-ticket .z-art{grid-area:1/2;width:100%}

@@ -85,19 +85,28 @@
           <div class="cart-empty" hidden>${icon}<strong>سلّتك فاضية</strong><span>اختَر أول لعبة لجمعتكم</span></div>
         </div>
         <aside class="cart-summary"><h2>ملخّص الطلب</h2>
-          <div>سعر الألعاب<bdi data-base>—</bdi></div>
-          <div class="cart-saving">خصم العرض<bdi data-save>—</bdi></div>
-          <div class="cart-total">الإجمالي<bdi data-total>—</bdi></div>
-          <button class="cart-pay" type="button" disabled>متابعة الدفع <span aria-hidden="true">←</span></button>
+          <div class="cart-base" id="cartBase">سعر الألعاب<bdi data-base>—</bdi></div>
+          <div class="cart-saving" id="cartSaving">خصم العرض<bdi data-save>—</bdi></div>
+          <div class="cart-total"><span>الإجمالي</span><bdi data-total>—</bdi></div>
+          <button class="cart-breakdown" type="button" aria-controls="cartBase cartSaving" aria-expanded="false">
+            <span><span data-total-label>الإجمالي</span> <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 10 5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><del data-mobile-base hidden></del></span>
+            <bdi data-mobile-total>…</bdi>
+          </button>
+          <button class="cart-pay" type="button" disabled><span>متابعة الدفع</span><span aria-hidden="true">←</span></button>
           <p role="status"></p>
           <button type="button" class="cart-retry" hidden>إعادة المحاولة</button>
         </aside>
-        <section class="cart-extras" aria-labelledby="extrasTitle"><h2 id="extrasTitle"><svg width="26" height="26" aria-hidden="true" viewBox="0 0 28 28" fill="#ffdb75" stroke="#472169" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 3 8 8 3-8 3-3 9-3-9-8-3 8-3zM22 1l1.5 4L27 6.5 23.5 8 22 12l-1.5-4L17 6.5 20.5 5z"/></svg>كمّل جمعتكم</h2><div></div></section>
+        <section class="cart-extras" aria-labelledby="extrasTitle"><h2 id="extrasTitle"><svg width="26" height="26" aria-hidden="true" viewBox="0 0 28 28" fill="#ffdb75" stroke="#472169" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 3 8 8 3-8 3-3 9-3-9-8-3 8-3zM22 1l1.5 4L27 6.5 23.5 8 22 12l-1.5-4L17 6.5 20.5 5z"/></svg>ألعاب ذات صلة</h2><div></div></section>
       </div>
     </div>`;
   document.body.append(dialog);
   const el=selector=>dialog.querySelector(selector);
   const summary=el('.cart-summary');
+  const breakdown=el('.cart-breakdown');
+  breakdown.onclick=()=>{
+    const expanded=summary.classList.toggle('expanded');
+    breakdown.setAttribute('aria-expanded',String(expanded));
+  };
   new ResizeObserver(()=>dialog.style.setProperty('--summary-height',summary.offsetHeight+'px')).observe(summary);
   const list=el('.cart-list'),status=el('[role=status]'),pay=el('.cart-pay');
   const empty=el('.cart-empty');
@@ -122,7 +131,14 @@
   const selected=new Set();
   const games=window.ZAMN_GAMES||[];
   const money=n=>(n/100).toFixed(2)+' ر.س';
-  let catalog,quote,version=0;
+  let catalog,quote,version=0,catalogRequest,accountLoading,quoteRequest,queuedPayment=false;
+  function loadCatalog(){
+    if(!catalogRequest)catalogRequest=read('').then(data=>{
+      if(!data.catalog)throw Error();
+      catalog=data.catalog;
+    }).finally(()=>{catalogRequest=null});
+    return catalogRequest;
+  }
   const themes=[
     ['photos-1','zoom','guess-link','guess-person'],
     ['guess-person','mn-ana','alatrash','guess-link'],
@@ -164,8 +180,8 @@
       newGames.some(g=>owned(g.slug))||[...selected].slice(0,3).some(id=>!newGames.some(g=>g.slug===id));
     if(newButton){
       const missing=missingNew().length;
-      newButton.disabled=!accountReady||!missing;
-      const label=!accountReady?'أضف للسلة':!missing?(newGames.every(g=>owned(g.slug))?'في ألعابك':'✓ في السلة'):'أضف للسلة';
+      newButton.disabled=!missing;
+      const label=!accountReady&&newButton.dataset.waiting?'جارٍ الإضافة…':!accountReady?'أضف للسلة':!missing?(newGames.every(g=>owned(g.slug))?'في ألعابك':'✓ في السلة'):'أضف للسلة';
       newButton.innerHTML=(missing?icon:'')+'<span>'+label+'</span>';
       newButton.setAttribute('aria-label',missing?'أضف للسلة، عدد الألعاب '+missing:label);
     }
@@ -178,16 +194,17 @@
     const inCart=selected.has(game?.slug);
     const buy=document.getElementById('gameBuyBtn');
     if(buy && game)buy.hidden=gift || !game.buyLink;
-    add.disabled=!accountReady || (!gift && inCart);
+    add.disabled=!!add.dataset.waiting || (!gift && inCart);
     add.innerHTML=(gift?giftIcon:icon)+'<span></span>';
-    add.querySelector('span').textContent=!accountReady?'جارٍ التحقق…':gift?'إهداء':inCart?'✓ تمت الإضافة للسلة':'أضف للسلة';
+    add.querySelector('span').textContent=add.dataset.waiting?'جارٍ التحقق…':gift?'إهداء':inCart?'✓ تمت الإضافة للسلة':'أضف للسلة';
   }
   function save(){
     count();
     try{storage?.setItem(key,JSON.stringify({games:[...selected],suggestions,slug:quote?.slug}))}catch{}
   }
-  async function read(query){
-    const response=await fetch('/api/zamn-stream'+query,{signal:AbortSignal.timeout(7000)});
+  async function read(query,signal){
+    const deadline=AbortSignal.timeout(7000);
+    const response=await fetch('/api/zamn-stream'+query,{signal:signal&&AbortSignal.any?AbortSignal.any([deadline,signal]):deadline});
     if(!response.ok) throw Error();
     return response.json();
   }
@@ -205,7 +222,11 @@
     }
     notes.hidden=!pending.length;
   }
-  async function loadAccount(){
+  function loadAccount(){
+    if(!accountLoading)accountLoading=checkAccount().finally(()=>{accountLoading=null});
+    return accountLoading;
+  }
+  async function checkAccount(){
     const id=++accountRequest;
     accountReady=false;
     count();
@@ -294,60 +315,116 @@
       const added=selected.has(row.dataset.slug);
       const button=row.querySelector('button');
       button.disabled=added || !accountReady;
-      button.textContent=added?'✓ في السلة':'＋ إضافة';
+      button.textContent=added?'✓ في السلة':'أضف للسلة';
       button.setAttribute('aria-label',(added?'في السلة ':'إضافة ')+row.querySelector('strong').textContent);
     }
     el('.cart-extras').hidden=!extras.children.length;
   }
-  async function refresh(persist=true){
-    const seq=++version;
+  function displayPrice(total,base,free,eligible){
+    setEligibility(eligible);
+    showOffer(free.length);
+    for(const row of list.children){
+      const gift=free.includes(row.dataset.slug);
+      row.classList.toggle('free',gift);
+      row.querySelector('small').textContent=gift?'مجانًا':money(catalog[row.dataset.slug].halalas);
+    }
+    const before=el('[data-mobile-base]');
+    before.hidden=base<=total;
+    before.textContent=before.hidden?'':money(base);
+    el('[data-total-label]').textContent=before.hidden?'الإجمالي':'قبل';
+    breakdown.setAttribute('aria-label',before.hidden?'الإجمالي '+money(total)+'، تفاصيل الطلب':'قبل الخصم '+money(base)+'، بعد الخصم '+money(total)+'، تفاصيل الطلب');
+    el('[data-base]').textContent=money(base);
+    el('[data-save]').textContent=(free.length?'− ':'')+money(base-total);
+    el('[data-total]').textContent=el('[data-mobile-total]').textContent=money(total);
+    status.textContent=!selected.size?'أضف لعبة للمتابعة':!eligible?'':free.length?'وفّرت '+money(base-total):selected.size===2?'أضيفوا الثالثة وخذوا الأرخص مجانًا':'أضيفوا لعبتين لتفعيل العرض';
+  }
+  function requestPrice(){
+    quoteRequest?.abort();
+    quoteRequest=new AbortController();
+    return read('?'+new URLSearchParams({cart:[...selected].join(',')}),quoteRequest.signal);
+  }
+  function resetPayment(){
     quote=null;
+    queuedPayment=false;
     pay.disabled=true;
+    pay.classList.remove('checking');
+    pay.querySelector('span').textContent='متابعة الدفع';
+    summary.classList.remove('price-error');
     el('.cart-retry').hidden=true;
+  }
+  async function refresh(persist=true,preload){
+    const seq=++version;
+    resetPayment();
     if(!selected.size)suggestions=[];
     suggestions=suggestions.filter(slug=>catalog[slug]&&!owned(slug));
     if(suggestions.length<3)suggestions=[...new Set([...suggestions,...relatedGames()])].slice(0,3);
     if(persist)save();
     render();
-    if(selected.size<3)showOffer(0);
-    for(const field of dialog.querySelectorAll('aside bdi'))field.textContent=selected.size?'—':money(0);
-    if(!selected.size){status.textContent='أضف لعبة للمتابعة';return}
-    status.textContent='جارٍ حساب الإجمالي…';
+    const ids=[...selected],eligible=cartAccount?.firstPurchase!==false;
+    const price=id=>catalog[id]?.halalas;
+    const base=ids.reduce((sum,id)=>sum+price(id),0);
+    const free=eligible&&ids.length>=3?ids.slice(0,3).sort((a,b)=>price(a)-price(b)).slice(0,1):[];
+    const estimated=base-(free.length?price(free[0]):0);
+    if(Number.isSafeInteger(estimated))displayPrice(estimated,base,free,eligible);
+    if(!ids.length){quoteRequest?.abort();return}
+    pay.disabled=!Number.isSafeInteger(estimated);
     try{
-      const data=await read('?'+new URLSearchParams({cart:[...selected].join(',')}));
+      const data=await (preload || requestPrice());
       if(seq!==version)return;
-      if(!data.slug || !data.selection || !Number.isSafeInteger(data.halalas))throw Error();
-      for(const row of list.children)if(data.free.includes(row.dataset.slug)){
-        row.classList.add('free');
-        row.querySelector('small').textContent='مجانًا';
-      }
-      setEligibility(data.firstPurchase!==false);
-      showOffer(data.discount?data.free.length:0);
-      const base=data.discount?.originalHalalas??data.halalas;
-      el('[data-base]').textContent=money(base);
-      el('[data-save]').textContent=(data.discount?'− ':'')+money(base-data.halalas);
-      el('[data-total]').textContent=money(data.halalas);
-      status.textContent=data.firstPurchase===false?'':data.discount?'وفّرت '+money(base-data.halalas):selected.size===2?'أضيفوا الثالثة وخذوا الأرخص مجانًا':'أضيفوا لعبتين لتفعيل العرض';
+      if(!data?.slug || data.selection?.join(',')!==ids.join(',') || !Number.isSafeInteger(data.halalas)||!Array.isArray(data.free))throw Error();
+      if(cartAccount)cartAccount.firstPurchase=data.firstPurchase!==false;
+      displayPrice(data.halalas,data.discount?.originalHalalas??data.halalas,data.free,data.firstPurchase!==false);
       quote=data;
       if(persist)save();
+      pay.classList.remove('checking');
+      pay.querySelector('span').textContent='متابعة الدفع';
       pay.disabled=false;
-    }catch{if(seq===version){showOffer(0);status.textContent='تعذّر حساب السعر';el('.cart-retry').hidden=false}}
+      if(estimated!==data.halalas){
+        summary.classList.add('price-error');
+        status.textContent='تغيّر السعر، راجع الإجمالي قبل المتابعة';
+      }else if(queuedPayment&&dialog.open)pay.onclick();
+    }catch{
+      if(seq!==version)return;
+      resetPayment();
+      summary.classList.add('price-error');
+      status.textContent='تعذّر تأكيد السعر. حاول مرة ثانية';
+      el('.cart-retry').hidden=false;
+    }
   }
   async function open(){
+    const seq=++version;
+    resetPayment();
     restore();
     promo.hidden=true;
     el('.cart-extras').hidden=true;
-    const pendingAccount=loadAccount();
+    el('.cart-notes').hidden=true;
+    const before=[...selected].join(',');
+    const preload=before?requestPrice().catch(()=>null):null;
     empty.remove();
+    list.replaceChildren();
+    el('.cart-title b').textContent=selected.size;
+    el('[data-mobile-base]').hidden=true;
+    el('[data-total-label]').textContent='الإجمالي';
+    breakdown.setAttribute('aria-label','ملخّص الطلب');
+    summary.classList.add('loading');
+    breakdown.setAttribute('aria-expanded','false');
+    summary.classList.remove('expanded');
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
-    pay.disabled=true;
     status.textContent='جارٍ تحميل الألعاب…';
     try{
-      catalog??=(await read('')).catalog;
-      if(!await pendingAccount)throw Error();
-      refresh();
-    }catch{status.textContent='تعذّر تحميل الألعاب';el('.cart-retry').hidden=false}
+      const [ready]=await Promise.all([loadAccount(),catalog?null:loadCatalog()]);
+      if(seq!==version)return;
+      if(!ready||[...selected].some(id=>!Number.isSafeInteger(catalog[id]?.halalas)))throw Error();
+      summary.classList.remove('loading');
+      refresh(true,before===[...selected].join(',')?preload:null);
+    }catch{
+      if(seq!==version)return;
+      summary.classList.remove('loading');
+      summary.classList.add('price-error');
+      for(const field of summary.querySelectorAll('bdi'))field.textContent='—';
+      status.textContent='تعذّر تحميل الألعاب';el('.cart-retry').hidden=false;
+    }
   }
   el('.cart-retry').onclick=()=>open();
   function renderOfferArt(){
@@ -368,7 +445,14 @@
     el('.offer-mini').replaceChildren(...images.slice(3));
   }
   pay.onclick=()=>{
-    if(!quote)return;
+    if(!quote){
+      if(pay.disabled||!selected.size)return;
+      queuedPayment=true;
+      pay.disabled=true;
+      pay.classList.add('checking');
+      pay.querySelector('span').textContent='جارٍ التأكيد…';
+      return;
+    }
     save();
     location.assign('/checkout/?'+new URLSearchParams({product:quote.slug,cart:'1'}));
   };
@@ -388,9 +472,11 @@
     restore();
     for(const slug of selected)if(owned(slug))selected.delete(slug);
     count();
-    if(dialog.open && catalog && accountReady)refresh(false);
+    if(dialog.open && catalog && accountReady){summary.classList.remove("loading");refresh(false)}else if(dialog.open)open();
   });
   dialog.addEventListener('close',()=>{
+    ++version;
+    quoteRequest?.abort();
     if(cartPath()){
       if(history.state?.zamnCart)history.back();
       else history.replaceState(null,'','/');
@@ -427,8 +513,17 @@
       if(last)trigger.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:360,easing:'ease-out'});
     };
   }
-  if(newButton)newButton.onclick=()=>{
-    if(!accountReady)return loadAccount();
+  if(newButton)newButton.onclick=async()=>{
+    if(newButton.dataset.waiting)return;
+    if(!accountReady){
+      newButton.dataset.waiting='1';
+      count();
+      const ready=await loadAccount();
+      delete newButton.dataset.waiting;
+      if(!ready)return;
+      count();
+      if(!newButton.isConnected)return;
+    }
     const pending=missingNew();
     if(!pending.length)return;
     ++version;
@@ -436,12 +531,22 @@
     for(const game of pending)selected.add(game.slug);
     quote=null;
     save();
+    if(dialog.open)return open();
     pending.forEach((game,i)=>fly(game,newButton,i*210,i===pending.length-1));
   };
-  add.onclick=()=>{
+  add.onclick=async()=>{
     const game=window.ZAMN_CURRENT_GAME;
-    if(!game)return;
-    if(!accountReady)return loadAccount();
+    if(!game||add.dataset.waiting)return;
+    if(!accountReady){
+      add.dataset.waiting='1';
+      count();
+      const ready=await loadAccount();
+      delete add.dataset.waiting;
+      add.disabled=false;
+      if(!ready)return;
+      count();
+      if(game.slug!==window.ZAMN_CURRENT_GAME?.slug||owned(game.slug))return;
+    }
     if(owned(game.slug))return sendGift(game.slug);
     if(selected.has(game.slug))return;
     ++version;
@@ -449,6 +554,7 @@
     selected.add(game.slug);
     quote=null;
     save();
+    if(dialog.open)return open();
     fly(game);
   };
   window.addEventListener('zamn-page-view',count);
@@ -460,5 +566,9 @@
   window.addEventListener('zamn-admin-games-changed',()=>dialog.open?open():loadAccount());
   restore();
   if(location.hash==='#cart')history.replaceState(null,'','/cart');
-  if(cartPath())open();else loadAccount();
+  if(cartPath())open();
+  else {
+    loadAccount();
+    loadCatalog().catch(()=>{});
+  }
 })();

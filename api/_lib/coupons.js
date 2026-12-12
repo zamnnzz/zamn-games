@@ -2,8 +2,13 @@
 const root='zamnCouponsV1';
 const valid=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
 function normalize(value){
-  const code=typeof value==='string'?value.trim().toUpperCase():'';
-  return /^[A-Z0-9][A-Z0-9_-]{2,23}$/.test(code)?code:null;
+  const code=typeof value==='string'?value.trim().normalize('NFC')
+    // Ignore Arabic vowel marks and elongation, but preserve hamza and alif variants.
+    .replace(/[\u0640\u064B-\u0652\u0670]/g,'')
+    .replace(/ی/g,'ي').replace(/ک/g,'ك')
+    .replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15))
+    .toUpperCase():'';
+  return /^[A-Z0-9ء-غف-ي][A-Z0-9ء-غف-ي_-]{2,23}$/.test(code)?code:null;
 }
 function available(c,now){
   return c?.active && (!c.expiresAt||c.expiresAt>now) && (!c.globalLimit||(c.used||0)<c.globalLimit);
@@ -57,9 +62,21 @@ async function manage(db,body,respond){
   }
   const key=operation==='toggle'?'active':operation==='visibility'?'visible':null;
   if(key&&typeof body[key]==='boolean'){
-    await ref.get();
-    const result=await ref.transaction(old=>old&&(!body[key]||available({...old,active:true},Date.now()))?{...old,[key]:body[key]}:undefined);
-    return result.committed?respond(200,{ok:true}):respond(409,{error:'expired'});
+    if(!(await ref.get()).val())return respond(404,{error:'missing'});
+    const result=await ref.transaction(old=>{
+      // Let Firebase retry against the server when the local cache is empty.
+      if(old==null)return null;
+      if(body[key]&&!available({...old,active:true},Date.now()))return;
+      return {...old,[key]:body[key]};
+    });
+    const saved=result.snapshot.val();
+    if(!saved)return respond(404,{error:'missing'});
+    if(!result.committed||saved[key]!==body[key]){
+      const error=saved.expiresAt&&saved.expiresAt<=Date.now()?'expired':
+        saved.globalLimit&&saved.used>=saved.globalLimit?'full':'conflict';
+      return respond(409,{error});
+    }
+    return respond(200,{ok:true,active:saved.active,visible:saved.visible});
   }
   return respond(422,{error:'operation'});
 }

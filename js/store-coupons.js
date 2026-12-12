@@ -24,7 +24,7 @@
        </g><path d="M142 9l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="white"/>
      </svg>
      <div class="z-offer"><div class="z-time"></div><h2></h2><div class="z-rule"></div></div>
-     <div class="z-stub"><button type="button"><bdi dir="ltr"></bdi><span>نسخ الكود</span></button></div>`;
+     <div class="z-stub"><button type="button"><bdi dir="auto"></bdi><span>نسخ الكود</span></button></div>`;
      const find=s=>ticket.querySelector(s);
      find('h2').textContent='خصم '+(row.type==='percent'?row.value+'٪':money(row.value))+' على ألعاب زامن';
      find('.z-rule').textContent=[row.minimum?'للطلبات من '+money(row.minimum):'',row.cap?'بحد أقصى '+money(row.cap):'',row.perUser===1?'مرة لكل عميل':row.perUser?row.perUser+' مرات لكل عميل':''].filter(Boolean).join('  •  ')||'أدخل الكود عند الدفع';

@@ -1,7 +1,7 @@
 (()=>{
   const form=document.querySelector('#couponEditor'),fields=form.elements;
   const list=document.querySelector('#couponList'),notice=document.querySelector('#couponStatus');
-  const errors={code:'استخدم ٣ إلى ٢٤ حرفًا إنجليزيًا أو رقمًا، ويمكن إضافة - أو _ بين الحروف.',amount:'راجع قيمة الخصم.',date:'أدخل عدد أيام صحيحًا.',limits:'حد العميل يتجاوز الحد الإجمالي.',duplicate:'هذا الرمز مستخدم. اختر رمزًا آخر.',expired:'انتهت صلاحية الكوبون.',forbidden:'سجّل دخولك بحساب الإدارة.'};
+  const errors={missing:'الكوبون غير موجود.',full:'نفد عدد الاستخدامات.',conflict:'تعذّر حفظ التغيير. حدّث القائمة وحاول مجددًا.',code:'استخدم من ٣ إلى ٢٤ خانة من الحروف العربية أو الإنجليزية والأرقام. يُسمح بـ - و _ بعد أول خانة، بدون مسافات. نتجاهل التشكيل والتطويل.',amount:'راجع قيمة الخصم.',date:'أدخل عدد أيام صحيحًا.',limits:'حد العميل يتجاوز الحد الإجمالي.',duplicate:'هذا الرمز مستخدم. اختر رمزًا آخر.',expired:'انتهت صلاحية الكوبون.',forbidden:'سجّل دخولك بحساب الإدارة.'};
   const cents=n=>Math.round(Number(n)*100);
   function read(){
     const type=fields.kind.value;
@@ -33,7 +33,7 @@
       const visible=document.createElement('button');
       visible.className=button.className='admin-button';
       if(row.active)button.classList.add('stop');
-      visible.textContent=row.visible?'إخفاء من المتجر':'إظهار في المتجر';
+      visible.textContent=!row.active&&!row.visible?'إظهار عند التفعيل':row.visible?'إخفاء من المتجر':'إظهار في المتجر';
       visible.onclick=()=>run('visibility',{code:row.code,visible:!row.visible});
       button.textContent=row.active?'إيقاف فوري':'تفعيل';
       button.onclick=()=>run('toggle',{code:row.code,active:!row.active});
@@ -44,6 +44,7 @@
         const time=[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':');
         const state=expired?'منتهي':full?'نفد':row.active?'نشط':'متوقف';
         info.textContent=[row.type==='percent'?row.value+'٪':row.value/100+' ر.س',state,
+          row.visible?(row.active&&!expired&&!full?'ظاهر في المتجر':'مخفي حتى التفعيل'):'مخفي عن المتجر',
           row.minimum?'من '+row.minimum/100+' ر.س':'',row.cap?'بحد أقصى '+row.cap/100+' ر.س':'',
           'الاستخدام '+(row.used||0)+' من '+(row.globalLimit||'غير محدود'),'لكل عميل '+(row.perUser||'غير محدود'),
           !expired&&row.expiresAt?'باقي '+Math.floor(left/86400)+' يوم '+time:''].filter(Boolean).join(' · ');

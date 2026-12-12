@@ -8,9 +8,9 @@ function extract(file,a,b,deps,fn){
   assert(i>=0&&j>i);
   return Function(...Object.keys(deps),text.slice(i,j)+';return '+fn)(...Object.values(deps));
 }
-async function setup(){
+async function setup(code='SAVE'){
   const db=mockDb();
-  await coupons.manage(db,{operation:'create',code:'SAVE',days:3,type:'percent',value:50,cap:100,minimum:1100,globalLimit:1,perUser:1},()=>{});
+  await coupons.manage(db,{operation:'create',code,days:3,type:'percent',value:50,cap:100,minimum:1100,globalLimit:1,perUser:1},()=>{});
   return db;
 }
 (async()=>{
@@ -61,8 +61,9 @@ async function setup(){
   const deps={cart,catalog,uuid,priceInHalalas,checkoutProduct,require:k=>k.endsWith('/coupons')?coupons:{...cart,alreadyOwned:async()=>false},
     reply:(data,status=200)=>({data,status}),allowed:async()=>true,checkoutUrl:()=>true,checkoutCustomer:async()=>remote};
   const remote=crypto.randomUUID();
+  for(const [stored,entered] of [['SAVE','save'],['زامن20','زَامِـن٢٠']])
   for(const slug of ['horof-bell','bundle-complete',cart.cartQuote(['horof-bell','photos-1']).slug])for(const gift of [false,true]){
-    const item=checkoutProduct(slug),quote=await coupons.preview(await setup(),uid,item,'save');
+    const item=checkoutProduct(slug),quote=await coupons.preview(await setup(stored),uid,item,entered);
     const c=coupons.request({gift,coupon:quote},item);
     const expected=((item.halalas-100)/100).toFixed(2);
     let price;
@@ -71,7 +72,7 @@ async function setup(){
       assert.equal(path,'/payment_links');assert.equal(body.items[0].product_id,remote);
       return {id:remote,status:'ACTIVE',currency:'SAR',organization_consumer_id:remote,amount:price,url:'mock'};
     }},'createLink');
-    const id=crypto.randomUUID(),database=await setup();
+    const id=crypto.randomUUID(),database=await setup(stored);
     assert.equal((await stream(database,{origin},uid,slug,id,gift,c)).status,200);
     assert.equal(price,expected);
     assert.equal((await stream(database,{origin},uid,slug,id,gift,null)).status,409);
@@ -80,12 +81,12 @@ async function setup(){
       return Response.json({status:'created',payment:{id:remote,is_test:false},configuration:{available_products:{installments:[{web_url:'https://checkout.tabby.ai/demo'}]}}});
     }},'createCheckout');
     price=null;
-    assert.equal((await tabby(await setup(),{orders:'orders',limits:'limits',test:false},uid,id,origin,customer,{...item,halalas:c.net},gift,c)).status,200);
+    assert.equal((await tabby(await setup(stored),{orders:'orders',limits:'limits',test:false},uid,id,origin,customer,{...item,halalas:c.net},gift,c)).status,200);
     assert.equal(price,expected);
     const tamara=extract('api/_lib/zamn-tamara.mjs','export function makeHandler'.slice(7),'export default',{...deps,
       liveCustomer:async()=>customer,readSession:()=>({id:uid}),isCurrentSession:async()=>true,riskAssessment:async()=>({}),money:h=>({amount:h/100,currency:'SAR'})},'makeHandler');
     price=null;
-    const tdb=await setup();
+    const tdb=await setup(stored);
     const handler=tamara({env:{TAMARA_MODE:'live',TAMARA_API_TOKEN:'mock',TAMARA_NOTIFICATION_TOKEN:'mock'},getDb:()=>tdb,send:async(_,options)=>{
       price=JSON.parse(options.body).total_amount.amount;
       return Response.json({checkout_url:'https://checkout.tamara.co/demo',order_id:remote,checkout_id:id});
@@ -93,5 +94,5 @@ async function setup(){
     const res=await handler(new Request(origin+'/api/zamn-tabby',{method:'POST',headers:{origin},body:JSON.stringify({action:'create',product:slug,gift,orderId:id,coupon:quote})}));
     assert.equal(res.status,200);assert.equal(price,Number(expected));
   }
-  console.log('Coupon conflicts, concurrency, retries and 18 mocked online checkouts passed');
+  console.log('Coupon conflicts, concurrency, retries and 36 mocked online checkouts passed');
 })();

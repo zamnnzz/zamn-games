@@ -1,6 +1,10 @@
 {
   "headers": [
     {
+      "source": "/cart",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
       "source": "/(.*).html",
       "headers": [
         {

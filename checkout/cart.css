@@ -128,24 +128,37 @@ html:has(#gameCart[open]){overflow:hidden}
  #gameCart .cart-art::after{left:4%;top:7%;text-shadow:37cqi -1cqi #ffdc6a}
  #gameCart .cart-progress{max-width:95%}
 }
-#gameCart .cart-extras{container-type:inline-size;min-width:0}
-#gameCart #extrasTitle{display:flex;align-items:center;gap:8px}
-#gameCart #extrasTitle::after{content:'';flex:1;height:1px;background:linear-gradient(to left,#d7c4ef,transparent);margin-inline-start:8px}
-#gameCart .cart-extras>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
-#gameCart .cart-extras>div>div{display:flex;flex-direction:column;text-align:center;gap:6px;padding:8px 8px 12px;border:1px solid #d5c2eb;box-shadow:0 4px #e2d5ef;position:relative}
-#gameCart .extra-cover{width:100%;margin-bottom:4px}
-#gameCart .extra-cover img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:13px}
-#gameCart .cart-extras strong{font-size:16px;line-height:1.45}
-#gameCart .cart-extras small{margin-top:auto;color:#613692;font-size:15px}
-#gameCart .cart-extras button{margin:4px 3px 0;color:#fff;background:#602ca3;box-shadow:0 3px #37145a;border-radius:12px;min-height:41px;font-weight:800}
-#gameCart .cart-extras button::after{content:'';position:absolute;inset:0;border-radius:20px}
+#gameCart .cart-extras{
+ container-type:inline-size;min-width:0;margin-top:22px;padding:20px 22px 6px;
+ background:white;border:1px solid #e7def3;border-radius:20px;box-shadow:0 4px 14px #37145a08
+}
+#gameCart #extrasTitle{display:flex;align-items:center;gap:8px;color:#582496;font-size:20px}
+#gameCart .cart-extras>div{margin-top:6px}
+#gameCart .cart-extras>div>div{
+ display:grid;grid-template-columns:66px minmax(0,1fr) auto;
+ align-items:center;gap:2px 14px;padding:16px 0;text-align:right;
+ border:0;border-radius:0;box-shadow:none
+}
+#gameCart .cart-extras>div>div+div{border-top:1px solid #eee8f6}
+#gameCart .extra-cover{grid-row:1/3;width:100%}
+#gameCart .extra-cover img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px}
+#gameCart .cart-extras strong{grid-area:1/2;align-self:end;font-size:16px;line-height:1.4}
+#gameCart .cart-extras small{grid-area:2/2;align-self:start;color:#694789;font-size:15px}
+#gameCart .cart-extras button{
+ grid-column:3;grid-row:1/3;padding:8px 16px;border-radius:12px;min-height:44px;
+ background:#612ba7;color:white;font-weight:800;font-size:15px;box-shadow:0 3px #37145a
+}
 #gameCart .cart-extras button:hover{background:#7639bc}
 #gameCart .cart-extras button:active{background:#432070}
 @container (max-width:465px){
- #gameCart .cart-extras>div{gap:7px}
- #gameCart .cart-extras>div>div{padding:5px 5px 9px;border-radius:15px;gap:3px}
- #gameCart .cart-extras :is(strong,small){font-size:13px}
- #gameCart .cart-extras button{margin-inline:0;font-size:14px}
+ #gameCart .cart-extras>div>div{grid-template-columns:54px minmax(0,1fr) auto;gap:2px 10px;padding:14px 0}
+ #gameCart .cart-extras strong{font-size:15px}
+ #gameCart .cart-extras small{font-size:14px}
+ #gameCart .cart-extras button{padding:8px 10px;font-size:14px}
+}
+@container (max-width:315px){
+ #gameCart .cart-extras>div>div{grid-template-columns:46px minmax(0,1fr) auto;column-gap:8px}
+ #gameCart .cart-extras button{padding:6px 8px;font-size:13px}
 }
 @media(max-width:790px),(max-height:550px){
  #gameCart{scroll-padding-bottom:calc(var(--summary-height,175px) + 16px)}
@@ -228,3 +241,78 @@ body[data-admin-on-demand]>.zamn-site-header.zamn-home-header{
 #newGamesDeal{display:block;margin-inline-start:16px;color:#6732a0;font:800 clamp(14px,2vw,17px)/1.4 Tajawal,system-ui}
 #newGamesDeal[hidden]{display:none}
 .cart-flight{will-change:transform,opacity;box-shadow:0 6px 18px #35175038}
+
+/* Compact checkout bar: totals stay visible while the breakdown is optional. */
+#gameCart .cart-breakdown{display:none}
+#gameCart .cart-summary.price-error p{color:#983816}
+#gameCart .cart-pay.checking{opacity:1;cursor:progress}
+#gameCart .cart-pay.checking span+span{display:none}
+#gameCart .cart-summary bdi{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:790px),(max-height:550px){
+ #gameCart aside.cart-summary{
+   grid-template-columns:minmax(0,1fr) minmax(142px,1.15fr);
+   padding:9px 4% calc(12px + env(safe-area-inset-bottom,0px));
+   gap:6px 12px;box-shadow:0 -4px 18px #35115a12;border-radius:18px 18px 0 0;
+ }
+ #gameCart aside.cart-summary :is(h2,.cart-total),
+ #gameCart aside.cart-summary:not(.expanded) :is(.cart-base,.cart-saving),
+ #gameCart aside.cart-summary:not(.expanded,.price-error,.loading) p{display:none}
+ #gameCart aside.cart-summary :is(.cart-base,.cart-saving){
+   grid-column:1/-1;flex-wrap:nowrap;line-height:1.4;font-size:14px;padding:3px 6px
+ }
+ #gameCart aside.cart-summary .cart-breakdown{
+   display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+   padding:0;min-height:48px;line-height:1.3;text-align:right
+ }
+ #gameCart .cart-breakdown span{display:flex;align-items:center;gap:5px;color:#694790;font-size:13px;font-weight:700}
+ #gameCart .cart-breakdown bdi{font-size:clamp(16px,5vw,20px);font-weight:900}
+ #gameCart .expanded .cart-breakdown svg{transform:rotate(180deg)}
+ #gameCart aside.cart-summary .cart-pay{min-height:46px;align-items:center;justify-content:center;gap:10px;font-size:16px;padding:8px;border-radius:13px}
+ #gameCart aside.cart-summary p{font-size:13px}
+}
+@media(max-width:350px){
+ #gameCart aside.cart-summary{grid-template-columns:1fr 1.15fr;gap:5px}
+ #gameCart aside.cart-summary .cart-pay{font-size:14px;gap:4px}
+}
+#gameCart .cart-summary.loading bdi{visibility:visible;color:transparent;min-width:62px;border-radius:7px;background:#eee8f7}
+#gameCart .cart-layout:has(.cart-summary.loading) .cart-list::before{
+ content:"";display:block;border-radius:16px;height:88px;
+ background:linear-gradient(#eee8f7,#eee8f7) right 16px center/56px 56px no-repeat,
+ linear-gradient(#eee8f7,#eee8f7) right 88px center/34% 14px no-repeat,white
+}
+
+@media(max-width:790px){
+ #gameCart .cart-layout{gap:36px}
+ #gameCart .cart-extras{margin-top:4px;padding:16px 14px 4px}
+ #gameCart #extrasTitle{font-size:18px}
+ #gameCart #extrasTitle svg{width:22px;height:22px}
+ #gameCart .cart-breakdown>span{gap:5px}
+ #gameCart .cart-breakdown svg{order:2}
+ #gameCart .cart-breakdown del{font-size:13px;white-space:nowrap;color:#786587;text-decoration-thickness:1.5px}
+ #gameCart .cart-breakdown:has(del:not([hidden])) bdi{color:#08704c}
+ #gameCart .cart-breakdown:has(del:not([hidden])) bdi::before{content:'بعد';font-size:13px;margin-inline-end:5px}
+ #gameCart .cart-breakdown bdi{direction:rtl;unicode-bidi:isolate}
+}
+
+/* Fit the offer and the first three rows on shorter desktop screens. */
+@media(min-width:791px) and (max-height:850px){
+ #gameCart .cart-top>div{padding-block:8px 10px}
+ #gameCart .cart-title{margin:16px 0 12px}
+ #gameCart h1{font-size:28px;line-height:1.3}
+ #gameCart .cart-promo{min-height:0;padding:12px 20px;margin-bottom:15px}
+ #gameCart .cart-promo>div:first-child{width:60%}
+ #gameCart .cart-promo strong{font-size:clamp(19px,3.6cqi,23px);line-height:1.25}
+ #gameCart .cart-promo .first-only{font-size:13px;margin-bottom:7px;padding:2px 9px}
+ #gameCart .cart-promo .cart-progress{margin-top:7px}
+ #gameCart .offer-gallery{width:min(37%,214px)}
+ #gameCart .offer-mini{margin-top:10px}
+ #gameCart .cart-list{gap:10px}
+ #gameCart .cart-list>div{grid-template-columns:58px minmax(0,1fr) auto 40px;padding:10px 14px;gap:12px}
+}
+@media(min-width:791px) and (max-height:620px){
+ #gameCart .cart-title{margin:10px 0 6px}
+ #gameCart .cart-list>div{grid-template-columns:48px minmax(0,1fr) auto 40px;padding:6px 10px}
+ #gameCart .cart-promo{padding-block:8px}
+ #gameCart .offer-gallery{max-width:170px}
+ #gameCart .cart-progress{display:none}
+}

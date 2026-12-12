@@ -7,7 +7,7 @@
   </url>
   <url>
     <loc>https://zamn.games/hrof</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/horof-bell-v2.webp</image:loc>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://zamn.games/thdi</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/photos-1.webp</image:loc>
@@ -29,7 +29,7 @@
   </url>
   <url>
     <loc>https://zamn.games/fwzr</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/fawazeer.webp</image:loc>
@@ -40,7 +40,7 @@
   </url>
   <url>
     <loc>https://zamn.games/family</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/family-feud.webp</image:loc>
@@ -51,7 +51,7 @@
   </url>
   <url>
     <loc>https://zamn.games/link</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/guess-link-v2.webp</image:loc>
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://zamn.games/atrsh</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/alatrash-v3.webp</image:loc>
@@ -73,7 +73,7 @@
   </url>
   <url>
     <loc>https://zamn.games/top10</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/top-ten-v2.webp</image:loc>
@@ -84,7 +84,7 @@
   </url>
   <url>
     <loc>https://zamn.games/mnana</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/mn-ana-v2.webp</image:loc>
@@ -95,7 +95,7 @@
   </url>
   <url>
     <loc>https://zamn.games/aljawab</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/aljawab-almajhool.webp</image:loc>
@@ -106,7 +106,7 @@
   </url>
   <url>
     <loc>https://zamn.games/blog</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -186,7 +186,7 @@
   </url>
   <url>
     <loc>https://zamn.games/guess-person</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://zamn.games/images/square/guess-person.webp</image:loc>
@@ -201,7 +201,7 @@
   </url>
   <url>
     <loc>https://zamn.games/million</loc>
-    <lastmod>2026-11-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <image:image>
       <image:loc>https://zamn.games/images/square/million.webp</image:loc>
     </image:image>
@@ -213,4 +213,18 @@
     <loc>https://zamn.games/blog/how-to-play-million</loc>
     <lastmod>2026-10-29</lastmod>
   </url>
-<url><loc>https://zamn.games/zoom</loc><lastmod>2026-11-06</lastmod></url><url><loc>https://zamn.games/blog/how-to-play-zoom</loc><lastmod>2026-11-06</lastmod></url></urlset>
+  <url>
+    <loc>https://zamn.games/zoom</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://zamn.games/images/cards/zoom-fitted.jpg</image:loc>
+    </image:image>
+  </url>
+  <url><loc>https://zamn.games/blog/how-to-play-zoom</loc><lastmod>2026-11-06</lastmod></url>
+  <url><loc>https://zamn.games/blog/tv-group-games</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://zamn.games/blog/family-games-no-download</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://zamn.games/blog/mobile-group-games</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://zamn.games/blog/adult-party-games</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://zamn.games/blog/two-team-challenges</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://zamn.games/blog/ramadan-games-2027</loc><lastmod>2026-12-12</lastmod></url>
+</urlset>

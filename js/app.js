@@ -482,7 +482,7 @@ window.addEventListener("pageshow",syncRouteIcon);
 if(!document.querySelector('script[src^="/checkout/cart.js"]') && document.getElementById('gameBuyBtn')){
   const style=document.createElement('link');
   style.rel='stylesheet';
-  style.href='/checkout/cart.css?v=16';
+  style.href='/checkout/cart.css?v=28';
   document.head.append(style);
-  import('/checkout/cart.js?v=20');
+  import('/checkout/cart.js?v=23');
 }

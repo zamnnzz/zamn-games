@@ -61,13 +61,37 @@
 #homeMain .zoom-game-card .game-image-box{background:#ffecd4!important}
 #homeMain .zoom-game-card .game-content{justify-content:space-between}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+.z-voices{width:100%;box-sizing:border-box;padding:clamp(26px,4vw,52px) 0;text-align:center;color:#321655;font-family:Tajawal,sans-serif}
+.z-voices h2{margin:0 0 5px;font-size:clamp(25px,3vw,34px);font-weight:900;line-height:1.4}
+.z-voices h2::before,.z-voices h2::after{content:"✦";display:inline-block;color:#ffbd32;font-size:.66em;margin-inline:12px;vertical-align:middle}
+.z-voices>a{color:#715888;text-decoration:none;font-size:15px;font-weight:500}
+.z-voices>a:hover{text-decoration:underline}
+.z-voices>div{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/3);gap:18px;max-width:1140px;margin:auto;padding:24px 18px 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;scrollbar-width:none}
+@media(pointer:fine){.z-voices>div{cursor:grab;user-select:none;-webkit-user-select:none}}
+.z-voices>div.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.z-voices figure{--accent:#6940b7;--tint:#eee6ff;position:relative;scroll-snap-align:center;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;margin:0;padding:20px;text-align:start;border:1px solid #dfd1f3;border-top:3px solid #9769df;border-radius:18px;background:linear-gradient(155deg,#faf7ff,#fff 65%);box-shadow:0 5px 0 #5626960c}
+.z-voices figure:nth-child(3n+1){--accent:#137468;--tint:#d9f6ed}
+.z-voices figure:nth-child(3n+2){--accent:#99431e;--tint:#ffead6}
+.z-voices figcaption{position:relative;padding-inline:58px 34px;font-size:17px;font-weight:800;line-height:24px}
+.z-voices i{position:absolute;inset-inline-start:0;top:0;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--tint);color:var(--accent);font:inherit;font-size:21px}
+.z-voices figure>span{display:flex;align-self:flex-start;margin-inline-end:58px;gap:3px;color:#ffad14;font-size:16px;direction:ltr}
+.z-voices figure>span .z-icon{width:1em;height:1em;mask:none;-webkit-mask:none;background:currentColor;clip-path:polygon(50% 2%,65% 33%,99% 38%,74% 62%,80% 96%,50% 80%,20% 96%,26% 62%,1% 38%,35% 33%)}
+.z-voices figure:has(blockquote)::after{content:"“";position:absolute;left:18px;top:11px;color:#e1d4fa;font:bold 56px Georgia,serif}
+.z-voices blockquote{margin:10px 0 0;font-size:16px;font-weight:500;color:#433354;line-height:1.65}
+@media(max-width:950px){.z-voices>div{grid-auto-columns:calc(50% - 9px)}}
+@media(max-width:600px){
+ .z-voices>div{grid-auto-columns:86%;gap:12px;padding-block:18px 14px}
+ .z-voices figure{padding:16px}
+ .z-voices figcaption{font-size:16px}
+ .z-voices figure:has(blockquote)::after{left:12px;top:8px}
+}
 </style>
 
 <link rel="stylesheet" href="/css/section-nav.css?v=9b92cf54f6a4">
 <link rel="stylesheet" href="/css/section-context.css?v=193-performance"><script defer src="/js/section-context.js?v=193-account-typing"></script><link rel="stylesheet" href="/css/baynana-promo.css?v=193-performance">
 <link rel="stylesheet" href="/css/zamn-welcome.css?v=taller-pocket-cards">
-<link rel="stylesheet" href="/checkout/offers.css?v=2">
-<script defer src="/js/store-coupons.js?v=1"></script>
+<link rel="stylesheet" href="/checkout/offers.css?v=3">
+<script defer src="/js/store-coupons.js?v=2"></script>
 </head>
 <body data-admin-on-demand>
 <header class="zamn-site-header zamn-home-header"><div class="zamn-header-inner"><a class="zamn-header-brand" href="/" aria-label="زامن"><img src="/images/zamn-mark.webp" alt="" width="38" height="38" decoding="async"><strong>زامن</strong></a><div class="zamn-experience-switch"><nav class="zamn-section-nav zamn-home-switch" aria-label="اختر بين ألعاب زامن وبيننا تحدي"><a href="/" class="is-active" aria-current="true"><span class="experience-choice-text"><strong>ألعاب زامن</strong></span></a><a class="baynana-nav-link" role="link" aria-disabled="true"><span class="experience-choice-text"><strong>بيننا تحدّي</strong></span><span class="baynana-new-badge">قريبًا</span></a></nav></div><a class="login-float" id="homeLogin" href="/baynana/account/?section=zamn">تسجيل الدخول <span aria-hidden="true"><span class="z-icon z-icon-game" aria-hidden="true"></span></span></a></div></header>
@@ -350,6 +374,87 @@
 </article>
 </div>
 </section>
+<section class="z-voices" dir="rtl" aria-labelledby="voices-title">
+  <h2 id="voices-title">آراء عملائنا</h2>
+  <a href="https://zamn1.com/#testimonials-3-slider">من تقييمات متجر زامن في سلة</a>
+  <div tabindex="0" role="group" aria-label="تقييمات المتجر">
+    <figure>
+      <figcaption><i aria-hidden="true">ف</i><bdi>فهد</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">ر</i><bdi>ريمان</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">A</i><bdi>Alwi</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">ج</i><bdi>جمانا</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+      <blockquote>حلوووو</blockquote>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">م</i><bdi>محمد</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+      <blockquote>مصادقية وسرعة استجابة</blockquote>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">y</i><bdi>yomn</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+      <blockquote>جميل و صاحب المتجر متعاون جدا</blockquote>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">ن</i><bdi>ناهل</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+      <blockquote>اسطوريه</blockquote>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">M</i><bdi>Mohand</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">B</i><bdi>Badr</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">ر</i><bdi>رغد</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+    </figure>
+    <figure>
+      <figcaption><i aria-hidden="true">M</i><bdi>Milan</bdi></figcaption>
+      <span role="img" aria-label="٥ من ٥ نجوم"><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span><span class="z-icon z-icon-star" aria-hidden="true"></span></span>
+    </figure>
+  </div>
+  <script>
+  (()=>{
+    const rail=document.currentScript.previousElementSibling;
+    // Center only once, even when the homepage starts hidden.
+    const initialPosition=new ResizeObserver(()=>{
+      if(!rail.clientWidth)return;
+      initialPosition.disconnect();
+      rail.scrollLeft=(rail.clientWidth-rail.scrollWidth)/2;
+    });
+    initialPosition.observe(rail);
+    let drag=null;
+    rail.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='mouse'||e.button!==0||drag)return;
+      rail.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,left:rail.scrollLeft};
+      rail.classList.add('dragging');
+    });
+    rail.addEventListener('pointermove',e=>{
+      if(drag?.id===e.pointerId)rail.scrollLeft=drag.left+drag.x-e.clientX;
+    });
+    rail.addEventListener('lostpointercapture',e=>{
+      if(drag?.id!==e.pointerId)return;
+      drag=null;
+      rail.classList.remove('dragging');
+    });
+  })();
+  </script>
+</section>
 <section class="why-section">
 <div class="why-title"><h2>ليش تختار ألعاب زامن؟</h2></div>
 <div class="features-grid">
@@ -539,9 +644,9 @@
 <iframe allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen="" id="gameIframe" title="لعبة زامن"></iframe>
 </div>
 <script defer src="/js/games.js?v=20261206-mn-access"></script>
-<link rel="stylesheet" href="/checkout/cart.css?v=22">
-<script defer src="/checkout/cart.js?v=20"></script>
-<script defer src="/js/app.js?v=pay-29"></script>
+<link rel="stylesheet" href="/checkout/cart.css?v=28">
+<script defer src="/checkout/cart.js?v=23"></script>
+<script defer src="/js/app.js?v=pay-35"></script>
 <script defer src="/js/support.js?v=wa-1"></script>
 <script defer src="/js/store-discovery.js?v=cards-no-price"></script>
 <script defer src="/js/account.js?v=20261206-mn-access"></script>

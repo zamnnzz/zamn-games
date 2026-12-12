@@ -202,6 +202,9 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
           heading.textContent=contents.length===1?'تفاصيل اللعبة':item.selection?
             'تفاصيل الألعاب ('+contents.length+')':item.name+' ('+contents.length+')';
           heading.after(list);
+          const toggle=document.getElementById('order-details-toggle');
+          toggle.hidden=false;
+          toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
       }
       const price = document.getElementById('price');
       const breakdown = document.getElementById('price-breakdown');

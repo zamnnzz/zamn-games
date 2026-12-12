@@ -21,7 +21,7 @@
   <script defer src="/js/admin-customer-mail.js?v=1"></script>
   <script defer src="/js/admin-game-ratings.js?v=1"></script>
   <script defer src="/js/admin-order-search.js?v=2"></script>
-  <script defer src="/js/admin-coupons.js?v=2"></script>
+  <script defer src="/js/admin-coupons.js?v=5"></script>
   <script defer src="/js/admin-layout.js?v=1"></script>
   <style>
     #couponEditor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;align-items:end;background:#f9f5ff;padding:16px;border-radius:18px}
@@ -81,7 +81,7 @@
             <h2 tabindex="-1">كوبونات الخصم</h2>
             <p>تبدأ المدة عند الإنشاء. اترك حدود الاستخدام فارغة إذا ما تبي تحددها. الربط بالدفع الفعلي لم يُفعّل بعد.</p>
             <form id="couponEditor">
-              <label>رمز الكوبون<input name="code" placeholder="ZAMN20" dir="ltr" required maxlength="24" minlength="3" autocomplete="off"></label>
+              <label>رمز الكوبون<input name="code" placeholder="زامن20 أو ZAMN20" dir="auto" required maxlength="96" minlength="3" autocomplete="off"></label>
               <label>نوع الخصم<select name="kind"><option value="percent">نسبة مئوية ٪</option><option value="fixed">مبلغ بالريال</option></select></label>
               <label>قيمة الخصم<input name="amount" type="number" required min="1" max="99" placeholder="20"></label>
               <label>أقل قيمة للطلب بالريال<input name="minimum" type="number" min="0" max="100000" step=".01" placeholder="بدون حد أدنى"></label>
