@@ -127,7 +127,9 @@ export function checkPurchases(choices,product,signal){
     const pending=(gift.checked?data?.pendingGifts:data?.pending)||[];
     note.replaceChildren();
     if(owned.length){
-      note.append('عندك في ألعابي: '+namesFor(owned)+'. اختر «إرسال كهدية» أو عدّل طلبك.');
+      const bank=choices.querySelector('[value="bank"]')?.checked;
+      note.append((bank?'ما نعرض بيانات التحويل حتى ما تدفع مرتين. ':'لا يمكنك شراء نفس اللعبة مرتين. ')+
+        'موجود في «ألعابي»: '+namesFor(owned)+'. إذا تبي تهدي الطلب، اختر «إرسال كهدية».');
     }
     if(pending.length){
       const link=document.createElement('a');

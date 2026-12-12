@@ -42,3 +42,14 @@
 .z-guide .blog-site-nav{flex-wrap:wrap;gap:12px}
 .z-guide .blog-nav-links{flex-wrap:wrap}
 .z-guide .blog-site-hero p{max-width:min(100%,670px)}
+.blog-site-header .blog-site-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.blog-site-nav .blog-brand img{width:40px;height:40px;border-radius:12px}
+.blog-site-nav .blog-signin{padding:9px 15px;border:1px solid #ffffff70;border-radius:22px;background:#ffffff12;color:white;font-weight:800;text-decoration:none}
+.blog-site-nav .blog-signin:hover{background:#ffffff29}
+@media(max-width:800px){
+ .blog-site-header .blog-site-nav .blog-nav-links{order:3;display:flex;justify-content:center;gap:6px;width:100%;flex-wrap:wrap}
+ .blog-site-nav .blog-nav-links a{padding:8px 6px;font-size:14px}
+ .blog-site-nav .blog-brand,.blog-site-nav .blog-signin{font-size:14px}
+ .blog-site-nav .blog-signin{padding:8px 10px}
+ .blog-site-nav .blog-brand img{width:32px;height:32px}
+}

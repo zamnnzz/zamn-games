@@ -1,4 +1,4 @@
-import { checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-50';
+import { checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-51';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-15';
 
 (() => {
@@ -203,8 +203,20 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
             'تفاصيل الألعاب ('+contents.length+')':item.name+' ('+contents.length+')';
           heading.after(list);
           const toggle=document.getElementById('order-details-toggle');
+          if(product.startsWith('bundle-') && contents.length>1){
+            const summary=toggle.closest('.summary');
+            summary.classList.add('bundle-summary');
+            heading.textContent=item.name;
+            toggle.before(heading);
+            toggle.firstChild.textContent='عرض التفاصيل';
+            toggle.setAttribute('aria-expanded','false');
+          }
           toggle.hidden=false;
-          toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
+          toggle.onclick=()=>{
+            const open=toggle.getAttribute('aria-expanded')!=='true';
+            toggle.setAttribute('aria-expanded',String(open));
+            if(toggle.closest('.bundle-summary'))toggle.firstChild.textContent=open?'إخفاء التفاصيل':'عرض التفاصيل';
+          };
       }
       const price = document.getElementById('price');
       const breakdown = document.getElementById('price-breakdown');
@@ -291,12 +303,15 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         const allowed=checkPurchases(container.firstElementChild,product);
         let selectedProvider;
         configurePaymentChoices(container.firstElementChild, item, checks, selected => {
+          const enteringBank=selected==='bank' && selectedProvider!=='bank';
           selectedProvider = selected;
           const panel=document.getElementById('bank-inline');
           const giftLabel=giftBox.closest('.zamn-gift');
           const note=container.querySelector('.purchase-note');
           if(selected==='bank'){
-            container.querySelector('.zamn-payment-options').before(giftLabel,note);
+            container.querySelector('.zamn-payment-options').before(giftLabel);
+            container.firstElementChild.append(note);
+            if(enteringBank)document.querySelector('.bundle-summary #order-details-toggle[aria-expanded="true"]')?.click();
           }else{
             container.firstElementChild.append(giftLabel);
             container.firstElementChild.after(note);
@@ -310,7 +325,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
             mount.textContent='جارٍ تجهيز بيانات التحويل…';
             allowed().then(ok=>{
               if(!mount.isConnected)return;
-              if(!ok){mount.remove();return}
+              if(!ok){panel.replaceChildren();panel.hidden=true;return}
               return showBankTransfer(item,giftBox.checked,mount);
             }).catch(()=>{mount.textContent='تعذّر تحميل بيانات التحويل. اختر التحويل البنكي مجددًا.'});
             return;

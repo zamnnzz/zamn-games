@@ -263,3 +263,15 @@ body .payment>.zamn-payment-redirect:not([hidden]),body #status.loading-order{
  .basket #payment-methods .zamn-payment-option-tabby:not(:has(~.zamn-tamara:not([hidden]))),
  .basket #payment-methods .zamn-payment-options:not(:has(.zamn-payment-option-tabby:not([hidden]))) .zamn-tamara{grid-column:1/-1}
 }
+.basket .bundle-summary #order-details-toggle:not([hidden]){
+ display:inline-flex;align-items:center;justify-self:start;gap:7px;min-height:42px;
+ padding:0 10px;border:0;border-radius:12px;background:#f5efff;color:#592699;
+ font:700 15px Tajawal,sans-serif;cursor:pointer
+}
+.bundle-summary #order-details-toggle[aria-expanded=false]+#order-items{display:none}
+.bundle-summary #order-details-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.bundle-summary #product-name{grid-column:1/-1}
+.basket .bundle-summary .checkout-games{max-height:240px;overflow:auto}
+.basket .bundle-summary .checkout-games li{padding-block:5px}
+.basket .bundle-summary .checkout-games img{width:36px;height:36px}
+.basket #payment-methods .purchase-note:not([hidden]){margin-block:12px 0;line-height:1.65}
