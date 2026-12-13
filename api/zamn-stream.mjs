@@ -381,7 +381,8 @@ export default {
         if (!config) return reply({ error: 'checkout_unavailable' }, 503);
         if(!uuid(body.orderId))return reply({error:'invalid_order'},422);
         const attempt='stream:'+body.orderId;
-        if(!await cart.reserveOffer(db,session.id,body.product,attempt))return reply({error:'offer_pending'},409);
+        const conflict={};
+        if(!await cart.reserveOffer(db,session.id,body.product,attempt,conflict))return reply({error:'offer_pending',method:conflict.method},409);
         const result=await createLink(db,config,session.id,body.product,body.orderId,body.gift===true,coupon);
         if(!result.ok && result.status!==409 && cart.isOffer(body.product))await cart.releaseOffer(db,session.id,attempt);
         return result;

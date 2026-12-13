@@ -1,5 +1,5 @@
-import { purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-52';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-15';
+import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-54';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-17';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -101,7 +101,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         if(!returning && rejectCoupon && window.zamnCheckoutCoupon){rejectCoupon();return}
         status.textContent='الكوبون غير متاح أو محجوز لطلب آخر. إذا دفعت لا تكرّر الدفع، وراجع طلباتك.';return}
       if(error.code==='offer_pending'){
-        status.textContent='عرض ٣ بسعر لعبتين مرتبط بطلب آخر. راجع طلباتك أو أكمل محاولة الدفع السابقة.';
+        showPending(status,error);
         return;
       }
       if(error.code==='price_changed'){
@@ -306,6 +306,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         const allowed=checkPurchases(container.firstElementChild,product,undefined,purchases);
         let selectedProvider;
         configurePaymentChoices(container.firstElementChild, item, checks, selected => {
+          if(selectedProvider && selectedProvider!==selected && status.querySelector('button'))status.replaceChildren();
           const enteringBank=selected==='bank' && selectedProvider!=='bank';
           selectedProvider = selected;
           const panel=document.getElementById('bank-inline');
@@ -351,7 +352,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
       }
       if (returning && !invoiceId) {
         if (params.get('return') === 'failure' && params.get('status') === 'failed') {
-          clearPaymentAttempt(params.get('gift')==='1'?'gift:'+product:product);
+          // Preserve the existing link until the server confirms a terminal state.
           status.textContent = 'تعذّرت عملية الدفع.';
           continuePayment.href = '/checkout/?' + new URLSearchParams({ product,...(params.get('gift')==='1'?{gift:1}:{}) });
           continuePayment.textContent = 'العودة لمراجعة الطلب';

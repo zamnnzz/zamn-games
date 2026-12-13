@@ -162,13 +162,14 @@ async function settle(db, settings, orderId, order) {
   let payment = await tabby(settings, path);
   if (!verified(settings, payment, orderId, order.paymentId, item)) throw new Error('Tabby order mismatch');
   const status = payment.status?.toUpperCase();
-  if (['REJECTED', 'EXPIRED'].includes(status) || payment.is_expired) {
+  if (['REJECTED', 'EXPIRED'].includes(status) && !payment.captures?.length) {
     await db.ref(settings.orders + '/' + orderId).update({ state: 'failed' });
     if(order.coupon)await require('./_lib/coupons').change(db,order.account,order.coupon,'T_'+orderId,'release');
     if(!settings.test && require('./_lib/cart').isOffer(item.slug))await require('./_lib/cart').releaseOffer(db,order.account,'tabby:'+orderId);
     return 'failed';
   }
   if (status === 'AUTHORIZED') {
+    if(!settings.test && !await require('./_lib/offer-retry').beginCapture(db,order.account,item.slug,'tabby:'+orderId))return 'pending';
     try {
       await tabby(settings, path + '/captures', { amount: amount(item), reference_id: 'capture-' + orderId });
     } catch (error) {
@@ -345,7 +346,8 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
         if(coupon===false||coupon&&settings.test)return reply({error:'coupon_unavailable'},409);
         if(coupon)item.halalas=coupon.net;
         const attempt='tabby:'+body.orderId;
-        if(!settings.test && !await cart.reserveOffer(db,session.id,item.slug,attempt))return reply({error:'offer_pending'},409);
+        const conflict={};
+        if(!settings.test && !await cart.reserveOffer(db,session.id,item.slug,attempt,conflict))return reply({error:'offer_pending',method:conflict.method},409);
         const result=await createCheckout(db,settings,session.id,body.orderId,url.origin,customer,item,body.gift===true,coupon);
         if(!settings.test && !result.ok && result.status!==409 && cart.isOffer(item.slug))await cart.releaseOffer(db,session.id,attempt);
         return result;

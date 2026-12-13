@@ -76,7 +76,7 @@ main.basket:has(#payment-methods) :is(.summary,.payment){
 .basket #continue-payment{min-height:52px;font-size:18px;background:#612ca9;border-radius:15px;box-shadow:0 4px #371459}
 .basket #continue-payment:hover{background:#50218d}
 @media(max-width:800px){
-  main.basket:has(#payment-methods){grid-template-columns:minmax(0,1fr);width:clamp(296px,80%,580px);max-width:calc(100% - 24px);gap:12px;padding-top:4px}
+  main.basket:has(#payment-methods){grid-template-columns:minmax(0,1fr);width:min(728px,100% - 24px);max-width:100%;gap:12px;padding-top:4px}
   main.basket:has(#payment-methods) :is(.summary,.payment){padding:14px}
   .basket .checkout-games img{width:36px;height:36px}
   .basket .checkout-games li{padding:5px 0}

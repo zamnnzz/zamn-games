@@ -32,7 +32,7 @@ module.exports=async function(req,res){
    catch(error){if(error.message==='unauthorized')return reply(res,403,{error:'forbidden'});throw error}
    return await require('./_lib/coupons').manage(adminDb,body,(status,data)=>reply(res,status,data));
   }
-  if(!['coupon-preview','cart-status','orders','library','activate','bank-info','bank-submit','baynana-progress','baynana-rounds','family-feud-progress','photos-progress','million-progress','guess-person-progress','zoom-progress','mn-ana-progress'].includes(action)){
+  if(!['offer-status','coupon-preview','cart-status','orders','library','activate','bank-info','bank-submit','baynana-progress','baynana-rounds','family-feud-progress','photos-progress','million-progress','guess-person-progress','zoom-progress','mn-ana-progress'].includes(action)){
    return reply(res,422,{ok:false,error:'invalid_action'});
   }
   const session=readSession(req);
@@ -78,12 +78,25 @@ module.exports=async function(req,res){
    const result=await questionProgress(db,emailId,action,body.owner,body.questions,{reset:body.reset,revision:body.revision});
    return reply(res,result.status,result.body);
   }
+  if(action==='offer-status'){
+   const cart=require('./_lib/cart');
+   if(typeof body.product!=='string'||!cart.isOffer(body.product))return reply(res,422,{error:'invalid_product'});
+   const ref=db.ref('zamnFirstCheckoutV1/'+emailId);
+   const old=(await ref.get()).val();
+   const retry=require('./_lib/offer-retry');
+   if(old?.until>Date.now()&&!old.usedAt)await retry.refresh(db,emailId,body.product,old);
+   const current=(await ref.get()).val();
+   return reply(res,200,{state:current?.usedAt?'paid':current?.until>Date.now()?'pending':'available'});
+  }
   if(action==='bank-info'||action==='bank-submit'){
    if(action==='bank-info' && await require('./_lib/cart').priceChanged(db,emailId,body.product))
     return reply(res,409,{error:'price_changed'});
    if(action==='bank-info' && require('./_lib/cart').isOffer(body.product)){
     const active=(await db.ref('zamnFirstCheckoutV1/'+emailId).get()).val();
-    if(active?.until>Date.now())return reply(res,409,{error:'offer_pending'});
+    if(active?.until>Date.now()){
+      const retry=require('./_lib/offer-retry');
+      if(!await retry.refresh(db,emailId,body.product,active))return reply(res,409,retry.pending(active));
+    }
    }
    if(action==='bank-info' && body.gift!==true){
     const {checkoutProduct}=await import('./_lib/zamn-checkout.mjs');

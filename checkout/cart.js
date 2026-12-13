@@ -437,6 +437,14 @@
     notice.hidden=false;
     renderNotice();
     if(!dialog.open && innerWidth>=791){
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        notice.getAnimations?.().forEach(animation=>animation.cancel());
+        notice.animate?.([
+          {opacity:0,transform:'translateY(-16px) scale(.88)'},
+          {opacity:1,transform:'translateY(3px) scale(1.055)',offset:.62},
+          {opacity:1,transform:'none'}
+        ],{duration:520,easing:'ease-out'});
+      }
       const box=trigger.getBoundingClientRect();
       const left=Math.max(16,Math.min(innerWidth-notice.offsetWidth-16,box.left+box.width/2-notice.offsetWidth/2));
       notice.style.setProperty('--notice-left',left+'px');
@@ -840,15 +848,26 @@
     const to=trigger.getBoundingClientRect();
     const inDialog=dialog.open&&dialog.contains(source);
     const target=inDialog?el('.cart-title b').getBoundingClientRect():to;
-    const tile=document.createElement('img');
-    tile.alt='';
-    tile.src=cover?.currentSrc||game.squareImage||game.image;
+    // A cold cover request can take longer than the entire flight.
+    const tile=document.createElement('span');
     tile.className='cart-flight';
-    const x=from.left+from.width/2-30,y=from.top+from.height/2-30;
-    const endX=Math.max(0,Math.min(innerWidth-60,target.width?target.left+target.width/2-30:innerWidth/2-30));
-    const endY=Math.max(2,Math.min(innerHeight-60,target.top+target.height/2-30));
+    tile.setAttribute('aria-hidden','true');
+    tile.style.cssText='display:grid;place-items:center;overflow:hidden;background:#612ba7;color:#ffe284';
+    tile.innerHTML='<svg width="66%" height="66%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l3 12h10l2-8H7M14 3v8m-3-3 3 3 3-3"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
+    const art=new Image();
+    art.alt='';
+    art.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+    art.onload=()=>tile.replaceChildren(art);
+    art.src=cover?.currentSrc||game.squareImage||game.image;
+    const size=Math.round(Math.min(116,Math.max(60,innerWidth*.049)));
+    const half=size/2;
+    tile.style.width=tile.style.height=size+'px';
+    const x=Math.max(0,Math.min(innerWidth-size,from.left+from.width/2-half));
+    const y=Math.max(0,Math.min(innerHeight-size,from.top+from.height/2-half));
+    const endX=Math.max(0,Math.min(innerWidth-size,target.width?target.left+target.width/2-half:innerWidth/2-half));
+    const endY=Math.max(2,Math.min(innerHeight-size,target.top+target.height/2-half));
     const bend=(x<innerWidth/2?1:-1)*Math.min(96,innerWidth*.16);
-    const lift=Math.min(105,Math.max(18,(y-endY)*.4));
+    const lift=Math.min(105,Math.max(18,(y-endY)*.4),Math.max(0,Math.min(y,endY)-8)+Math.abs(y-endY)/4);
     const frames=Array.from({length:41},(_,i)=>{
       const t=i/40,arc=4*t*(1-t);
       const left=x+(endX-x)*t+bend*arc,top=y+(endY-y)*t-lift*arc;
@@ -857,7 +876,7 @@
         opacity:Math.min(1,t*12,(1-t)*10)};
     });
     (inDialog?dialog:document.body).append(tile);
-    const motion=tile.animate(frames,{duration:1180,delay,fill:'both',easing:'cubic-bezier(.32,.06,.26,1)'});
+    const motion=tile.animate(frames,{duration:Math.min(1600,Math.max(1180,Math.hypot(endX-x,endY-y)*.78)),delay,fill:'both',easing:'cubic-bezier(.32,.06,.26,1)'});
     motion.oncancel=()=>tile.remove();
     motion.onfinish=()=>{
       tile.remove();

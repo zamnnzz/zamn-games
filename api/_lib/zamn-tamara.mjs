@@ -74,6 +74,8 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       catch (error) { if (![400,409,422].includes(error.status)) throw error; }
       return check();
     }
+    if(live && ['approved','authorised'].includes(state) &&
+       !await require('./offer-retry').beginCapture(db,order.account,order.product,'tamara:'+id))return {state:'pending'};
     if (state === 'approved') state = await advance(path + '/authorise', {});
     if (state === 'authorised') {
       state = await advance('/payments/capture', {
@@ -153,7 +155,8 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       if(coupon===false||coupon&&!live)return reply({error:'coupon_unavailable'},409);
       if(coupon)item.halalas=coupon.net;
       if(live && cart.isOffer(item.slug)){
-        if(!await cart.reserveOffer(db,session.id,item.slug,'tamara:'+id))return reply({error:'offer_pending'},409);
+        const conflict={};
+        if(!await cart.reserveOffer(db,session.id,item.slug,'tamara:'+id,conflict))return reply({error:'offer_pending',method:conflict.method},409);
         release=()=>cart.releaseOffer(db,session.id,'tamara:'+id);
       }
       const now = Date.now();

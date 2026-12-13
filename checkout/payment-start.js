@@ -9,7 +9,7 @@ export async function checkoutRequest(body, provider = 'stream') {
   });
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error('Checkout request failed'), {
-    status: response.status, code: result.error
+    status: response.status, code: result.error, method:result.method
   });
   return result;
 }
@@ -110,7 +110,9 @@ export function paymentAvailability(product, signal) {
           body:JSON.stringify({action:'bank-info',product})
         });
         const response = await fetch(bank ? '/api/game-access' : '/api/zamn-tabby?' + query, options);
-        if(bank && response.status===409 && (await response.json()).error==='already_owned'){
+        const conflict=bank && response.status===409 ? await response.json() : null;
+        if(conflict?.error==='offer_pending')return {product,pending:conflict};
+        if(conflict?.error==='already_owned'){
           const giftResponse=await fetch('/api/game-access',{...options,body:JSON.stringify({action:'bank-info',product,gift:true})});
           if(!giftResponse.ok)return null;
           const giftBank=(await giftResponse.json()).bank;

@@ -96,7 +96,7 @@ async function cartStatus(db,uid,{storefront=false}={}){
 
 // Serialize discounted attempts across payment methods. Retries of the same order
 // reuse its reservation. A completed redemption is permanent.
-async function reserveOffer(db,uid,slug,attempt){
+async function reserveOffer(db,uid,slug,attempt,conflict={}){
   if(!isOffer(slug))return true;
   const ref=db.ref('zamnFirstCheckoutV1/'+uid);
   const now=Date.now();
@@ -105,7 +105,14 @@ async function reserveOffer(db,uid,slug,attempt){
     if(old && old.until>now)return old.attempt===attempt && old.slug===slug ? old : undefined;
     return {attempt,slug,until:now+30*60*1000};
   });
-  return result.committed;
+  if(result.committed)return true;
+  const hold=result.snapshot?.val();
+  const retry=require('./offer-retry');
+  // Replace only the exact terminal attempt checked above, without a gap
+  // during which a concurrent tab could claim the offer.
+  if(hold && await retry.refresh(db,uid,slug,hold,undefined,attempt))return true;
+  Object.assign(conflict,retry.pending(hold));
+  return false;
 }
 async function releaseOffer(db,uid,attempt){
   await db.ref('zamnFirstCheckoutV1/'+uid).transaction(old=>!old?.usedAt&&old?.attempt===attempt?null:undefined);

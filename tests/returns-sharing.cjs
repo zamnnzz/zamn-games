@@ -12,6 +12,8 @@ const read=f=>fs.readFileSync(f,'utf8');
  for(const provider of ['tabby','tamara'])for(const gift of [false,true])for(const test of ['wrong','currency','ref','expired','cancel','pending','capture','retry']){
   const id=crypto.randomUUID(),remote=crypto.randomUUID(),db=mock();
   const order={...item,account:'buyer',product:item.slug,state:'ready',createdAt:1,remote,paymentId:remote,gift};
+  // Real create endpoints reserve the offer before redirecting to the provider.
+  assert(await cart.reserveOffer(db,'buyer',item.slug,provider+':'+id));
   const tamara=provider==='tamara';
   const file=read(tamara?'api/_lib/zamn-tamara.mjs':'api/zamn-tabby.mjs');
   const ref=test==='ref'?'other':id,amount=test==='wrong'?'0.01':'27.98',currency=test==='currency'?'USD':'SAR';
