@@ -85,7 +85,7 @@ async function cartStatus(db,uid,{storefront=false}={}){
     firstPurchase(db,uid),
     storefront ? null : require('./customer-bank-orders').customerBankOrders(db,uid)
   ]);
-  if(storefront)return {owned:profile.games,firstPurchase:eligible};
+  if(storefront)return {owned:profile.games,firstPurchase:eligible,...(profile.storeAvailable===false?{storeAvailable:false}:{})};
   const pending=new Set(),pendingGifts=new Set();
   for(const order of Object.values(records)){
     if(order?.uid!==uid || order.status!=='pending' || !Array.isArray(order.games))continue;

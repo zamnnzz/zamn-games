@@ -536,7 +536,7 @@ window.addEventListener("pageshow",syncRouteIcon);
 if(!document.querySelector('script[src^="/checkout/cart.js"]') && document.getElementById('gameBuyBtn')){
   const style=document.createElement('link');
   style.rel='stylesheet';
-  style.href='/checkout/cart.css?v=41';
+  style.href='/checkout/cart.css?v=42';
   document.head.append(style);
-  import('/checkout/cart.js?v=37');
+  window.zamnStoreReady=import('/checkout/cart.js?v=38').then(()=>window.zamnStoreOwnership,()=>null);
 }

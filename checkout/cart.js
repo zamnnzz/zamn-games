@@ -408,7 +408,7 @@
       if(bar.hidden)return;
       const slug=window.ZAMN_CURRENT_GAME.slug;
       if(!owned(slug)&&selected.has(slug))trigger.click();
-      else add.click();
+      else addProduct(extra);
     };
     // Extend below the viewport so jumping past the panel also updates the bar.
     new IntersectionObserver(([entry])=>{
@@ -436,6 +436,12 @@
     (dialog.open?dialog:document.body).append(notice);
     notice.hidden=false;
     renderNotice();
+    if(!dialog.open && innerWidth>=791){
+      const box=trigger.getBoundingClientRect();
+      const left=Math.max(16,Math.min(innerWidth-notice.offsetWidth-16,box.left+box.width/2-notice.offsetWidth/2));
+      notice.style.setProperty('--notice-left',left+'px');
+      notice.style.setProperty('--notice-top',(box.bottom>0&&box.bottom<innerHeight/2?box.bottom+14:20)+'px');
+    }
     noticeTimer=setTimeout(hideNotice,3000);
   }
   function renderNotice(){
@@ -485,28 +491,65 @@
     }
     notes.hidden=!pending.length;
   }
-  function loadAccount(full=false){
+  // Display data only. Checkout and play still validate with the server.
+  let snapshot;
+  const accountKey=()=>{try{return localStorage.getItem('baynanaEmailAccount')||''}catch{return null}};
+  function currentSnapshot(){
+    if(!snapshot||snapshot.key!==accountKey()||Date.now()>=snapshot.until)return null;
+    return snapshot;
+  }
+  window.zamnStoreOwnership={
+    current:currentSnapshot,
+    async refreshSoon(){
+      if(accountLoading||dialog.open)return;
+      if(await loadAccount(false,true))window.dispatchEvent(new Event('zamn-ownership-updated'));
+    },
+    async read(){
+      const cached=currentSnapshot();
+      if(cached)return cached;
+      if(!await loadAccount())return null;
+      return currentSnapshot();
+    },
+    invalidate(){
+      snapshot=null;
+      ++accountRequest;
+      accountLoading=null;
+      cartAccount=null;
+      accountReady=false;
+      if(dialog.open)open();else loadAccount();
+    }
+  };
+  function loadAccount(full=false,background=false){
     // A full request may satisfy the storefront, never the reverse.
     if(accountLoading&&(!full||accountLoading.full))return accountLoading.promise;
     const request={full};
-    request.promise=checkAccount(full).finally(()=>{
+    request.promise=checkAccount(full,background).finally(()=>{
       if(accountLoading===request)accountLoading=null;
     });
     accountLoading=request;
     return request.promise;
   }
-  async function checkAccount(full){
+  async function checkAccount(full,background){
     const id=++accountRequest;
-    hideNotice();
-    accountReady=false;
-    count();
+    const keyAtStart=accountKey();
+    if(!background){
+      hideNotice();
+      accountReady=false;
+      count();
+    }
     try{
       const res=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({action:'cart-status',scope:full?'cart':'storefront'}),cache:'no-store',signal:AbortSignal.timeout(7000)});
       if(!res.ok && res.status!==401)throw Error();
       const data=res.ok?await res.json():null;
       if(id!==accountRequest)return false;
+      if(keyAtStart!==accountKey()){
+        window.zamnStoreOwnership.invalidate();
+        return false;
+      }
       cartAccount=data;
+      snapshot=keyAtStart!==null && !full && (!data||Array.isArray(data.owned))?
+        {key:keyAtStart,until:Date.now()+30000,games:data?.owned||[],guest:!data,storeAvailable:data?.storeAvailable!==false}:null;
       accountReady=true;
       let changed=false;
       for(const slug of selected)if(owned(slug)){selected.delete(slug);changed=true}
@@ -520,7 +563,7 @@
       setEligibility(data?.firstPurchase!==false);
       return true;
     }catch{
-      if(id===accountRequest){
+      if(!background&&id===accountRequest){
         if(newButton){newButton.disabled=false;newButton.textContent='إعادة التحقق'}
         add.disabled=false;
         add.querySelector('span').textContent='إعادة التحقق';
@@ -567,7 +610,8 @@
         next.focus({preventScroll:true});
         if(next.getBoundingClientRect().top<0)next.scrollIntoView({block:'nearest'});
       }
-      if(chosen)hideNotice();else notifyAdded(selected.size-1);
+      if(chosen)hideNotice();
+      else {notifyAdded(selected.size-1);fly(game,button)}
     };
     return row;
   }
@@ -768,6 +812,7 @@
     else if(dialog.open)dialog.close();
   });
   window.addEventListener('storage',event=>{
+    if(event.key==='baynanaEmailAccount'||event.key===null)window.zamnStoreOwnership.invalidate();
     if(event.key!==key && event.key!==null)return;
     hideNotice();
     ++version;
@@ -793,13 +838,15 @@
     const from=rect && rect.width && rect.top+rect.height/2<innerHeight && rect.top>0
       ?rect:source.getBoundingClientRect();
     const to=trigger.getBoundingClientRect();
-    if(!to.width)return;
+    const inDialog=dialog.open&&dialog.contains(source);
+    const target=inDialog?el('.cart-title b').getBoundingClientRect():to;
     const tile=document.createElement('img');
     tile.alt='';
     tile.src=cover?.currentSrc||game.squareImage||game.image;
     tile.className='cart-flight';
     const x=from.left+from.width/2-30,y=from.top+from.height/2-30;
-    const endX=to.left+to.width/2-30,endY=to.top+to.height/2-30;
+    const endX=Math.max(0,Math.min(innerWidth-60,target.width?target.left+target.width/2-30:innerWidth/2-30));
+    const endY=Math.max(2,Math.min(innerHeight-60,target.top+target.height/2-30));
     const bend=(x<innerWidth/2?1:-1)*Math.min(96,innerWidth*.16);
     const lift=Math.min(105,Math.max(18,(y-endY)*.4));
     const frames=Array.from({length:41},(_,i)=>{
@@ -809,12 +856,12 @@
       return {transform:'translate3d('+left+'px,'+top+'px,0) scale('+scale+') rotate('+(-6*arc)+'deg)',
         opacity:Math.min(1,t*12,(1-t)*10)};
     });
-    document.body.append(tile);
+    (inDialog?dialog:document.body).append(tile);
     const motion=tile.animate(frames,{duration:1180,delay,fill:'both',easing:'cubic-bezier(.32,.06,.26,1)'});
     motion.oncancel=()=>tile.remove();
     motion.onfinish=()=>{
       tile.remove();
-      if(last)trigger.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:360,easing:'ease-out'});
+      if(last&&!inDialog)trigger.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:360,easing:'ease-out'});
     };
   }
   if(newButton)newButton.onclick=async()=>{
@@ -842,7 +889,8 @@
     notifyAdded(selected.size-pending.length);
     pending.forEach((game,i)=>fly(game,newButton,i*210,i===pending.length-1));
   };
-  add.onclick=async()=>{
+  add.onclick=()=>addProduct(add);
+  async function addProduct(source){
     const game=window.ZAMN_CURRENT_GAME;
     if(!game||add.dataset.waiting)return;
     if(!accountReady){
@@ -864,15 +912,16 @@
     save();
     if(dialog.open)return open();
     notifyAdded(selected.size-1);
-    fly(game);
+    fly(game,source);
   };
   window.addEventListener('zamn-page-view',count);
   window.addEventListener('pageshow',event=>{
     if(!event.persisted)return;
+    snapshot=null;
     restore();
     if(dialog.open)open();else loadAccount();
   });
-  window.addEventListener('zamn-admin-games-changed',()=>dialog.open?open():loadAccount());
+  window.addEventListener('zamn-admin-games-changed',()=>window.zamnStoreOwnership.invalidate());
   restore();
   if(typeof IntersectionObserver!=="undefined")setupProductActions();
   watchWeekly();

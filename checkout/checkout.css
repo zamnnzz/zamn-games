@@ -275,3 +275,24 @@ body .payment>.zamn-payment-redirect:not([hidden]),body #status.loading-order{
 .basket .bundle-summary .checkout-games li{padding-block:5px}
 .basket .bundle-summary .checkout-games img{width:36px;height:36px}
 .basket #payment-methods .purchase-note:not([hidden]){margin-block:12px 0;line-height:1.65}
+
+/* Give the checkout more room on wide displays without enlarging mobile controls. */
+@media(min-width:1280px){
+ main.basket:has(#payment-methods){width:min(90vw,1480px);column-gap:clamp(24px,2vw,36px)}
+}
+@media(min-width:1440px) and (min-height:760px){
+ main.basket:has(#payment-methods){font-size:clamp(17px,1.12vw,19px)}
+ main.basket:has(#payment-methods) :is(.summary,.payment){padding:clamp(22px,1.6vw,30px)}
+ .basket #product-name,.basket .zamn-payment-choices legend{font-size:clamp(21px,1.4vw,24px)}
+ .basket .checkout-games bdi,.basket .back{font-size:17px}
+ .basket .checkout-games img{width:54px;height:54px}
+ .basket #payment-methods .zamn-payment-option{min-height:64px;font-size:18px}
+ .basket #continue-payment{min-height:58px;font-size:20px}
+}
+
+@media(min-width:2100px) and (min-height:1100px){
+ main.basket:has(#payment-methods){zoom:1.2}
+}
+@media(min-width:3000px) and (min-height:1500px){
+ main.basket:has(#payment-methods){zoom:1.55}
+}

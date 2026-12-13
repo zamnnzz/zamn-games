@@ -25,7 +25,7 @@ const db={ref(path){
  assert.deepEqual(await cart.cartStatus(db,'me'),{firstPurchase:true,owned:['photos-1'],pending:['zoom'],pendingGifts:['guess-link']});
  const reads=[];
  const storefrontDb={ref(path){reads.push(path);return db.ref(path)}};
- assert.deepEqual(await cart.cartStatus(storefrontDb,'me',{storefront:true}),{firstPurchase:true,owned:['photos-1']});
+ assert.deepEqual(await cart.cartStatus(storefrontDb,'me',{storefront:true}),{firstPurchase:true,storeAvailable:false,owned:['photos-1']});
  assert(!reads.includes('zamnBankV1/orders'));
  assert(reads.includes('zamnFirstCheckoutV1/me/usedAt'));
  direct[CODES['photos-1']]={revoked:true,orders:[]};
