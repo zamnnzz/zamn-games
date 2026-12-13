@@ -51,7 +51,7 @@ module.exports=async function(req,res){
   }
   if(action==='cart-status'){
    const cart=require('./_lib/cart');
-   const data=await cart.cartStatus(db,emailId);
+   const data=await cart.cartStatus(db,emailId,{storefront:body.scope==='storefront'&&!body.product});
    if(body.product){
     const {checkoutProduct}=await import('./_lib/zamn-checkout.mjs');
     const item=checkoutProduct(body.product);

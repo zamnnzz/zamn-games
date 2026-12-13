@@ -114,7 +114,12 @@ export function paymentChoices() {
 }
 
 const namesFor=ids=>ids.map(slug=>window.ZAMN_GAMES?.find(game=>game.slug===slug)?.name||slug).join('، ');
-export function checkPurchases(choices,product,signal){
+function purchaseStatus(product){
+  return fetch('/api/game-access',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'cart-status',product}),signal:AbortSignal.timeout(6000)})
+    .then(res=>res.ok?res.json():null).catch(()=>null);
+}
+export function checkPurchases(choices,product,signal,request=purchaseStatus(product)){
   const gift=choices.querySelector('[data-gift]');
   const note=document.createElement('div');
   note.className='purchase-note';
@@ -143,9 +148,7 @@ export function checkPurchases(choices,product,signal){
   note.hidden=true;
   gift.onchange=render;
   gift.disabled=false;
-  const ready=fetch('/api/game-access',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action:'cart-status',product}),signal:AbortSignal.timeout(6000)})
-    .then(res=>res.ok?res.json():null).catch(()=>null).then(value=>{
+  const ready=request.then(value=>{
       if(!signal?.aborted){data=value;gift.disabled=!!(gift.checked && value?.owned?.length);render()}
     });
   return async ()=>{
@@ -427,3 +430,5 @@ export async function showBankTransfer(item,gift,mount) {
 export function showOrderReview(url) {
   if(url.origin===location.origin && url.pathname==='/checkout/')location.assign(url.href);
 }
+
+export { purchaseStatus };

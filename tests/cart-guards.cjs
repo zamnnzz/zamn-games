@@ -23,6 +23,11 @@ const db={ref(path){
  assert.equal(await cart.alreadyOwned(db,'me','photos-1',['photos-1'],false),true);
  assert.equal(await cart.alreadyOwned(db,'me','zoom',['zoom'],false),false);
  assert.deepEqual(await cart.cartStatus(db,'me'),{firstPurchase:true,owned:['photos-1'],pending:['zoom'],pendingGifts:['guess-link']});
+ const reads=[];
+ const storefrontDb={ref(path){reads.push(path);return db.ref(path)}};
+ assert.deepEqual(await cart.cartStatus(storefrontDb,'me',{storefront:true}),{firstPurchase:true,owned:['photos-1']});
+ assert(!reads.includes('zamnBankV1/orders'));
+ assert(reads.includes('zamnFirstCheckoutV1/me/usedAt'));
  direct[CODES['photos-1']]={revoked:true,orders:[]};
  assert.equal(await cart.alreadyOwned(db,'me',q.slug,q.games,false),false);
  for(prior of ['Tabby','Stream','Tamara','Bank']){

@@ -47,7 +47,7 @@
 <link href="/manifest.webmanifest?v=193-smaller-icon" rel="manifest"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <link href="/images/site/zamn-touch-180.png" rel="apple-touch-icon" sizes="180x180"/>
-<meta content="العاب زامن" name="author"/><link href="https://zamn.games/" hreflang="ar" rel="alternate"/><link href="https://zamn.games/" hreflang="x-default" rel="alternate"/><template id="productPageStyle"><link rel="stylesheet" href="/css/product-design.css?v=20261203-guide-features"></template><link rel="stylesheet" href="/css/news.css?v=20261106-subtle-news"><link rel="stylesheet" href="/css/support.css?v=20261102-desktop-right">
+<meta content="العاب زامن" name="author"/><link href="https://zamn.games/" hreflang="ar" rel="alternate"/><link href="https://zamn.games/" hreflang="x-default" rel="alternate"/><template id="productPageStyle"><link rel="stylesheet" href="/css/product-design.css?v=20261203-guide-features"></template><link rel="stylesheet" href="/css/news.css?v=20261106-subtle-news">
 <link rel="stylesheet" href="/css/icons.css?v=20261101-vector">
 <link rel="stylesheet" href="/css/bundles-e8b2c501673c.css?v=bundle-game-covers">
 <meta property="og:image:width" content="1200">
@@ -91,15 +91,20 @@
 <link rel="stylesheet" href="/css/section-context.css?v=193-performance"><script defer src="/js/section-context.js?v=193-account-typing"></script><link rel="stylesheet" href="/css/baynana-promo.css?v=193-performance">
 <link rel="stylesheet" href="/css/zamn-welcome.css?v=taller-pocket-cards">
 <link rel="stylesheet" href="/checkout/offers.css?v=3">
-<script defer src="/js/store-coupons.js?v=2"></script>
+<script defer src="/js/store-coupons.js?v=3"></script>
+<noscript><style>#homeMain #games-list .game-card .game-image-box img.game-image[data-cover]{display:none!important}</style></noscript>
 </head>
 <body data-admin-on-demand>
 <style>
+html.zi-start,html.zi-start body{
+ overflow:hidden!important;overscroll-behavior:none;overflow-anchor:none;scroll-behavior:auto!important
+}
+html.zi-start{scrollbar-gutter:stable}
 #zamn-intro{
  --size:clamp(84px,min(30vw,23vh),190px);
  position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;overflow:hidden;
  background:radial-gradient(ellipse at 50% 44%,#9051ec,#5823ac 54%,#28104f);
- animation:zi-out 2.5s both;isolation:isolate;touch-action:manipulation
+ animation:zi-out 2.5s both;isolation:isolate;touch-action:none
 }
 #zamn-intro::before,#zamn-intro::after{content:"";position:absolute;inset:0;pointer-events:none}
 #zamn-intro::before{background:radial-gradient(#ffffff38 1.4px,transparent 1.6px) 0 0/21px 21px;mask-image:radial-gradient(ellipse,#0000 32%,#000 100%)}
@@ -138,12 +143,12 @@
   <button class="zi-skip" type="button" aria-label="تخطّي المقدمة">تخطّي<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5m7-10-5 5 5 5"/></svg></button>
   <div class="zi-scene" aria-hidden="true">
    <div class="zi-orbit">
-    <img class="zi-cover" alt="" src="/images/square/horof-bell-v2.webp" style="--x:-0.58em;--y:-0.89em;--from-x:-39vw;--from-y:-76vh;--r:-15deg;--lag:0ms">
-    <img class="zi-cover" alt="" src="/images/square/mn-ana-v2.webp" style="--x:0.58em;--y:-0.89em;--from-x:39vw;--from-y:-76vh;--r:9deg;--lag:21ms">
-    <img class="zi-cover" alt="" src="/images/square/million.webp" style="--x:1.13em;--y:0em;--from-x:77vw;--from-y:0vh;--r:11deg;--lag:42ms">
-    <img class="zi-cover" alt="" src="/images/square/aljawab-almajhool.webp" style="--x:0.58em;--y:0.89em;--from-x:39vw;--from-y:76vh;--r:-10deg;--lag:63ms">
-    <img class="zi-cover" alt="" src="/images/square/fawazeer.webp" style="--x:-0.58em;--y:0.89em;--from-x:-39vw;--from-y:76vh;--r:9deg;--lag:84ms">
-    <img class="zi-cover" alt="" src="/images/square/guess-person.webp" style="--x:-1.13em;--y:0em;--from-x:-77vw;--from-y:0vh;--r:-15deg;--lag:105ms">
+    <img class="zi-cover" alt="" src="/images/square/horof-bell-v2.webp" srcset="/images/bundles/games/horof-bell-96.webp 96w, /images/square/horof-bell-v2.webp 512w" sizes="clamp(44px, min(15.6vw, 12vh), 99px)" decoding="async" style="--x:-0.58em;--y:-0.89em;--from-x:-39vw;--from-y:-76vh;--r:-15deg;--lag:0ms">
+    <img class="zi-cover" alt="" src="/images/square/mn-ana-v2.webp" srcset="/images/bundles/games/mn-ana-96.webp 96w, /images/square/mn-ana-v2.webp 512w" sizes="clamp(44px, min(15.6vw, 12vh), 99px)" decoding="async" style="--x:0.58em;--y:-0.89em;--from-x:39vw;--from-y:-76vh;--r:9deg;--lag:21ms">
+    <img class="zi-cover" alt="" src="/images/square/million.webp" srcset="/images/bundles/games/million-96.webp 96w, /images/square/million.webp 512w" sizes="clamp(44px, min(15.6vw, 12vh), 99px)" decoding="async" style="--x:1.13em;--y:0em;--from-x:77vw;--from-y:0vh;--r:11deg;--lag:42ms">
+    <img class="zi-cover" alt="" src="/images/square/aljawab-almajhool.webp" srcset="/images/bundles/games/aljawab-almajhool-96.webp 96w, /images/square/aljawab-almajhool.webp 512w" sizes="clamp(44px, min(15.6vw, 12vh), 99px)" decoding="async" style="--x:0.58em;--y:0.89em;--from-x:39vw;--from-y:76vh;--r:-10deg;--lag:63ms">
+    <img class="zi-cover" alt="" src="/images/square/fawazeer.webp" srcset="/images/bundles/games/fawazeer-96.webp 96w, /images/square/fawazeer.webp 512w" sizes="clamp(44px, min(15.6vw, 12vh), 99px)" decoding="async" style="--x:-0.58em;--y:0.89em;--from-x:-39vw;--from-y:76vh;--r:9deg;--lag:84ms">
+    <img class="zi-cover" alt="" src="/images/square/guess-person.webp" srcset="/images/bundles/games/guess-person-96.webp 96w, /images/square/guess-person.webp 512w" sizes="clamp(44px, min(15.6vw, 12vh), 99px)" decoding="async" style="--x:-1.13em;--y:0em;--from-x:-77vw;--from-y:0vh;--r:-15deg;--lag:105ms">
    </div>
    <i class="zi-spark" style="left:-24%;top:33%"></i><i class="zi-spark" style="right:-21%;top:9%"></i>
    <span class="zi-logo"><img src="/images/site/zamn-pwa-512.png" alt="" width="512" height="512" fetchpriority="high"></span>
@@ -171,7 +176,19 @@
  }
  const intro=document.getElementById('zi-template').content.firstElementChild.cloneNode(true);
  const skipKey=e=>{if(e.key==='Escape')finish()};
- const finish=()=>{intro.remove();window.removeEventListener('keydown',skipKey);window.removeEventListener('pagehide',finish)};
+ const root=document.documentElement;
+ const startAtTop=()=>{
+   if(location.pathname==='/'&&!location.hash)window.scrollTo({top:0,left:0,behavior:'instant'});
+ };
+ const finish=()=>{
+   if(!intro.isConnected)return;
+   clearTimeout(fallback);
+   intro.remove();
+   root.classList.remove('zi-start');
+   startAtTop();
+   window.removeEventListener('keydown',skipKey);
+   window.removeEventListener('pagehide',finish);
+ };
  intro.addEventListener('click',finish);
  window.addEventListener('keydown',skipKey);
  window.addEventListener('pagehide',finish);
@@ -179,8 +196,10 @@
  for(const image of intro.querySelectorAll('.zi-cover')){
    image.onerror=()=>image.remove();
  }
+ root.classList.add('zi-start');
+ startAtTop();
  document.body.append(intro);
- setTimeout(finish,2600);
+ const fallback=setTimeout(finish,2600);
 })();
 </script>
 
@@ -241,9 +260,13 @@
 </div>
 <section aria-labelledby="games-heading" class="game-category games-all-category">
 <div class="games-row games-new-row" aria-label="ألعاب زامن"><div class="new-games-offer">
-  <div class="new-games-title"><h3>اختاروا ٣ ألعاب</h3><span id="newGamesDeal" hidden>خذ ٣ بسعر ثنتين</span></div>
+  <div class="new-games-title"><h3>اختاروا ٣ ألعاب</h3><span id="newGamesDeal" hidden>خذ ٣ بسعر ثنتين</span>
+    <div id="weekPrice" hidden aria-live="polite" aria-atomic="true">
+      <s></s><strong></strong><small></small>
+    </div>
+  </div>
   <button type="button" id="addNewGames" disabled aria-live="polite">أضف للسلة</button>
-</div><a class="game-card empty-card zoom-game-card" data-game-slug="zoom" aria-label="لعبة زوم" href="/zoom"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="لعبة زوم" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/zoom-fitted-360.webp" srcset="/images/cards/zoom-fitted-360.webp 360w, /images/cards/zoom-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">لعبة زوم</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>تكبير تدريجي</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>تخمين الصور</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a class="game-card empty-card" aria-label="من سيربح المليون" data-game-slug="million" href="/million"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="من سيربح المليون" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/million-fitted-360.webp" srcset="/images/cards/million-fitted-360.webp 360w, /images/cards/million-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">من سيربح المليون</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>٢٠٠ سؤال</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>شاشة للمقدّم</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a aria-label="خمن الشخصية" class="game-card empty-card" data-game-slug="guess-person" href="/guess-person"><div class="game-image-box"><span class="game-new-badge">جديد</span><img alt="خمن الشخصية من العين والفم والصوت" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-person-fitted-360.webp" srcset="/images/cards/guess-person-fitted-360.webp 360w, /images/cards/guess-person-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">خمن الشخصية</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>١٣٠ تحديًا</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>مع مقدم أو بدونه</span></span></div><div class="game-btn">العب الآن</div></div></a></div>
+</div><a class="game-card empty-card zoom-game-card" data-game-slug="zoom" aria-label="لعبة زوم" href="/zoom"><div class="game-image-box"><span class="game-new-badge">جديد</span><img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="لعبة زوم" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/zoom-fitted-360.webp" data-cover-set="/images/cards/zoom-fitted-360.webp 360w, /images/cards/zoom-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="لعبة زوم" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/zoom-fitted-360.webp" srcset="/images/cards/zoom-fitted-360.webp 360w, /images/cards/zoom-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript></div><div class="game-content"><h3 class="game-title">لعبة زوم</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>تكبير تدريجي</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>تخمين الصور</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a class="game-card empty-card" aria-label="من سيربح المليون" data-game-slug="million" href="/million"><div class="game-image-box"><span class="game-new-badge">جديد</span><img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="من سيربح المليون" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/million-fitted-360.webp" data-cover-set="/images/cards/million-fitted-360.webp 360w, /images/cards/million-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="من سيربح المليون" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/million-fitted-360.webp" srcset="/images/cards/million-fitted-360.webp 360w, /images/cards/million-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript></div><div class="game-content"><h3 class="game-title">من سيربح المليون</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>٢٠٠ سؤال</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>شاشة للمقدّم</span></span></div><div class="game-btn">عرض اللعبة</div></div></a><a aria-label="خمن الشخصية" class="game-card empty-card" data-game-slug="guess-person" href="/guess-person"><div class="game-image-box"><span class="game-new-badge">جديد</span><img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="خمن الشخصية من العين والفم والصوت" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/guess-person-fitted-360.webp" data-cover-set="/images/cards/guess-person-fitted-360.webp 360w, /images/cards/guess-person-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="خمن الشخصية من العين والفم والصوت" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-person-fitted-360.webp" srcset="/images/cards/guess-person-fitted-360.webp 360w, /images/cards/guess-person-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript></div><div class="game-content"><h3 class="game-title">خمن الشخصية</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-spark" aria-hidden="true"></span><span>١٣٠ تحديًا</span></span><span class="game-tag"><span class="z-icon z-icon-screen" aria-hidden="true"></span><span>مع مقدم أو بدونه</span></span></div><div class="game-btn">العب الآن</div></div></a></div>
 <div class="games-row games-row-4">
 
 
@@ -257,7 +280,7 @@
 
 <a aria-label="لعبة حروف" class="game-card empty-card" data-game-slug="horof-bell" href="/hrof">
 <div class="game-image-box">
-<img alt="لعبة حروف" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/horof-bell-fitted-360.webp" srcset="/images/cards/horof-bell-fitted-360.webp 360w, /images/cards/horof-bell-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="لعبة حروف" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/horof-bell-fitted-360.webp" data-cover-set="/images/cards/horof-bell-fitted-360.webp 360w, /images/cards/horof-bell-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="لعبة حروف" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/horof-bell-fitted-360.webp" srcset="/images/cards/horof-bell-fitted-360.webp 360w, /images/cards/horof-bell-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript>
 <span class="game-rating"><span class="z-icon z-icon-star" aria-hidden="true"></span> 5</span>
 </div>
 <div class="game-content">
@@ -268,7 +291,7 @@
 </div>
 </a><a aria-label="تحدي الصور" class="game-card empty-card" data-game-slug="photos-1" href="/thdi">
 <div class="game-image-box">
-<img alt="تحدي الصور" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/photos-1-fitted-360.webp" srcset="/images/cards/photos-1-fitted-360.webp 360w, /images/cards/photos-1-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="تحدي الصور" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/photos-1-fitted-360.webp" data-cover-set="/images/cards/photos-1-fitted-360.webp 360w, /images/cards/photos-1-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="تحدي الصور" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/photos-1-fitted-360.webp" srcset="/images/cards/photos-1-fitted-360.webp 360w, /images/cards/photos-1-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript>
 <span class="game-rating"><span class="z-icon z-icon-star" aria-hidden="true"></span> 4.7</span>
 </div>
 <div class="game-content">
@@ -278,9 +301,9 @@
 <div class="game-btn">عرض اللعبة</div>
 </div>
 </a>
-<a aria-label="لعبة الجواب المجهول" class="game-card empty-card" data-game-slug="aljawab-almajhool" href="/aljawab"><div class="game-image-box"><img alt="لعبة الجواب المجهول" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/aljawab-almajhool-fitted-360.webp" srcset="/images/cards/aljawab-almajhool-fitted-360.webp 360w, /images/cards/aljawab-almajhool-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></div><div class="game-content"><h3 class="game-title">لعبة الجواب المجهول</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>خداع وتخمين</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>لكل قروب</span></span></div><div class="game-btn">العب الآن</div></div></a><a aria-label="خمن الرابط" class="game-card empty-card" data-game-slug="guess-link" href="/link">
+<a aria-label="لعبة الجواب المجهول" class="game-card empty-card" data-game-slug="aljawab-almajhool" href="/aljawab"><div class="game-image-box"><img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="لعبة الجواب المجهول" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/aljawab-almajhool-fitted-360.webp" data-cover-set="/images/cards/aljawab-almajhool-fitted-360.webp 360w, /images/cards/aljawab-almajhool-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="لعبة الجواب المجهول" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/aljawab-almajhool-fitted-360.webp" srcset="/images/cards/aljawab-almajhool-fitted-360.webp 360w, /images/cards/aljawab-almajhool-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript></div><div class="game-content"><h3 class="game-title">لعبة الجواب المجهول</h3><div class="game-tags"><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>خداع وتخمين</span></span><span class="game-tag"><span class="z-icon z-icon-card" aria-hidden="true"></span><span>لكل قروب</span></span></div><div class="game-btn">العب الآن</div></div></a><a aria-label="خمن الرابط" class="game-card empty-card" data-game-slug="guess-link" href="/link">
 <div class="game-image-box">
-<img alt="خمن الرابط" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-link-fitted-360.webp" srcset="/images/cards/guess-link-fitted-360.webp 360w, /images/cards/guess-link-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="خمن الرابط" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/guess-link-fitted-360.webp" data-cover-set="/images/cards/guess-link-fitted-360.webp 360w, /images/cards/guess-link-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="خمن الرابط" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/guess-link-fitted-360.webp" srcset="/images/cards/guess-link-fitted-360.webp 360w, /images/cards/guess-link-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript>
 <span class="game-rating"><span class="z-icon z-icon-star" aria-hidden="true"></span> 4.9</span>
 </div>
 <div class="game-content">
@@ -291,7 +314,7 @@
 </div>
 </a><a aria-label="فاميلي فيود" class="game-card empty-card" data-game-slug="family-feud" href="/family">
 <div class="game-image-box">
-<img alt="فاميلي فيود" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/family-feud-fitted-360.webp" srcset="/images/cards/family-feud-fitted-360.webp 360w, /images/cards/family-feud-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="فاميلي فيود" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/family-feud-fitted-360.webp" data-cover-set="/images/cards/family-feud-fitted-360.webp 360w, /images/cards/family-feud-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="فاميلي فيود" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/family-feud-fitted-360.webp" srcset="/images/cards/family-feud-fitted-360.webp 360w, /images/cards/family-feud-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript>
 <span class="game-rating"><span class="z-icon z-icon-star" aria-hidden="true"></span> 5.0</span>
 </div>
 <div class="game-content">
@@ -302,7 +325,7 @@
 </div>
 </a><a aria-label="فوازير" class="game-card empty-card" data-game-slug="fawazeer" href="/fwzr">
 <div class="game-image-box">
-<img alt="فوازير" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/fawazeer-fitted-360.webp" srcset="/images/cards/fawazeer-fitted-360.webp 360w, /images/cards/fawazeer-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="فوازير" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/fawazeer-fitted-360.webp" data-cover-set="/images/cards/fawazeer-fitted-360.webp 360w, /images/cards/fawazeer-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="فوازير" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/fawazeer-fitted-360.webp" srcset="/images/cards/fawazeer-fitted-360.webp 360w, /images/cards/fawazeer-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript>
 <span class="game-rating"><span class="z-icon z-icon-star" aria-hidden="true"></span> 4.7</span>
 </div>
 <div class="game-content">
@@ -313,7 +336,7 @@
 </div>
 </a><a aria-label="مين الأطرش في الزفة" class="game-card empty-card" data-game-slug="alatrash" href="/atrsh">
 <div class="game-image-box">
-<img alt="مين الأطرش في الزفة" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/alatrash-fitted-360.webp" srcset="/images/cards/alatrash-fitted-360.webp 360w, /images/cards/alatrash-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="مين الأطرش في الزفة" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/alatrash-fitted-360.webp" data-cover-set="/images/cards/alatrash-fitted-360.webp 360w, /images/cards/alatrash-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="مين الأطرش في الزفة" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/alatrash-fitted-360.webp" srcset="/images/cards/alatrash-fitted-360.webp 360w, /images/cards/alatrash-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript>
 <span class="game-rating"><span class="z-icon z-icon-star" aria-hidden="true"></span> 5.0</span>
 </div>
 <div class="game-content">
@@ -325,7 +348,7 @@
 </a><a aria-label="لعبة من أنا؟" class="game-card empty-card" data-game-slug="mn-ana" href="/mnana">
 <div class="game-image-box">
 
-<img alt="لعبة من أنا؟" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/mn-ana-cover-v2.webp" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="لعبة من أنا؟" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/mn-ana-cover-v2.webp" width="600"/><noscript><img alt="لعبة من أنا؟" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/mn-ana-cover-v2.webp" width="600"/></noscript>
 </div>
 <div class="game-content">
 <h3 class="game-title">لعبة من أنا؟</h3>
@@ -335,7 +358,7 @@
 </a><a aria-label="لعبة توب تن" class="game-card empty-card" data-game-slug="top-ten" href="/top10">
 <div class="game-image-box">
 
-<img alt="لعبة توب تن - أسئلة وتحديات جماعية" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/top-ten-fitted-360.webp" srcset="/images/cards/top-ten-fitted-360.webp 360w, /images/cards/top-ten-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/>
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="لعبة توب تن - أسئلة وتحديات جماعية" class="game-image game-card-image" decoding="async" height="420" loading="lazy" data-cover="/images/cards/top-ten-fitted-360.webp" data-cover-set="/images/cards/top-ten-fitted-360.webp 360w, /images/cards/top-ten-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/><noscript><img alt="لعبة توب تن - أسئلة وتحديات جماعية" class="game-image game-card-image" decoding="async" height="420" loading="lazy" src="/images/cards/top-ten-fitted-360.webp" srcset="/images/cards/top-ten-fitted-360.webp 360w, /images/cards/top-ten-fitted-576.webp 576w" sizes="(max-width: 600px) 44vw, (max-width: 900px) 31vw, 300px" width="600"/></noscript>
 </div>
 <div class="game-content">
 <h3 class="game-title">لعبة توب تن</h3>
@@ -346,6 +369,38 @@
 </a></div>
 </section>
 </section>
+<script>
+(() => {
+  // Save the initial connection for the hero and weekly picks. Reserve the
+  // original aspect ratio and allow a full row of lead time while scrolling.
+  const covers=document.querySelectorAll('#games-list img[data-cover]');
+  const load=img=>{
+    if(!img.dataset.cover)return;
+    if(img.dataset.coverSet)img.srcset=img.dataset.coverSet;
+    img.src=img.dataset.cover;
+    delete img.dataset.coverSet;
+    delete img.dataset.cover;
+  };
+  if(!('IntersectionObserver' in window)){
+    covers.forEach(load);
+    return;
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      load(entry.target);
+      observer.unobserve(entry.target);
+    }
+  },{rootMargin:'560px 0px'});
+  covers.forEach(img=>observer.observe(img));
+  document.getElementById('browseBtn')?.addEventListener('pointerdown',()=>{
+    document.querySelectorAll('#games-list .games-row-4 img[data-cover]').forEach((img,i)=>{
+      if(i<4)load(img);
+    });
+  },{once:true});
+  window.addEventListener('beforeprint',()=>covers.forEach(load),{once:true});
+})();
+</script>
 <section class="packages-section" id="packages" aria-labelledby="bundlesTitle">
 <div class="center-heading"><span class="dark-pill">باقات زامن</span><h2 id="bundlesTitle">جمعتكم تستاهل أكثر</h2><p>تدفع مرة واحدة، وتبقى الألعاب في حسابك.</p></div>
 <div class="packages-grid zamn-bundles">
@@ -734,10 +789,23 @@
 <iframe allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen="" id="gameIframe" title="لعبة زامن"></iframe>
 </div>
 <script defer src="/js/games.js?v=20261206-mn-access"></script>
-<link rel="stylesheet" href="/checkout/cart.css?v=31">
-<script defer src="/checkout/cart.js?v=25"></script>
-<script defer src="/js/app.js?v=pay-35"></script>
-<script defer src="/js/support.js?v=wa-1"></script>
+<link rel="stylesheet" href="/checkout/cart.css?v=41">
+<script defer src="/checkout/cart.js?v=37"></script>
+<script defer src="/js/app.js?v=pay-39"></script>
+<script>
+// The public store needs only the optional welcome indicator.
+(() => {
+  function loadWelcomePresence(){
+    try{
+      if(Number(localStorage.getItem('zamnWelcomeUntil'))>Date.now()){
+        import('/js/zamn-welcome-presence.js?v=1').catch(()=>{});
+      }
+    }catch{}
+  }
+  loadWelcomePresence();
+  window.addEventListener('storage',event=>{if(event.key==='zamnWelcomeUntil')loadWelcomePresence()});
+})();
+</script>
 <script defer src="/js/store-discovery.js?v=cards-no-price"></script>
 <script defer src="/js/account.js?v=20261206-mn-access"></script>
 <script>

@@ -64,6 +64,20 @@
   function sendGift(slug){
     location.assign('/checkout/?'+new URLSearchParams({product:slug,gift:'1'}));
   }
+  // Keep gifting beside the cart, with one action only for owned products.
+  const giftButton=document.createElement('button');
+  giftButton.type='button';
+  giftButton.id='giftCartGame';
+  giftButton.innerHTML=giftIcon+'إهداء';
+  giftButton.hidden=true;
+  giftButton.onclick=()=>{
+    const game=window.ZAMN_CURRENT_GAME;
+    if(game?.buyLink)sendGift(game.slug);
+  };
+  const productTools=document.createElement('div');
+  productTools.className='product-tools';
+  add.before(productTools);
+  productTools.append(add,giftButton);
   const gameNames=ids=>ids.map(id=>games.find(g=>g.slug===id)?.name||id).join('، ');
   const dialog=document.createElement('dialog');
   dialog.id='gameCart';
@@ -136,6 +150,8 @@
     if(!catalogRequest)catalogRequest=read('').then(data=>{
       if(!data.catalog)throw Error();
       catalog=data.catalog;
+      renderNotice();
+      count();
     }).finally(()=>{catalogRequest=null});
     return catalogRequest;
   }
@@ -178,7 +194,21 @@
   const allCards=[...document.querySelectorAll('#games-list .games-row > .game-card[data-game-slug]')];
   const original=allCards.slice(0,3).map(card=>card.dataset.gameSlug);
   let newGames=original.map(id=>games.find(g=>g.slug===id)).filter(Boolean);
-  function displayWeekly(slugs){
+  // Reuse existing small covers for thumbnails. Keep the full original on dense screens.
+  function setCover(image,game,smallSize){
+    const original=game.squareImage||game.image;
+    image.decoding='async';
+    if(smallSize){
+      image.sizes=smallSize;
+      image.srcset='/images/bundles/games/'+game.slug+'-96.webp 96w, '+original+' 512w';
+      image.addEventListener('error',()=>{
+        image.removeAttribute('srcset');
+        image.src=original;
+      },{once:true});
+    }
+    image.src=original;
+  }
+  function displayWeekly(slugs,initial=false){
     const ranked=slugs.length===3;
     const ids=ranked?slugs:original;
     const top=ids.map(id=>allCards.find(c=>c.dataset.gameSlug===id));
@@ -199,7 +229,7 @@
       card.className='weekly-link';
       card.dataset.gameSlug=source.dataset.gameSlug;
       const caption=source.querySelector('.game-title').cloneNode(true);
-      if(ranked)card.setAttribute('aria-label',caption.textContent.trim()+'، المركز '+['الأول','الثاني','الثالث'][i]);
+      card.dataset.title=caption.textContent.trim()+(ranked?'، المركز '+['الأول','الثاني','الثالث'][i]:'');
       card.append(caption);
       weeklyRow.append(card);
       card.dataset.place=String(i+1);
@@ -208,7 +238,11 @@
       medal.textContent=['١','٢','٣'][i];
       medal.setAttribute('aria-hidden','true');
       const cover=new Image();
-      cover.src=items[i].squareImage;
+      if(initial){
+        // Avoid downloading three large temporary covers while the ranking loads.
+        cover.src='/images/bundles/games/'+items[i].slug+'-96.webp';
+        cover.decoding='async';
+      }else setCover(cover,items[i],i===0?'(min-width:760px) 104px, clamp(74px,24vw,108px)':'clamp(66px,21.2vw,96px)');
       cover.alt='';
       cover.className='weekly-cover';
       const art=document.createElement('span');
@@ -230,7 +264,7 @@
   }
   function watchWeekly(){
     if(!weeklyRow||!ordinaryRow)return;
-    displayWeekly([]);
+    displayWeekly([],true);
     let deadline=0,timer,busy=false;
     async function refresh(){
       if(busy||document.hidden)return;
@@ -260,21 +294,63 @@
     refresh();
   }
   const missingNew=()=>newGames.filter(g=>!owned(g.slug)&&!selected.has(g.slug));
+  function estimate(ids,eligible){
+    const price=id=>catalog[id]?.halalas;
+    const base=ids.reduce((sum,id)=>sum+price(id),0);
+    const free=eligible&&ids.length>=3?ids.slice(0,3).sort((a,b)=>price(a)-price(b)).slice(0,1):[];
+    return {base,free,estimated:base-(free.length?price(free[0]):0)};
+  }
+  const weekPrice=document.getElementById('weekPrice');
+  function updateWeeklyPrice(){
+    if(!deal)return;
+    const ids=newGames.map(g=>g.slug);
+    const eligible=accountReady&&cartAccount?.firstPurchase!==false&&ids.length===3&&
+      !ids.some(owned)&&[...selected].slice(0,3).every(id=>ids.includes(id));
+    deal.hidden=!eligible;
+    if(!weekPrice)return;
+    weekPrice.hidden=!eligible||!ids.every(id=>Number.isSafeInteger(catalog?.[id]?.halalas)&&catalog[id].halalas>0);
+    if(weekPrice.hidden)return;
+    const {base,estimated}=estimate(ids,true);
+    const values=[money(base),money(estimated),'وفّرت '+money(base-estimated)];
+    values.forEach((value,i)=>{
+      if(weekPrice.children[i].textContent!==value)weekPrice.children[i].textContent=value;
+    });
+  }
+  function estimatePending(pending){
+    const ids=pending.map(g=>g.slug);
+    if(!ids.every(id=>Number.isSafeInteger(catalog?.[id]?.halalas)&&catalog[id].halalas>0))return null;
+    return estimate(ids,false).base;
+  }
   function count(){
-    if(deal)deal.hidden=!accountReady||cartAccount?.firstPurchase===false||
-      newGames.some(g=>owned(g.slug))||[...selected].slice(0,3).some(id=>!newGames.some(g=>g.slug===id));
+    updateWeeklyPrice();
     if(newButton){
-      const missing=missingNew().length;
-      newButton.disabled=!missing;
-      const label=!accountReady&&newButton.dataset.waiting?'جارٍ الإضافة…':!accountReady?'أضف للسلة':!missing?(newGames.every(g=>owned(g.slug))?'في ألعابك':'✓ في السلة'):'أضف للسلة';
-      const ranked=weeklyRow?.classList.contains('is-weekly');
-      if(ranked)for(const card of weeklyRow.querySelectorAll('[data-place]')){
-        card.classList.toggle('week-owned',!!owned(card.dataset.gameSlug));
+      const pending=missingNew();
+      const missing=pending.length;
+      const ownedCount=accountReady?newGames.filter(g=>owned(g.slug)).length:0;
+      const complete=ownedCount===3;
+      const review=ownedCount>0&&!complete&&!missing;
+      const extraPrice=ownedCount&&missing?estimatePending(pending):null;
+      newButton.classList.toggle('week-priced',!!extraPrice);
+      weeklyRow?.classList.toggle('week-complete',complete);
+      for(const card of weeklyRow?.querySelectorAll('[data-place]')||[]){
+        const mine=accountReady&&owned(card.dataset.gameSlug);
+        const inCart=ownedCount>0&&!mine&&selected.has(card.dataset.gameSlug);
+        card.classList.toggle('week-owned',!!mine);
+        card.classList.toggle('week-cart',!!inCart);
+        card.setAttribute('aria-label',card.dataset.title+(mine?'، مملوكة':inCart?'، في السلة':''));
       }
-      const action=ranked&&label==='أضف للسلة'&&accountReady?
-        ['','أضف لعبة للسلة','أضف لعبتين للسلة','أضف الثلاث للسلة'][missing]:label;
-      newButton.innerHTML=(missing?icon:'')+'<span>'+action+'</span>';
-      newButton.setAttribute('aria-label',missing?'أضف للسلة، عدد الألعاب '+missing:label);
+      newButton.hidden=complete;
+      newButton.disabled=!missing&&!review;
+      const action=!accountReady?(newButton.dataset.waiting?'جارٍ الإضافة…':'أضف للسلة'):
+        review?'عرض السلة':ownedCount?(missing===2?'أضف اللعبتين للسلة':'أضف اللعبة للسلة'):
+        ['✓ في السلة','أضف لعبة للسلة','أضف لعبتين للسلة','أضف الثلاث للسلة'][missing];
+      newButton.innerHTML=((missing||review)&&!extraPrice?icon:'')+'<span>'+action+'</span>';
+      if(extraPrice){
+        const amount=document.createElement('bdi');
+        amount.textContent=money(extraPrice);
+        newButton.append(amount);
+      }
+      newButton.setAttribute('aria-label',extraPrice?action+'، '+money(extraPrice):action);
     }
     const badge=trigger.querySelector('b');
     badge.hidden=!selected.size;
@@ -284,11 +360,107 @@
     const gift=!!owned(game?.slug);
     const inCart=selected.has(game?.slug);
     const buy=document.getElementById('gameBuyBtn');
-    if(buy && game)buy.hidden=gift || !game.buyLink;
+    if(buy && game && (gift || !game.buyLink))buy.hidden=true;
+    productTools.hidden=!game?.buyLink;
+    giftButton.hidden=gift||!game?.buyLink;
     add.disabled=!!add.dataset.waiting || (!gift && inCart);
     add.innerHTML=(gift?giftIcon:icon)+'<span></span>';
-    add.querySelector('span').textContent=add.dataset.waiting?'جارٍ التحقق…':gift?'إهداء':inCart?'✓ تمت الإضافة للسلة':'أضف للسلة';
+    add.querySelector('span').textContent=add.dataset.waiting?'جارٍ التحقق…':gift?'إهداء':inCart?'في السلة':'أضف للسلة';
   }
+  // Mirror the active product controls only after they have scrolled above the screen.
+  function setupProductActions(){
+    const panel=add.closest('.game-actions-panel');
+    const buy=document.getElementById('gameBuyBtn');
+    const play=document.getElementById('gamePlayBtn');
+    if(!panel||!buy||!play)return;
+    const bar=document.createElement('div');
+    bar.id='mobileGameBar';
+    bar.hidden=true;
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','خيارات اللعبة السريعة');
+    bar.innerHTML='<bdi></bdi><button type="button" class="quick-main"></button><button type="button" class="quick-extra"></button>';
+    const [main,extra]=bar.querySelectorAll('button');
+    const price=bar.querySelector('bdi');
+    document.body.append(bar);
+    let past=false;
+    function sync(){
+      const game=window.ZAMN_CURRENT_GAME;
+      const mine=!!owned(game?.slug);
+      const primary=mine?play:buy;
+      const amount=catalog?.[game?.slug]?.halalas??Math.round(game?.priceValue*100);
+      bar.hidden=!past||!game||!accountReady||dialog.open||
+        primary.hidden||!primary.getClientRects().length||(!mine&&(!play.hidden||!Number.isFinite(amount)));
+      if(bar.hidden)return;
+      price.hidden=mine;
+      price.textContent=mine?'':money(amount);
+      main.textContent=mine?'العب الآن':'اشتر الآن';
+      const inCart=selected.has(game.slug);
+      extra.innerHTML=mine?giftIcon+'إهداء':icon+(inCart?'عرض السلة':'');
+      extra.setAttribute('aria-label',mine?'إهداء':inCart?'عرض السلة':'أضف للسلة');
+      extra.disabled=!mine&&!inCart&&add.disabled;
+    }
+    main.onclick=()=>{
+      sync();
+      if(!bar.hidden)(owned(window.ZAMN_CURRENT_GAME.slug)?play:buy).click();
+    };
+    extra.onclick=()=>{
+      sync();
+      if(bar.hidden)return;
+      const slug=window.ZAMN_CURRENT_GAME.slug;
+      if(!owned(slug)&&selected.has(slug))trigger.click();
+      else add.click();
+    };
+    // Extend below the viewport so jumping past the panel also updates the bar.
+    new IntersectionObserver(([entry])=>{
+      past=!entry.isIntersecting&&entry.boundingClientRect.bottom<=0;
+      sync();
+    },{rootMargin:'0px 0px 10000px 0px'}).observe(panel);
+    const changes=new MutationObserver(sync);
+    changes.observe(panel,{attributes:true,attributeFilter:['hidden','disabled','href'],childList:true,subtree:true});
+    changes.observe(dialog,{attributes:true,attributeFilter:['open']});
+    window.addEventListener('zamn-page-view',sync);
+    window.addEventListener('pageshow',sync);
+  }
+  const notice=document.createElement('div');
+  notice.id='cartNotice';
+  notice.hidden=true;
+  notice.innerHTML='<span class="notice-check" aria-hidden="true">✓</span><div role="status" aria-live="polite" aria-atomic="true"><strong></strong><span></span></div>';
+  let noticeTimer,noticeStart;
+  function hideNotice(){
+    clearTimeout(noticeTimer);
+    notice.hidden=true;
+  }
+  function notifyAdded(previousCount){
+    hideNotice();
+    noticeStart=previousCount;
+    (dialog.open?dialog:document.body).append(notice);
+    notice.hidden=false;
+    renderNotice();
+    noticeTimer=setTimeout(hideNotice,3000);
+  }
+  function renderNotice(){
+    if(notice.hidden)return;
+    let title='تمت الإضافة للسلة',detail='';
+    if(accountReady&&cartAccount?.firstPurchase===true&&noticeStart<3){
+      if(selected.size===1)detail='باقي لعبتين على العرض';
+      else if(selected.size===2)detail='باقي لك لعبة وتاخذ وحدة مجانًا';
+      else if(selected.size>=3){
+        const first=[...selected].slice(0,3);
+        if(first.every(id=>Number.isSafeInteger(catalog?.[id]?.halalas))){
+          const {base,estimated}=estimate(first,true);
+          const saved=quote?quote.discount?.originalHalalas-quote.halalas:base-estimated;
+          if(saved>0){
+            title='تفعّل العرض! وفّرت '+money(saved);
+            detail='حصلت على لعبة مجانًا';
+          }
+        }
+      }
+    }
+    notice.querySelector('strong').textContent=title;
+    notice.querySelector('[role=status] span').textContent=detail;
+  }
+  window.addEventListener('pagehide',hideNotice);
+  window.addEventListener('zamn-page-view',hideNotice);
   function save(){
     count();
     try{storage?.setItem(key,JSON.stringify({games:[...selected],suggestions,slug:quote?.slug}))}catch{}
@@ -313,17 +485,24 @@
     }
     notes.hidden=!pending.length;
   }
-  function loadAccount(){
-    if(!accountLoading)accountLoading=checkAccount().finally(()=>{accountLoading=null});
-    return accountLoading;
+  function loadAccount(full=false){
+    // A full request may satisfy the storefront, never the reverse.
+    if(accountLoading&&(!full||accountLoading.full))return accountLoading.promise;
+    const request={full};
+    request.promise=checkAccount(full).finally(()=>{
+      if(accountLoading===request)accountLoading=null;
+    });
+    accountLoading=request;
+    return request.promise;
   }
-  async function checkAccount(){
+  async function checkAccount(full){
     const id=++accountRequest;
+    hideNotice();
     accountReady=false;
     count();
     try{
       const res=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'cart-status'}),cache:'no-store',signal:AbortSignal.timeout(7000)});
+        body:JSON.stringify({action:'cart-status',scope:full?'cart':'storefront'}),cache:'no-store',signal:AbortSignal.timeout(7000)});
       if(!res.ok && res.status!==401)throw Error();
       const data=res.ok?await res.json():null;
       if(id!==accountRequest)return false;
@@ -354,48 +533,78 @@
     el('.cart-saving').hidden=!eligible;
 
   }
+  function makeRow(game,chosen,preview=false){
+    const row=document.createElement('div');
+    row.dataset.slug=game.slug;
+    row.innerHTML='<img alt=""><strong></strong><small></small><button type="button"></button>';
+    setCover(row.querySelector('img'),game,'(max-width:600px) 60px, 88px');
+    row.querySelector('strong').textContent=game.name;
+    row.querySelector('small').textContent=preview?'…':money(catalog[game.slug].halalas);
+    const button=row.querySelector('button');
+    button.disabled=preview;
+    button.setAttribute('aria-label',(chosen?'إزالة ':'إضافة ')+game.name);
+    button.innerHTML=chosen?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>':'+ إضافة';
+    if(!chosen){
+      const art=document.createElement('div');
+      art.className='extra-cover';
+      art.append(row.querySelector('img'));
+      row.prepend(art);
+
+    }
+    button.onclick=()=>{
+      if(!chosen && !accountReady)return;
+      if(!chosen && owned(game.slug))return;
+      const restoreFocus=chosen && document.activeElement===button;
+      const neighbor=restoreFocus && (row.nextElementSibling||row.previousElementSibling);
+      if(chosen)selected.delete(game.slug);
+      else {
+        if(!selected.size)suggestions=[];
+        selected.add(game.slug);
+      }
+      refresh();
+      if(restoreFocus){
+        const next=neighbor?.querySelector('button')||el('.cart-top button');
+        next.focus({preventScroll:true});
+        if(next.getBoundingClientRect().top<0)next.scrollIntoView({block:'nearest'});
+      }
+      if(chosen)hideNotice();else notifyAdded(selected.size-1);
+    };
+    return row;
+  }
+  function previewItems(){
+    // Local selection is for artwork and titles only. Don't reuse prices or permissions.
+    const rows=[];
+    for(const slug of selected){
+      const game=games.find(g=>g.slug===slug);
+      if(game)rows.push(makeRow(game,true,true));
+    }
+    list.setAttribute('aria-busy','true');
+    list.replaceChildren(...rows);
+  }
   function render(){
+    list.removeAttribute('aria-busy');
     accountNotes();
     if(!promo.hidden)renderOfferArt();
-    list.replaceChildren();
+    const existing=new Map();
+    for(const row of Array.from(list.children)){
+      if(selected.has(row.dataset.slug))existing.set(row.dataset.slug,row);
+      else row.remove();
+    }
     const extras=el('.cart-extras div');
     el('.cart-title b').textContent=selected.size;
     if(selected.size)empty.remove();
     else list.after(empty);
     const progress=Math.min(3,selected.size);
     dialog.querySelectorAll('.cart-progress i').forEach((bar,i)=>bar.classList.toggle('filled',i<progress));
-    function makeRow(game,chosen){
-      const row=document.createElement('div');
-      row.dataset.slug=game.slug;
-      row.innerHTML='<img alt=""><strong></strong><small></small><button type="button"></button>';
-      row.querySelector('img').src=game.squareImage||game.image;
-      row.querySelector('strong').textContent=game.name;
-      row.querySelector('small').textContent=money(catalog[game.slug].halalas);
-      const button=row.querySelector('button');
-      button.setAttribute('aria-label',(chosen?'إزالة ':'إضافة ')+game.name);
-      button.innerHTML=chosen?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>':'+ إضافة';
-      if(!chosen){
-        const art=document.createElement('div');
-        art.className='extra-cover';
-        art.append(row.querySelector('img'));
-        row.prepend(art);
-
-      }
-      button.onclick=()=>{
-        if(!chosen && !accountReady)return;
-        if(!chosen && owned(game.slug))return;
-        if(chosen)selected.delete(game.slug);
-        else {
-          if(!selected.size)suggestions=[];
-          selected.add(game.slug);
-        }
-        refresh();
-      };
-      return row;
-    }
+    // Keep unchanged rows, image decodes and keyboard focus across recalculations.
+    let cursor=list.firstElementChild;
     for(const slug of selected){
       const game=games.find(g=>g.slug===slug);
-      if(game && catalog[slug])list.append(makeRow(game,true));
+      if(!game||!catalog[slug])continue;
+      const row=existing.get(slug)||makeRow(game,true);
+      row.querySelector('button').disabled=false;
+      if(row!==cursor)list.insertBefore(row,cursor);
+      cursor=row.nextElementSibling;
     }
     const ids=suggestions.join(',');
     if(extras.dataset.ids!==ids){
@@ -452,10 +661,7 @@
     if(persist)save();
     render();
     const ids=[...selected],eligible=cartAccount?.firstPurchase!==false;
-    const price=id=>catalog[id]?.halalas;
-    const base=ids.reduce((sum,id)=>sum+price(id),0);
-    const free=eligible&&ids.length>=3?ids.slice(0,3).sort((a,b)=>price(a)-price(b)).slice(0,1):[];
-    const estimated=base-(free.length?price(free[0]):0);
+    const {base,free,estimated}=estimate(ids,eligible);
     if(Number.isSafeInteger(estimated))displayPrice(estimated,base,free,eligible);
     if(!ids.length){quoteRequest?.abort();return}
     pay.disabled=!Number.isSafeInteger(estimated);
@@ -464,8 +670,10 @@
       if(seq!==version)return;
       if(!data?.slug || data.selection?.join(',')!==ids.join(',') || !Number.isSafeInteger(data.halalas)||!Array.isArray(data.free))throw Error();
       if(cartAccount)cartAccount.firstPurchase=data.firstPurchase!==false;
+      updateWeeklyPrice();
       displayPrice(data.halalas,data.discount?.originalHalalas??data.halalas,data.free,data.firstPurchase!==false);
       quote=data;
+      renderNotice();
       if(persist)save();
       pay.classList.remove('checking');
       pay.querySelector('span').textContent='متابعة الدفع';
@@ -483,6 +691,7 @@
     }
   }
   async function open(){
+    hideNotice();
     const seq=++version;
     resetPayment();
     restore();
@@ -492,7 +701,8 @@
     const before=[...selected].join(',');
     const preload=before?requestPrice().catch(()=>null):null;
     empty.remove();
-    list.replaceChildren();
+    previewItems();
+    for(const field of summary.querySelectorAll('bdi'))field.textContent='…';
     el('.cart-title b').textContent=selected.size;
     el('[data-mobile-base]').hidden=true;
     el('[data-total-label]').textContent='الإجمالي';
@@ -504,7 +714,7 @@
     dialog.scrollTop=0;
     status.textContent='جارٍ تحميل الألعاب…';
     try{
-      const [ready]=await Promise.all([loadAccount(),catalog?null:loadCatalog()]);
+      const [ready]=await Promise.all([loadAccount(true),catalog?null:loadCatalog()]);
       if(seq!==version)return;
       if(!ready||[...selected].some(id=>!Number.isSafeInteger(catalog[id]?.halalas)))throw Error();
       summary.classList.remove('loading');
@@ -514,6 +724,8 @@
       summary.classList.remove('loading');
       summary.classList.add('price-error');
       for(const field of summary.querySelectorAll('bdi'))field.textContent='—';
+      list.removeAttribute('aria-busy');
+      list.replaceChildren();
       status.textContent='تعذّر تحميل الألعاب';el('.cart-retry').hidden=false;
     }
   }
@@ -525,11 +737,10 @@
     const ids=covers.map(g=>g.slug).join(',');
     if(art.dataset.covers===ids)return;
     art.dataset.covers=ids;
-    const images=covers.map(game=>{
+    const images=covers.map((game,i)=>{
       const image=new Image();
       image.alt='';
-      image.decoding='async';
-      image.src=game.squareImage||game.image;
+      setCover(image,game,i<3?null:'34px');
       return image;
     });
     art.replaceChildren(...images.slice(0,3));
@@ -558,6 +769,7 @@
   });
   window.addEventListener('storage',event=>{
     if(event.key!==key && event.key!==null)return;
+    hideNotice();
     ++version;
     quote=null;
     restore();
@@ -566,6 +778,7 @@
     if(dialog.open && catalog && accountReady){summary.classList.remove("loading");refresh(false)}else if(dialog.open)open();
   });
   dialog.addEventListener('close',()=>{
+    hideNotice();
     ++version;
     quoteRequest?.abort();
     if(cartPath()){
@@ -606,6 +819,7 @@
   }
   if(newButton)newButton.onclick=async()=>{
     if(newButton.dataset.waiting)return;
+    if(accountReady&&!missingNew().length&&newGames.some(g=>!owned(g.slug)))return open();
     const chosen=newGames;
     if(!accountReady){
       newButton.dataset.waiting='1';
@@ -625,6 +839,7 @@
     quote=null;
     save();
     if(dialog.open)return open();
+    notifyAdded(selected.size-pending.length);
     pending.forEach((game,i)=>fly(game,newButton,i*210,i===pending.length-1));
   };
   add.onclick=async()=>{
@@ -648,6 +863,7 @@
     quote=null;
     save();
     if(dialog.open)return open();
+    notifyAdded(selected.size-1);
     fly(game);
   };
   window.addEventListener('zamn-page-view',count);
@@ -658,6 +874,7 @@
   });
   window.addEventListener('zamn-admin-games-changed',()=>dialog.open?open():loadAccount());
   restore();
+  if(typeof IntersectionObserver!=="undefined")setupProductActions();
   watchWeekly();
   if(location.hash==='#cart')history.replaceState(null,'','/cart');
   if(cartPath())open();

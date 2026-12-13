@@ -2,9 +2,10 @@
  const host=document.getElementById('storeCoupons');
  if(!host)return;
  const money=v=>Number((v/100).toFixed(2))+' ر.س';
- let clock;
+ let clock,refreshTimer,inFlight,refreshAt=0,last='',tick=()=>{};
+ const visible=()=>!document.hidden&&!document.body.classList.contains('game-mode')&&!document.getElementById('gameCart')?.open;
  function render({rows,now}){
-   clearInterval(clock);
+   clearTimeout(clock);
    const start=Date.now();
    const ticks=[];
    host.replaceChildren();
@@ -33,27 +34,56 @@
        try{await navigator.clipboard.writeText(row.code);find('span').textContent='تم النسخ ✓'}
        catch{const range=document.createRange();range.selectNodeContents(find('bdi'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);find('span').textContent='انسخ النص المحدد'}
      };
-     ticks.push(()=>{
-       if(!row.expiresAt){find('.z-time').textContent='عرض خاص';return}
-       const left=Math.ceil((row.expiresAt-now-Date.now()+start)/1000);
-       if(left<=0){ticket.remove();return}
+     const time=find('.z-time');
+     if(!row.expiresAt)time.textContent='عرض خاص';
+     else ticks.push(()=>{
+       if(!ticket.isConnected)return Infinity;
+       const ms=row.expiresAt-now-(Date.now()-start);
+       if(ms<=0){ticket.remove();return Infinity}
+       const left=Math.ceil(ms/1000);
        const h=Math.floor(left/3600),m=Math.floor(left/60)%60;
-       find('.z-time').textContent='ينتهي خلال '+(h>=24?Math.floor(h/24)+' يوم و ':'')+(h?' '+h%24+' س و ':'')+(m||h?m+' د':left+' ث');
+       const label='ينتهي خلال '+(h>=24?Math.floor(h/24)+' يوم و ':'')+(h?' '+h%24+' س و ':'')+(m||h?m+' د':left+' ث');
+       if(time.textContent!==label)time.textContent=label;
+       return left>=60?ms-(Math.floor(left/60)*60-1)*1000:ms-(left-1)*1000;
      });
      host.append(ticket);
    }
-   const tick=()=>ticks.forEach(f=>f());
-   tick();clock=setInterval(tick,1000);
+   tick=()=>{
+     clearTimeout(clock);
+     if(!visible()||!ticks.length)return;
+     const next=Math.min(...ticks.map(f=>f()));
+     if(Number.isFinite(next))clock=setTimeout(tick,Math.max(20,next));
+   };
+   tick();
  }
- let last='';
  async function load(){
-   if(document.hidden)return;
+   clearTimeout(refreshTimer);
+   if(!visible()||inFlight)return;
+   inFlight=true;
    try{
      const r=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'store-coupons'}),cache:'no-store',signal:AbortSignal.timeout(6000)});
      if(!r.ok)throw Error();
      const data=await r.json(),key=JSON.stringify(data.rows);
      if(key!==last){render(data);last=key}
-   }catch{host.replaceChildren();last='';clearInterval(clock)}
+   }catch{host.replaceChildren();last='';clearTimeout(clock);tick=()=>{}}
+   finally{
+     inFlight=false;
+     refreshAt=Date.now()+60000;
+     if(visible())refreshTimer=setTimeout(load,60000);
+   }
  }
- load();document.addEventListener('visibilitychange',load);setInterval(load,60000);
+ function resume(){
+   clearTimeout(refreshTimer);
+   clearTimeout(clock);
+   if(!visible())return;
+   tick();
+   const wait=refreshAt-Date.now();
+   if(wait>0)refreshTimer=setTimeout(load,wait);
+   else load();
+ }
+ document.addEventListener('visibilitychange',()=>{refreshAt=0;resume()});
+ window.addEventListener('zamn-page-view',resume);
+ document.addEventListener('close',e=>{if(e.target.id==='gameCart')resume()},true);
+ window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+ load();
 })();

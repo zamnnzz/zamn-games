@@ -77,17 +77,21 @@ async function priceChanged(db,uid,slug){
   if(slug!=='new-games-offer' && (!item || item.games.length<3))return false;
   return isOffer(slug)!==(await firstPurchase(db,uid));
 }
-async function cartStatus(db,uid){
-  const [profile,records]=await Promise.all([
+async function cartStatus(db,uid,{storefront=false}={}){
+  // The catalog needs entitlement and offer state only. The cart and checkout
+  // always request pending transfers as well.
+  const [profile,eligible,records]=await Promise.all([
     library(db,uid),
-    require('./customer-bank-orders').customerBankOrders(db,uid)
+    firstPurchase(db,uid),
+    storefront ? null : require('./customer-bank-orders').customerBankOrders(db,uid)
   ]);
+  if(storefront)return {owned:profile.games,firstPurchase:eligible};
   const pending=new Set(),pendingGifts=new Set();
   for(const order of Object.values(records)){
     if(order?.uid!==uid || order.status!=='pending' || !Array.isArray(order.games))continue;
     for(const game of order.games)(order.gift?pendingGifts:pending).add(game);
   }
-  return {owned:profile.games,firstPurchase:await firstPurchase(db,uid),pending:[...pending],pendingGifts:[...pendingGifts]};
+  return {owned:profile.games,firstPurchase:eligible,pending:[...pending],pendingGifts:[...pendingGifts]};
 }
 
 // Serialize discounted attempts across payment methods. Retries of the same order

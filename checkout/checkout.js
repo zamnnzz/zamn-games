@@ -1,4 +1,4 @@
-import { checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-51';
+import { purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-52';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-15';
 
 (() => {
@@ -155,7 +155,10 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         location.replace(openStreamCheckout(product, resume));
         return;
       }
-      const checks = returning ? null : paymentAvailability(product);
+      // Start independent read-only checks together, only for a single product.
+      const reviewing = !returning && product && params.getAll('product').length===1;
+      const checks = reviewing ? paymentAvailability(product) : null;
+      const purchases = reviewing ? purchaseStatus(product) : undefined;
       const item = await getItem(params);
       if (!item) {
         status.textContent = 'اختر لعبة أو باقة من ألعاب زامن.';
@@ -300,7 +303,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         container.innerHTML = paymentChoices();
         const giftBox=container.querySelector('[data-gift]');
         giftBox.checked=params.get('gift')==='1';
-        const allowed=checkPurchases(container.firstElementChild,product);
+        const allowed=checkPurchases(container.firstElementChild,product,undefined,purchases);
         let selectedProvider;
         configurePaymentChoices(container.firstElementChild, item, checks, selected => {
           const enteringBank=selected==='bank' && selectedProvider!=='bank';

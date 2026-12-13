@@ -275,7 +275,7 @@ body .zamn-site-header .cart-account .cart-controls.is-pinned :is(#homeLogin,.za
  #gameCart aside.cart-summary .cart-pay{font-size:14px;gap:4px}
 }
 #gameCart .cart-summary.loading bdi{visibility:visible;color:transparent;min-width:62px;border-radius:7px;background:#eee8f7}
-#gameCart .cart-layout:has(.cart-summary.loading) .cart-list::before{
+#gameCart .cart-layout:has(.cart-summary.loading) .cart-list:empty::before{
  content:"";display:block;border-radius:16px;height:88px;
  background:linear-gradient(#eee8f7,#eee8f7) right 16px center/56px 56px no-repeat,
  linear-gradient(#eee8f7,#eee8f7) right 88px center/34% 14px no-repeat,white
@@ -361,7 +361,26 @@ body .zamn-site-header .cart-account .cart-controls.is-pinned :is(#homeLogin,.za
 #homeMain #games-list .is-weekly::after,
 #homeMain #games-list .is-weekly>.weekly-link::before,
 #homeMain #games-list .is-weekly>.weekly-link::after{display:none!important;content:none!important}
-#homeMain #games-list .is-weekly .week-owned .game-title:after{content:"✓ في ألعابك";display:block;font-size:13px;color:#a4ffcf;line-height:1.5}
+#homeMain #games-list .week-complete #addNewGames{display:none!important}
+#homeMain .is-weekly .week-owned .weekly-art:after{
+ content:"✓ مملوكة";position:absolute;left:max(0px,calc(50% - var(--cover)*.44));top:8%;
+ padding:2px 4px;color:white;background:linear-gradient(135deg,#116538,#187844);
+ border:1px solid #fff4d4;border-radius:999px;transform:rotate(-6deg);pointer-events:none;
+ box-shadow:0 2px 0 #0b492a,0 3px 6px #0b492a3d;white-space:nowrap;
+ font:900 clamp(8px,2.1vw,9px)/1.15 Tajawal,system-ui
+}
+#homeMain .is-weekly [data-place="1"].week-owned .weekly-art:after{
+ top:0;left:max(0px,calc(50% - var(--cover)*.5))
+}
+#homeMain .is-weekly .week-cart .game-title:after{content:" · في السلة";color:#ffe799}
+#homeMain #addNewGames.week-priced{gap:6px;padding-inline:7px;font-size:15px;white-space:nowrap}
+#addNewGames.week-priced bdi{border-inline-start:1px solid #643a4270;padding-inline-start:7px}
+@media(max-width:759px){
+ #homeMain #games-list .games-new-row.is-weekly.week-complete{grid-template-rows:auto auto}
+}
+@media(min-width:760px){
+ #homeMain #games-list .games-new-row.is-weekly.week-complete .new-games-title{grid-row:1/3;align-self:center}
+}
 #homeMain .is-weekly .weekly-cover{box-sizing:border-box}
 @media(min-width:760px){
  #homeMain #games-list .games-new-row.is-weekly{grid-template-columns:1.95fr repeat(3,minmax(0,1fr))!important;grid-template-rows:1fr 1fr;gap:14px!important;padding:39px 22px 17px!important;--spot:31%;--cover:104px}
@@ -375,3 +394,82 @@ body .zamn-site-header .cart-account .cart-controls.is-pinned :is(#homeLogin,.za
 @media(min-width:760px) and (max-width:900px){#homeMain .is-weekly .new-games-title h3{font-size:21px}}
 #homeMain #games-list .week-unranked .weekly-link .weekly-cover{width:min(88%,98px);border-color:white;box-shadow:0 4px #321452}
 #homeMain #games-list .week-unranked .game-title{color:white!important}
+#weekPrice:not([hidden]){
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 9px;
+ margin-top:5px;color:white;font:800 14px/1.35 Tajawal,system-ui;font-variant-numeric:tabular-nums;
+}
+#weekPrice>*{white-space:nowrap}
+#weekPrice s{color:#e4d3fa;text-decoration-thickness:1.5px;font-size:13px}
+#weekPrice strong{font-size:20px;font-weight:900}
+#weekPrice small{color:#acffdb;background:#27115375;border-radius:20px;padding:3px 9px;font-size:13px}
+@media(min-width:760px){
+ #homeMain #games-list .games-new-row.is-weekly:has(#weekPrice:not([hidden])){grid-template-rows:auto auto;row-gap:9px!important}
+ #weekPrice small{margin-inline:15%}
+}
+
+@media(min-width:760px) and (max-width:950px){
+ #homeMain #games-list .is-weekly #addNewGames.week-priced{width:100%;font-size:14px}
+}
+
+#cartNotice[hidden]{display:none!important}
+#cartNotice:not([hidden]){
+ position:fixed;z-index:2147483645;inset:auto 0 calc(22px + env(safe-area-inset-bottom)) 0;
+ width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;margin:auto;
+ display:flex;align-items:center;gap:10px;padding:10px 16px;direction:rtl;text-align:right;
+ border-radius:18px;border:1px solid #ffffff38;background:linear-gradient(115deg,#2c144b,#442073);
+ box-shadow:0 6px 22px #210a4630;color:white;font:700 16px/1.45 Tajawal,system-ui;
+ pointer-events:none;animation:noticeIn .22s ease-out
+}
+#gameCart #cartNotice{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+#cartNotice .notice-check{display:grid;place-items:center;background:#b3f7da;color:#124c40;width:26px;height:26px;flex:none;border-radius:50%;font:900 16px system-ui}
+#cartNotice strong{font-weight:900}
+#cartNotice [role=status] span{display:block;color:#ffe699;font-size:15px;font-weight:700;text-wrap:balance}
+@keyframes noticeIn{from{opacity:0;transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){#cartNotice:not([hidden]){animation:none}}
+@media(max-width:359px){
+ #cartNotice:not([hidden]){padding:10px 12px;gap:8px;font-size:15px}
+ #cartNotice [role=status] span{font-size:14px}
+}
+#cartNotice strong{text-wrap:balance}
+
+#mobileGameBar{display:none}
+ body.game-mode:not(.player-open):not(:has(dialog[open], :is(#homeScreenTip,#codeModal,#libraryModal):not([hidden]),.zamn-lightbox.open)) #mobileGameBar:not([hidden]){
+  position:fixed;inset:auto 10px calc(9px + env(safe-area-inset-bottom));z-index:900;
+  display:flex;direction:rtl;gap:8px;align-items:center;max-width:520px;margin:auto;
+  background:#fff;border:1px solid #dfd1f7;border-radius:21px;padding:8px;
+  box-shadow:0 5px 26px #30145c30;color:#351856;font:900 16px Tajawal,system-ui
+ }
+ #mobileGameBar button{display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  font:inherit;border:none;min-height:46px;border-radius:14px;padding:0 12px;color:#fff}
+ #mobileGameBar bdi{padding-inline:5px;white-space:nowrap}
+ #mobileGameBar .quick-main{flex:1;background:linear-gradient(120deg,#5620ab,#8045e3);box-shadow:inset 0 -3px #401781}
+ #mobileGameBar .quick-extra{background:#ffe393;color:#3b1760}
+ #mobileGameBar svg{width:21px;height:21px}
+ body.game-mode:has(#mobileGameBar:not([hidden])) #cartNotice{bottom:calc(88px + env(safe-area-inset-bottom))}
+ body.game-mode:has(#mobileGameBar:not([hidden])) #gameCart #cartNotice{bottom:auto}
+ body.game-mode:has(#mobileGameBar:not([hidden])) #gameView .zamn-footer{padding-block-end:calc(78px + env(safe-area-inset-bottom))}
+ body.family-design #gameView #seoRelatedSection{margin-block-end:0!important}
+ body.family-design #gameView .retro-game-body{padding-block-end:clamp(20px,3vw,36px)!important}
+@media(max-width:370px){
+ body.game-mode #mobileGameBar:not([hidden]) button{padding:0 7px;font-size:14px}
+ #mobileGameBar bdi{font-size:14px;padding-inline:0}
+}
+
+#gameView .product-tools:not([hidden]){display:flex;gap:9px;grid-column:1/-1}
+#gameView .product-tools [hidden],#gameView .product-tools[hidden]{display:none!important}
+#gameView .product-tools #addCartGame{flex:1 1 auto;min-width:0;margin:0 0 3px}
+#gameView .product-tools #giftCartGame:not([hidden]){
+ flex:0 0 36%;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#50267b;background:#fdfaff;border:1.5px solid #9c79c3;border-radius:13px;
+ font:800 16px/1.4 Tajawal,system-ui;cursor:pointer;box-shadow:0 3px #d8c4f0;margin-bottom:3px
+}
+#gameView .product-tools #giftCartGame:hover{background:#f1e7ff}
+#gameView .product-tools #giftCartGame:focus-visible{outline:3px solid #642eb5;outline-offset:2px}
+#gameView .product-tools svg{width:21px;height:21px}
+@media(max-width:360px){
+ #gameView .product-tools #addCartGame,#gameView .product-tools #giftCartGame:not([hidden]){font-size:14px;gap:4px;padding-inline:4px}
+}
+
+#gameCart .cart-list[aria-busy] button{visibility:hidden}
+#gameCart .cart-list[aria-busy] small{color:transparent;width:4em;height:1em;border-radius:6px;background:#eee8f7}
+#gameCart .cart-list img{aspect-ratio:1;object-fit:contain}
