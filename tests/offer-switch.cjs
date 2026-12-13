@@ -6,9 +6,10 @@ const {ended,refresh}=require('../api/_lib/offer-retry');
  let order={account:'me',slug,state:'ready',linkId,consumerId:'test',halalas:2598};
  const db={ref:path=>({get:async()=>({val:()=>order}),transaction:async fn=>{
   const first=path.startsWith('zamnFirstCheckoutV1/');
+  assert.equal(fn(null),null);
   const next=fn(first?active:order);
   if(next!==undefined){if(first)active=next;else order=next}
-  return {committed:next!==undefined};
+  return {committed:next!==undefined,snapshot:{val:()=>next}};
  }})};
  let status='ACTIVE',calls=0;
  const send=async(url,options)=>{
@@ -26,6 +27,10 @@ const {ended,refresh}=require('../api/_lib/offer-retry');
  assert(!await refresh(db,'me',slug,active,check,'tabby:'+id));
  assert.equal(calls,0);
  status='ACTIVE';
+ const minimal=async()=>({ok:true,json:async()=>({id:linkId,status:'ACTIVE'})});
+ assert(!await ended(db,'me',active,{ZAMN_STREAM_API_KEY:'mock'},minimal,true));
+ assert(!await ended(db,'me',active,{ZAMN_STREAM_API_KEY:'mock'},async()=>({ok:true,json:async()=>({id:linkId,status:'INACTIVE',currency:'USD'})}),true));
+ assert.equal(order.state,'ready');
  assert(await refresh(db,'me',slug,active,check,'tabby:'+id));
  assert.equal(calls,1);assert.equal(order.state,'inactive');
  assert.equal(active.attempt,'tabby:'+id);assert(!active.usedAt);

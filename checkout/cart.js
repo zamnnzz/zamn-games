@@ -612,6 +612,7 @@
         if(!selected.size)suggestions=[];
         selected.add(game.slug);
       }
+      const origin=chosen?null:button.getBoundingClientRect();
       refresh();
       if(restoreFocus){
         const next=neighbor?.querySelector('button')||el('.cart-top button');
@@ -619,7 +620,7 @@
         if(next.getBoundingClientRect().top<0)next.scrollIntoView({block:'nearest'});
       }
       if(chosen)hideNotice();
-      else {notifyAdded(selected.size-1);fly(game,button)}
+      else {notifyAdded(selected.size-1);fly(game,button,0,true,origin)}
     };
     return row;
   }
@@ -840,20 +841,20 @@
       else history.replaceState(null,'','/');
     }
   });
-  function fly(game,source=add,delay=0,last=true){
+  function fly(game,source=add,delay=0,last=true,origin=null){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches || !source.animate)return;
     const cover=source===newButton && (document.querySelector('.games-new-row [data-game-slug="'+game.slug+'"] .weekly-cover')||document.querySelector('.games-new-row [data-game-slug="'+game.slug+'"] img'));
     const rect=cover && cover.getBoundingClientRect();
     const from=rect && rect.width && rect.top+rect.height/2<innerHeight && rect.top>0
-      ?rect:source.getBoundingClientRect();
+      ?rect:origin||source.getBoundingClientRect();
     const to=trigger.getBoundingClientRect();
-    const inDialog=dialog.open&&dialog.contains(source);
+    const inDialog=dialog.open&&(!!origin||dialog.contains(source));
     const target=inDialog?el('.cart-title b').getBoundingClientRect():to;
     // A cold cover request can take longer than the entire flight.
     const tile=document.createElement('span');
     tile.className='cart-flight';
     tile.setAttribute('aria-hidden','true');
-    tile.style.cssText='display:grid;place-items:center;overflow:hidden;background:#612ba7;color:#ffe284';
+    tile.style.cssText='position:fixed;inset:0 auto auto 0;pointer-events:none;z-index:2147483646;display:grid;place-items:center;overflow:hidden;background:#612ba7;color:#ffe284';
     tile.innerHTML='<svg width="66%" height="66%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l3 12h10l2-8H7M14 3v8m-3-3 3 3 3-3"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
     const art=new Image();
     art.alt='';

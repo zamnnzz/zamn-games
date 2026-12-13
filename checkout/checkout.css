@@ -278,7 +278,7 @@ body .payment>.zamn-payment-redirect:not([hidden]),body #status.loading-order{
 
 /* Give the checkout more room on wide displays without enlarging mobile controls. */
 @media(min-width:1280px){
- main.basket:has(#payment-methods){width:min(90vw,1480px);column-gap:clamp(24px,2vw,36px)}
+ main.basket:has(#payment-methods){width:min(92vw,1600px);column-gap:clamp(24px,2vw,36px)}
 }
 @media(min-width:1440px) and (min-height:760px){
  main.basket:has(#payment-methods){font-size:clamp(17px,1.12vw,19px)}
@@ -290,9 +290,12 @@ body .payment>.zamn-payment-redirect:not([hidden]),body #status.loading-order{
  .basket #continue-payment{min-height:58px;font-size:20px}
 }
 
+@media(min-width:1800px) and (min-height:900px){
+ main.basket:has(#payment-methods){zoom:1.08}
+}
 @media(min-width:2100px) and (min-height:1100px){
- main.basket:has(#payment-methods){zoom:1.2}
+ main.basket:has(#payment-methods){zoom:1.28}
 }
 @media(min-width:3000px) and (min-height:1500px){
- main.basket:has(#payment-methods){zoom:1.55}
+ main.basket:has(#payment-methods){zoom:1.7}
 }

@@ -1,4 +1,4 @@
-// Read-only reconciliation. Browser navigation is never evidence of cancellation.
+// Only explicit switches may retire a link. Passive checks are read-only.
 async function ended(db,uid,hold,env=process.env,send=fetch,switching=false){
   const [provider,id]=hold.attempt.split(':');
   const {uuid,priceInHalalas}=await import('./zamn-stream-client.mjs');
@@ -13,27 +13,32 @@ async function ended(db,uid,hold,env=process.env,send=fetch,switching=false){
     // Retire the previous single-use link before issuing a different checkout.
     const url='https://stream-app-service.streampay.sa/api/v2/payment_links/'+order.linkId;
     const headers={'x-api-key':env.ZAMN_STREAM_API_KEY,'Content-Type':'application/json'};
+    // linkId and account come from the server-side order verified on creation.
+    // Optional fields can be omitted from status responses.
+    const verified=link=>link?.id===order.linkId&&
+      (!link.custom_metadata?.zamn_order_id||link.custom_metadata.zamn_order_id===id)&&
+      (!link.organization_consumer_id||link.organization_consumer_id===order.consumerId)&&
+      (!link.currency||link.currency==='SAR')&&
+      (link.amount==null||priceInHalalas(link.amount)===order.halalas);
     const read=async()=>{
-      const response=await send(url,{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(3500)});
+      const response=await send(url,{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(4500)});
       const link=response.ok?await response.json():null;
-      if(link?.id!==order.linkId||link.custom_metadata?.zamn_order_id!==id||
-         link.organization_consumer_id!==order.consumerId||link.currency!=='SAR'||
-         priceInHalalas(link.amount)!==order.halalas)return null;
-      return link.status;
+      return verified(link)?link.status:null;
     };
     let status=await read();
     if(status==='ACTIVE'){
       const res=await send(url+'/status',{method:'PATCH',headers,redirect:'error',
-        body:JSON.stringify({status:'INACTIVE'}),signal:AbortSignal.timeout(3500)});
+        body:JSON.stringify({status:'INACTIVE'}),signal:AbortSignal.timeout(4500)});
       if(!res.ok)return false;
-      status=await read();
+      const updated=typeof res.json==='function'?await res.json().catch(()=>null):null;
+      status=verified(updated)&&updated.status==='INACTIVE'?'INACTIVE':await read();
     }
     if(status!=='INACTIVE')return false;
     const ref=db.ref(root+'/'+id);
     await ref.get();
-    const saved=await ref.transaction(o=>o?.state==='ready'&&o.linkId===order.linkId&&!o.invoiceId?
+    const saved=await ref.transaction(o=>o===null?null:o?.state==='ready'&&o.linkId===order.linkId&&!o.invoiceId?
       {...o,state:'inactive'}:undefined);
-    return saved.committed;
+    return saved.committed&&(!saved.snapshot||saved.snapshot.val()?.state==='inactive');
   }
   const get=async(url,key,headers={})=>{
     const r=await send(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(3200),
@@ -60,9 +65,11 @@ async function refresh(db,uid,slug,hold,check=ended,nextAttempt=null,switching=!
   try{
     if(hold.captureUntil>Date.now()||!await check(db,uid,hold,process.env,fetch,switching))return false;
     const replacement=nextAttempt?{attempt:nextAttempt,slug,until:Date.now()+1800000}:null;
-    const result=await db.ref('zamnFirstCheckoutV1/'+uid).transaction(now=>
-      now&&!now.usedAt&&now.slug===slug&&now.attempt===hold.attempt&&now.until===hold.until&&!(now.captureUntil>Date.now())?replacement:undefined);
-    return result.committed;
+    const owner=db.ref('zamnFirstCheckoutV1/'+uid);
+    await owner.get();
+    const result=await owner.transaction(now=>
+      now===null?null:!now.usedAt&&now.slug===slug&&now.attempt===hold.attempt&&now.until===hold.until&&!(now.captureUntil>Date.now())?replacement:undefined);
+    return result.committed&&(!result.snapshot||!nextAttempt||result.snapshot.val()?.attempt===nextAttempt);
   }catch{return false}
 }
 function pending(hold){
@@ -77,9 +84,10 @@ async function beginCapture(db,uid,slug,attempt){
   await ref.get();
   const result=await ref.transaction(old=>{
     const now=Date.now();
+    if(old===null)return null;
     if(!old||old.usedAt||old.attempt!==attempt||old.slug!==slug||old.captureUntil>now)return;
     return {...old,captureUntil:now+60000,until:Math.max(old.until,now+60000)};
   });
-  return result.committed;
+  return result.committed&&(!result.snapshot||result.snapshot.val()?.attempt===attempt);
 }
 module.exports={ended,refresh,pending,beginCapture};

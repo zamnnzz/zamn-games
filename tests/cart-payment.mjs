@@ -25,9 +25,16 @@ const makeLink=scope({cart,catalog,uuid,priceInHalalas,checkoutCustomer:async()=
     return {id,status:'ACTIVE',currency:'SAR',organization_consumer_id:id,amount:(amount/100).toFixed(2)};
   }},section(read('zamn-stream.mjs'),'async function checkoutProduct','function verifiedInvoiceAmount')+'return createLink');
 const all=Object.keys(catalog).slice(0,12);
-for(const eligible of [true,false])for(let n=2;n<=12;n++){
-  const item=checkoutProduct(cart.cartQuote(all.slice(0,n),eligible).slug);
-  const expected=item.halalas;
+let scenarios=0;
+const amounts=new Set();
+for(const eligible of [true,false])for(let mask=1;mask<(1<<all.length);mask++){
+  const selection=all.filter((_,i)=>mask&(1<<i)),n=selection.length;
+  const expected=selection.reduce((acc,g)=>acc+catalog[g].halalas,0)-
+    (eligible&&n>=3?Math.min(...selection.slice(0,3).map(g=>catalog[g].halalas)):0);
+  const item=checkoutProduct(cart.cartQuote(selection,eligible).slug);
+  assert.equal(item.halalas,expected);
+  scenarios++;amounts.add(expected);
+  if(n===1)continue;
   const payment=makeTabby(origin,id,'test',customer,item).payment;
   assert.equal(priceInHalalas(payment.amount),expected);
   assert.equal(priceInHalalas(payment.order.items[0].unit_price),expected);
@@ -42,4 +49,4 @@ for(const eligible of [true,false])for(let n=2;n<=12;n++){
   assert.equal(order.state,'ready');
   assert.equal(order.productId.length,n-Number(eligible && n>=3));
 }
-console.log('88 cart payment payload checks passed');
+console.log(scenarios,'cart prices checked;',amounts.size,'distinct amounts');
