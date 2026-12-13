@@ -1,5 +1,5 @@
-import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-54';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-17';
+import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-55';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-18';
 
 (() => {
   const params = new URLSearchParams(location.search);

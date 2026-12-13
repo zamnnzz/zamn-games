@@ -105,7 +105,7 @@ async function customer(db,uid,body,respond) {
     return respond(409,{error:'duplicate'});
   }
   if(discounted && !conflict)await db.ref('zamnFirstCheckoutV1/'+uid).transaction(old=>
-    old?.attempt==='bank:'+id?{...old,until:Number.MAX_SAFE_INTEGER}:undefined);
+    old?.attempt==='bank:'+id&&!old.usedAt?{...old,receiptPending:true,usedAt:Date.now(),until:Number.MAX_SAFE_INTEGER}:undefined);
   await db.ref(base+'queue/'+id).set(true);
   const number=await numberFor(db,'B',id,uid);
   await notify(db,id,order).catch(()=>{});
@@ -132,8 +132,10 @@ async function review(db,{id,action,decision,reason},respond) {
   if (!['approved','rejected'].includes(decision)) return respond(422,{error:'invalid_decision'});
   if(order.firstOffer && decision==='approved' && order.status==='pending'){
     const cart=require('./cart');
-    if(await cart.priceChanged(db,order.uid,order.product) ||
-       !await cart.reserveOffer(db,order.uid,order.product,'bank:'+id))
+    const held=(await db.ref('zamnFirstCheckoutV1/'+order.uid).get()).val();
+    const sameReceipt=held?.attempt==='bank:'+id&&held.slug===order.product&&held.receiptPending;
+    if(!sameReceipt && (await cart.priceChanged(db,order.uid,order.product) ||
+       !await cart.reserveOffer(db,order.uid,order.product,'bank:'+id)))
       return respond(409,{error:'offer_pending'});
   }
   const lock=await ref.transaction(current=>{
@@ -159,7 +161,11 @@ async function review(db,{id,action,decision,reason},respond) {
     changes[path+'/zamnBankPurchases/'+id]={product:order.product,halalas:order.halalas,at:Date.now()};
   }
   await db.ref().update(changes);
-  if(order.firstOffer && decision==='rejected')await require('./cart').releaseOffer(db,order.uid,'bank:'+id);
+  if(order.firstOffer && decision==='rejected'){
+    const ref=db.ref('zamnFirstCheckoutV1/'+order.uid);
+    await ref.get();
+    await ref.transaction(old=>old?.attempt==='bank:'+id&&(old.receiptPending||!old.usedAt)?null:undefined);
+  }
   return respond(200,{ok:true,status:decision});
 }
 module.exports={customer,list,review};

@@ -64,7 +64,7 @@ async function redeemOffer(db,uid,slug,attempt){
   const ref=db.ref('zamnFirstCheckoutV1/'+uid);
   await ref.get();
   const result=await ref.transaction(old=>{
-    if(old?.usedAt)return old.attempt===attempt&&old.slug===slug?old:undefined;
+    if(old?.usedAt)return old.attempt===attempt&&old.slug===slug?{...old,receiptPending:false}:undefined;
     return {slug,attempt,usedAt:Date.now(),until:Number.MAX_SAFE_INTEGER};
   });
   if(!result.committed)throw Error('Offer already redeemed by another order');

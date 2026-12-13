@@ -71,6 +71,9 @@ const respond=(code,data)=>({code,...data});
   assert.equal((await review({action:'bank-receipt'})).data,body.data);
   const history=async()=>(await customerOrders(db,uid))[0];
   assert.equal((await history()).status,'pending');
+  if(require('../api/_lib/cart').isOffer(product)){
+    assert.equal(await require('../api/_lib/cart').firstPurchase(db,uid),false);
+  }
   assert.deepEqual(await customerOrders(db,'other'),[]);
   assert.equal((await lookup(db,'#١')).orders[0].ref,'1');
   assert.equal((await lookup(db,'#۱')).orders[0].halalas,info.bank.halalas);

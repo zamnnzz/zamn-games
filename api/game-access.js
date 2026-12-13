@@ -93,9 +93,9 @@ module.exports=async function(req,res){
     return reply(res,409,{error:'price_changed'});
    if(action==='bank-info' && require('./_lib/cart').isOffer(body.product)){
     const active=(await db.ref('zamnFirstCheckoutV1/'+emailId).get()).val();
-    if(active?.until>Date.now()){
+    if(active?.until>Date.now()&&body.selectBank===true){
       const retry=require('./_lib/offer-retry');
-      if(!await retry.refresh(db,emailId,body.product,active))return reply(res,409,retry.pending(active));
+      if(!await retry.refresh(db,emailId,body.product,active,undefined,null,true))return reply(res,409,retry.pending(active));
     }
    }
    if(action==='bank-info' && body.gift!==true){

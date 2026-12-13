@@ -110,6 +110,7 @@ export function paymentAvailability(product, signal) {
           body:JSON.stringify({action:'bank-info',product})
         });
         const response = await fetch(bank ? '/api/game-access' : '/api/zamn-tabby?' + query, options);
+        if(bank&&response.status===401)return {product,loginRequired:true};
         const conflict=bank && response.status===409 ? await response.json() : null;
         if(conflict?.error==='offer_pending')return {product,pending:conflict};
         if(conflict?.error==='already_owned'){

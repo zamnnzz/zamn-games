@@ -246,7 +246,7 @@ function purchaseUpdates(invoiceId, account, slug, halalas, activatedAt, giftCod
 
 async function settle(db, orderId, order, invoice) {
   if (invoice.id === order.invoiceId && order.state === 'paid') return true;
-  if (order.state !== 'ready' || invoice.payment_link_id !== order.linkId ||
+  if (!['ready','inactive'].includes(order.state) || invoice.payment_link_id !== order.linkId ||
       (order.consumerId && invoice.organization_consumer_id !== order.consumerId)) return false;
   const paidHalalas = verifiedInvoiceAmount(invoice, order.halalas, order.productId);
   if (paidHalalas !== order.halalas) return false;
@@ -380,6 +380,10 @@ export default {
         if (!usesStream(body.product, config)) return reply({ storeUrl: catalog[body.product].storeUrl });
         if (!config) return reply({ error: 'checkout_unavailable' }, 503);
         if(!uuid(body.orderId))return reply({error:'invalid_order'},422);
+        if(cart.isOffer(body.product)){
+          const prior=(await db.ref('zamnStreamOrdersV1/'+body.orderId).get()).val();
+          if(prior?.account===session.id&&prior.state==='inactive')return reply({error:'new_attempt_required'},409);
+        }
         const attempt='stream:'+body.orderId;
         const conflict={};
         if(!await cart.reserveOffer(db,session.id,body.product,attempt,conflict))return reply({error:'offer_pending',method:conflict.method},409);
@@ -392,7 +396,7 @@ export default {
       const order = (await db.ref('zamnStreamOrdersV1/' + body.orderId).get()).val();
       if (!order || order.account !== session.id) return reply({ error: 'invalid_order' }, 404);
       if (order.state === 'paid' && order.invoiceId === body.invoiceId) return reply(paidOrder(order.slug,order.gift));
-      if (order.state !== 'ready') return reply({ state: 'pending' });
+      if (!['ready','inactive'].includes(order.state)) return reply({ state: 'pending' });
       if (!await allowed(db, session.id, 'confirm')) return reply({ error: 'rate_limited' }, 429);
       const invoice = await stream(config, '/invoices/' + body.invoiceId);
       const paid = invoice.id === body.invoiceId && await settle(db, body.orderId, order, invoice);

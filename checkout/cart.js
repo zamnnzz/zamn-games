@@ -808,7 +808,8 @@
       return;
     }
     save();
-    location.assign('/checkout/?'+new URLSearchParams({product:quote.slug,cart:'1'}));
+    const next='/checkout/?'+new URLSearchParams({product:quote.slug,cart:'1'});
+    location.assign(cartAccount?next:'/baynana/account/?'+new URLSearchParams({section:'zamn',checkout:next}));
   };
   el('.cart-top button').onclick=()=>dialog.close();
   trigger.onclick=()=>{

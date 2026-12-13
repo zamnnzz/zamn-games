@@ -538,5 +538,5 @@ if(!document.querySelector('script[src^="/checkout/cart.js"]') && document.getEl
   style.rel='stylesheet';
   style.href='/checkout/cart.css?v=42';
   document.head.append(style);
-  window.zamnStoreReady=import('/checkout/cart.js?v=39').then(()=>window.zamnStoreOwnership,()=>null);
+  window.zamnStoreReady=import('/checkout/cart.js?v=40').then(()=>window.zamnStoreOwnership,()=>null);
 }

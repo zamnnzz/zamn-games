@@ -191,7 +191,7 @@ export function configurePaymentChoices(choices, item, checks, onChange) {
     if (check.signal?.aborted) return;
     pending.delete(check);
     if (value === undefined) failed.add(check);
-    if (value && (check.provider !== 'bank' || value.pending || value.halalas === (item.coupon?item.discount.originalHalalas:item.halalas))) {
+    if (value && (check.provider !== 'bank' || value.loginRequired || value.pending || value.halalas === (item.coupon?item.discount.originalHalalas:item.halalas))) {
       if (check.provider === 'bank') bankDetails.set(item, value);
       const input = choices.querySelector('[value="' + check.provider + '"]');
       input.disabled = false;
@@ -263,9 +263,20 @@ export function showPending(mount,details,onAvailable){
 const bankDetails = new WeakMap();
 export async function showBankTransfer(item,gift,mount) {
   let bank = bankDetails.get(item);
-  if(bank?.pending||item.free?.length||bank?.product==='new-games-offer'){
+  if(bank?.loginRequired){
+    const next=new URLSearchParams({product:bank.product});
+    if(new URLSearchParams(location.search).get('cart')==='1')next.set('cart','1');
+    if(gift)next.set('gift','1');
+    const login=document.createElement('a');
+    login.href='/baynana/account/?'+new URLSearchParams({section:'zamn',checkout:'/checkout/?'+next});
+    login.textContent='تسجيل الدخول للمتابعة';
+    login.style.cssText='display:block;text-align:center;background:#6029ac;color:white;border-radius:14px;padding:12px;margin-top:10px;font-weight:800';
+    mount.replaceChildren('سجّل دخولك لعرض بيانات التحويل البنكي.',login);
+    return;
+  }
+  if(bank?.pending||bank?.product?.startsWith('cart1-')||bank?.product==='new-games-offer'){
     const response=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'bank-info',product:bank.product,gift}),signal:AbortSignal.timeout(9000)});
+      body:JSON.stringify({action:'bank-info',product:bank.product,gift,selectBank:true}),signal:AbortSignal.timeout(9000)});
     const data=await response.json();
     if(data.error==='offer_pending'){showPending(mount,data,()=>showBankTransfer(item,gift,mount).catch(()=>{mount.textContent='أعد اختيار التحويل البنكي.'}));return}
     if(!response.ok||data.bank?.product!==bank.product||data.bank.halalas!==(item.coupon?item.discount.originalHalalas:item.halalas))throw Error();
