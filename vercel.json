@@ -122,6 +122,10 @@
   ],
   "rewrites": [{ "source": "/cart", "destination": "/index.html" }],
   "redirects": [
+    {"source": "/baynana", "destination": "/", "permanent": false},
+    {"source": "/baynana/index.html", "destination": "/", "permanent": false},
+    {"source": "/baynana/checkout", "destination": "/", "permanent": false},
+    {"source": "/baynana/checkout/index.html", "destination": "/", "permanent": false},
     {
       "source": "/:path*",
       "has": [

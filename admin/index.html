@@ -21,6 +21,8 @@
   <script defer src="/js/admin-customer-mail.js?v=1"></script>
   <script defer src="/js/admin-game-ratings.js?v=1"></script>
   <script defer src="/js/admin-order-search.js?v=2"></script>
+  <link rel="stylesheet" href="/css/admin-game-codes.css?v=68">
+  <script defer src="/js/admin-game-codes.js?v=68"></script>
   <script defer src="/js/admin-coupons.js?v=5"></script>
   <link rel="stylesheet" href="/css/admin-tiktok.css?v=3">
   <script defer src="/js/admin-tiktok.js?v=3"></script>
@@ -68,6 +70,7 @@
             <a href="#zamnAdminGrants" aria-current="page">ألعاب العملاء</a>
             <a href="#gameRatings">تقييمات الألعاب</a>
             <a href="#recoveryRequests">التحويلات البنكية</a>
+            <a href="#gameCodes">أكواد الألعاب</a>
             <a href="#coupons">كوبونات الخصم</a>
             <a href="#orderLookup">بحث برقم الطلب</a>
             <a href="#supportInbox">أرشيف الدعم</a>
@@ -80,6 +83,20 @@
           <p class="admin-notice" id="adminLogoutNotice" role="status"></p>
         </div>
         <div class="admin-workspace-content">
+          <section class="admin-panel" id="gameCodes" data-admin-view="gameCodes" hidden>
+            <h2 tabindex="-1">أكواد الألعاب</h2>
+            <p>كل كود يفتح لعبة واحدة لأول حساب يفعّله.</p>
+            <form id="gameCodeForm">
+              <label>اللعبة<select name="game" required><option value="">اختر اللعبة</option></select></label>
+              <label>عدد الخانات<input name="codeLength" type="number" min="8" max="28" value="12" step="1" inputmode="numeric" required aria-describedby="codeHint"></label>
+              <button type="submit" disabled>توليد كود</button>
+            </form>
+            <small id="codeHint">من ٨ إلى ٢٨ حرفًا ورقمًا، بدون احتساب ZAMN والشرطات.</small>
+            <p role="status" id="gameCodeStatus"></p>
+            <div class="codes-heading"><h3>سجل الأكواد</h3><button id="codeRefresh" type="button">تحديث</button></div>
+            <div id="gameCodeRows"></div>
+            <button id="codeMore" type="button" hidden>عرض المزيد</button>
+          </section>
           <section class="admin-panel" id="coupons" data-admin-view="coupons" hidden>
             <h2 tabindex="-1">كوبونات الخصم</h2>
             <p>تبدأ المدة عند الإنشاء. اترك حدود الاستخدام فارغة إذا ما تبي تحددها. الربط بالدفع الفعلي لم يُفعّل بعد.</p>

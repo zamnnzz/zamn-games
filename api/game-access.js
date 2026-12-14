@@ -26,10 +26,11 @@ module.exports=async function(req,res){
    if(process.env.ZAMN_COUPON_STORE!=='disabled')return reply(res,200,await require('./_lib/coupons').list(emailDatabase(),true));
    return reply(res,200,{rows:[],now:Date.now()});
   }
-  if(action==='admin-coupons'){
+  if(action==='admin-coupons'||action==='admin-game-codes'){
    let adminDb;
    try{adminDb=await require('./_lib/zamn-admin-session').requireAdmin(req)}
    catch(error){if(error.message==='unauthorized')return reply(res,403,{error:'forbidden'});throw error}
+   if(action==='admin-game-codes')return await require('./_lib/admin-game-codes').manage(adminDb,body,(status,data)=>reply(res,status,data));
    return await require('./_lib/coupons').manage(adminDb,body,(status,data)=>reply(res,status,data));
   }
   if(!['offer-status','coupon-preview','cart-status','orders','library','activate','bank-info','bank-submit','baynana-progress','baynana-rounds','family-feud-progress','photos-progress','million-progress','guess-person-progress','zoom-progress','mn-ana-progress'].includes(action)){

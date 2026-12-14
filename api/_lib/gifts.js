@@ -3,12 +3,16 @@ const {CODES}=require('./activation-catalog');
 const digest=code=>createHash('sha256').update(code).digest('hex');
 const claimPath=hash=>'zamnGiftClaimsV1/'+hash;
 
+function generateCode(length){
+  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const chars=Array.from(randomBytes(length),n=>alphabet[n%32]).join('');
+  return 'ZAMN-'+chars.match(/.{1,4}/g).join('-');
+}
+
 // Reserve once per verified purchase. Only the atomic payment update publishes the gift.
 async function issue(db,updates,source,id,buyer,games){
   if(!games.length || games.some(game=>!Object.hasOwn(CODES,game))) throw Error('Invalid gift');
-  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const chars=Array.from(randomBytes(20),n=>alphabet[n%32]).join('');
-  const proposal='ZAMN-'+chars.match(/.{4}/g).join('-');
+  const proposal=generateCode(20);
   const reservation=db.ref('zamnGiftReservationsV1/'+source+'_'+id);
   const {snapshot}=await reservation.transaction(old=>old??{code:proposal,buyer,games});
   const saved=snapshot.val();
@@ -23,8 +27,8 @@ async function used(db,code){
 }
 async function redeem(db,uid,input){
   const flat=input.toUpperCase().replace(/[\s-]/g,'');
-  if(!/^ZAMN[A-Z2-9]{20}$/.test(flat)) return 'invalid_code';
-  const hash=digest(flat.match(/.{4}/g).join('-'));
+  if(!/^ZAMN[A-Z2-9]{8,28}$/.test(flat)) return 'invalid_code';
+  const hash=digest(flat.match(/.{1,4}/g).join('-'));
   const gift=(await db.ref('zamnGiftIssuesV1/'+hash).get()).val();
   if(!gift?.games?.length || gift.games.some(g=>!Object.hasOwn(CODES,g))) return 'invalid_code';
   // Only the winning account can retry an interrupted grant.
@@ -41,4 +45,4 @@ async function redeem(db,uid,input){
   });
   return result.committed?'ok':'gift_used';
 }
-module.exports={issue,redeem,used};
+module.exports={issue,redeem,used,generateCode};

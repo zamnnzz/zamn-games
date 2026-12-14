@@ -1,0 +1,23 @@
+#gameCodes :is(form,.codes-heading,article>div){display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+#gameCodes form{background:var(--admin-soft);padding:1rem;border-radius:1rem;align-items:end}
+#gameCodes label{display:grid;flex:1 1 14rem;gap:.35rem;font-weight:700;min-width:0}
+#gameCodes :is(select,input,button){border:1px solid var(--admin-line);border-radius:.75rem;color:var(--admin-purple);background:white;font-weight:700;padding:.5rem 1rem;min-height:44px;max-width:100%}
+#gameCodes button{cursor:pointer}
+#gameCodes form button{color:white;background:var(--admin-purple)}
+#gameCodes button:disabled{opacity:.5;cursor:default}
+#gameCodes button:enabled:hover{box-shadow:0 3px 9px #51278524}
+#gameCodeRows{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+#gameCodes article{padding:1rem;border:1px solid var(--admin-line);border-radius:1rem;min-width:0;overflow-wrap:anywhere}
+#gameCodes article>div{margin-bottom:.6rem}
+#gameCodes article span{font-size:.85rem;font-weight:700;padding:.15rem .7rem;border-radius:2rem}
+#gameCodes .available{color:#126644;background:#e0f7eb}
+#gameCodes .taken{color:var(--admin-purple);background:var(--admin-soft)}
+#gameCodes code{user-select:all;letter-spacing:.025em;font-weight:700;color:var(--admin-purple);font-size:.92rem}
+#gameCodes small{color:var(--admin-muted)}
+#gameCodes article p{margin:.4rem 0 0}
+#codeMore{margin-top:1rem}
+@media(max-width:540px){#gameCodes form button{width:100%}}
+
+#gameCodes form label:nth-child(2){flex:1 1 7rem}
+#gameCodes input{width:100%;min-width:0}
+#codeHint{display:block;margin-top:.5rem}

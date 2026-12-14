@@ -1,1 +1,10 @@
 tests/
+# Keep Baynana gameplay local until launch. Account and shared checkout assets stay available.
+baynana/index.html
+baynana/checkout/index.html
+baynana/app.js
+baynana/board.js
+baynana/question-bank.js
+baynana/questions.json
+baynana/question-index.json
+baynana/question-media/
