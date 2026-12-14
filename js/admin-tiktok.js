@@ -5,7 +5,8 @@
   let active=false,revision=0;
   const format=n=>Number(n||0).toLocaleString('ar-SA');
   const cell=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;return node};
-  function draw({daily,total}){
+  function draw({daily,total,resetAt}){
+    $('ttLastReset').textContent=resetAt?'آخر تصفير '+new Date(resetAt).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh'}):'';
     const sum=o=>Object.keys(labels).reduce((s,k)=>s+(o[k]||0),0);
     const cards=[['زيارات اليوم',daily.visit],['كل الزيارات',total.visit],['ضغطات اليوم',sum(daily)],['كل الضغطات',sum(total)]];
     $('ttCards').replaceChildren(...cards.map(([title,value])=>{
@@ -84,9 +85,26 @@
     try{await navigator.share({title:'ألعاب زامن',url})}catch(e){if(e.name!=='AbortError')await copy()}
   };
   $('ttRefresh').onclick=refresh;
+  $('ttReset').onclick=async()=>{
+    const button=$('ttReset'),notice=$('ttResetNotice');
+    if(!active||button.disabled||!confirm('تصفير زيارات اليوم وإجمالي زيارات رابط تيك توك؟ ستبقى الضغطات وترتيب الألعاب كما هي. لا يمكن التراجع عن التصفير.'))return;
+    const token=session;
+    button.disabled=true;revision++;
+    notice.textContent='جارٍ تصفير الزيارات…';
+    try{
+      const result=await window.ZamnSupport.request('POST',{action:'reset-tiktok-visits',confirm:true});
+      if(token!==session)return;
+      if(!result.ok)throw Error();
+      notice.textContent='تم تصفير الزيارات. احتفظنا بجميع الضغطات.';
+      $('ttCards').replaceChildren();
+      await refresh();
+    }catch{if(token===session)notice.textContent='تعذّر تأكيد التصفير. حدّث الأرقام للتحقق.'}
+    finally{if(token===session)button.disabled=false}
+  };
   window.addEventListener('zamn-admin-session',e=>{
     active=e.detail?.active===true;revision++;session++;busy=false;catalog=[];order=[];saved='';edit();$('ttFeedback').textContent='';
     $('ttURL').value=active?url:'';
+    $('ttReset').disabled=!active;$('ttResetNotice').textContent='';$('ttLastReset').textContent='';
     for(const id of ['ttCards','ttRows','ttMessage','ttStatus'])$(id).replaceChildren();
     refresh();
   });

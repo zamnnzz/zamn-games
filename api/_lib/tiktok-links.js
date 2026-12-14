@@ -20,6 +20,12 @@ async function stats(db){
   const day=today();
   const read=async path=>(await db.ref(root+'/'+path).get()).val()||{};
   const [total,daily]=await Promise.all([read('total'),read('days/'+day)]);
-  return {ok:true,total,daily,day};
+  const {resetAt,...counts}=total;
+  return {ok:true,total:counts,daily,day,resetAt:resetAt||null};
 }
-module.exports={track,stats};
+async function resetVisits(db){
+  const at=Date.now();
+  await db.ref(root).update({'total/visit':0,['days/'+today()+'/visit']:0,'total/resetAt':at});
+  return {ok:true,resetAt:at};
+}
+module.exports={track,stats,resetVisits};

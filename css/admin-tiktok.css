@@ -20,3 +20,7 @@
 #tiktokLinks #ttSave{background:#5a269f;color:white}
 #ttEditor button:disabled{opacity:.45;cursor:default}
 @media(max-width:400px){#ttList img{display:none}}
+
+#tiktokLinks #ttReset{background:#fff3f5;color:#992344;border:1px solid #f1c4cf}
+#tiktokLinks #ttReset:disabled{opacity:.55;cursor:wait}
+#ttResetNotice:empty{display:none}

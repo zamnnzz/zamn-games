@@ -22,8 +22,8 @@
   <script defer src="/js/admin-game-ratings.js?v=1"></script>
   <script defer src="/js/admin-order-search.js?v=2"></script>
   <script defer src="/js/admin-coupons.js?v=5"></script>
-  <link rel="stylesheet" href="/css/admin-tiktok.css?v=2">
-  <script defer src="/js/admin-tiktok.js?v=2"></script>
+  <link rel="stylesheet" href="/css/admin-tiktok.css?v=3">
+  <script defer src="/js/admin-tiktok.js?v=3"></script>
   <script defer src="/js/admin-layout.js?v=1"></script>
   <style>
     #couponEditor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;align-items:end;background:#f9f5ff;padding:16px;border-radius:18px}
@@ -154,6 +154,8 @@
               <p id="ttFeedback" role="status"></p>
             </div>
             <div id="ttCards"></div>
+            <div class="tt-buttons"><button type="button" id="ttReset">تصفير الزيارات</button><small id="ttLastReset"></small></div>
+            <p id="ttResetNotice" role="status"></p>
             <h3>الضغطات حسب الوجهة</h3>
             <table><thead><tr><th>الوجهة</th><th>اليوم</th><th>الإجمالي</th></tr></thead><tbody id="ttRows"></tbody></table>
             <p id="ttStatus" role="status"></p>

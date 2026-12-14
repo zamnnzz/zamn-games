@@ -196,6 +196,11 @@ module.exports = async function support(req, res) {
     let body;
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return reply(res, 400, { error: 'invalid_json' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(res, 400, { error: 'invalid_json' });
+    if (req.method === 'POST' && body.action === 'reset-tiktok-visits') {
+      await requireAdmin(req);
+      if (!origin || body.confirm !== true) return reply(res,400,{ok:false});
+      return reply(res,200,await require('./_lib/tiktok-links').resetVisits(db));
+    }
     if (req.method === 'POST' && body.action === 'save-bio-games') {
       await requireAdmin(req);
       const ok=await require('./_lib/bio-games').save(db,body.order);
