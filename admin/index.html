@@ -22,6 +22,8 @@
   <script defer src="/js/admin-game-ratings.js?v=1"></script>
   <script defer src="/js/admin-order-search.js?v=2"></script>
   <script defer src="/js/admin-coupons.js?v=5"></script>
+  <link rel="stylesheet" href="/css/admin-tiktok.css?v=2">
+  <script defer src="/js/admin-tiktok.js?v=2"></script>
   <script defer src="/js/admin-layout.js?v=1"></script>
   <style>
     #couponEditor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;align-items:end;background:#f9f5ff;padding:16px;border-radius:18px}
@@ -69,6 +71,7 @@
             <a href="#coupons">كوبونات الخصم</a>
             <a href="#orderLookup">بحث برقم الطلب</a>
             <a href="#supportInbox">أرشيف الدعم</a>
+            <a href="#tiktokLinks">رابط تيك توك</a>
             <a href="#visitorSessions">جلسات الزوار</a>
             <a href="#customerMail">إعدادات البريد</a>
             <button type="button" id="adminTracking" aria-haspopup="dialog">التتبّع والتفعيل</button>
@@ -137,6 +140,25 @@
             <button class="admin-button" type="button" id="moreCustomerMail" hidden>عرض الرسائل الأقدم</button>
           </section>
           <div id="adminSupportPane" data-admin-view="supportInbox" hidden></div>
+          <section class="admin-panel" id="tiktokLinks" data-admin-view="tiktokLinks" hidden>
+            <div class="admin-panel-head"><h2 tabindex="-1">رابط تيك توك</h2><button id="ttRefresh" type="button">تحديث الأرقام</button></div>
+            <p>انسخ الرابط وحطّه في بايو تيك توك. صفحة الروابط متاحة لكل من معه الرابط.</p>
+            <input dir="ltr" id="ttURL" readonly aria-label="رابط البايو">
+            <div class="tt-buttons"><button type="button" id="ttCopy">نسخ الرابط</button><button type="button" id="ttShare">مشاركة</button><a href="/links/" target="_blank" rel="noopener">معاينة بدون احتساب</a></div>
+            <div id="ttMessage" role="status"></div>
+            <div id="ttEditor">
+              <h3>ألعاب البايو</h3>
+              <p>رتّب الألعاب بالأسهم. الإزالة تخفي اللعبة من البايو فقط.</p>
+              <div id="ttList"></div>
+              <div class="tt-buttons"><select id="ttGame" aria-label="اختر لعبة"></select><button type="button" id="ttAdd" disabled>إضافة لعبة</button><button type="button" id="ttSave" disabled>حفظ الترتيب</button></div>
+              <p id="ttFeedback" role="status"></p>
+            </div>
+            <div id="ttCards"></div>
+            <h3>الضغطات حسب الوجهة</h3>
+            <table><thead><tr><th>الوجهة</th><th>اليوم</th><th>الإجمالي</th></tr></thead><tbody id="ttRows"></tbody></table>
+            <p id="ttStatus" role="status"></p>
+            <small>اليوم بتوقيت الرياض. نحسب زيارة واحدة خلال ٣٠ دقيقة في المتصفح نفسه عند توفر التخزين المحلي. الأرقام تخص استخدام الرابط حتى لو تمت مشاركته خارج تيك توك.</small>
+          </section>
           <section class="admin-panel" id="visitorSessions" data-admin-view="visitorSessions" aria-labelledby="visitorTitle" hidden>
             <h2 id="visitorTitle" tabindex="-1">جلسات الزوار</h2>
             <section class="admin-live-sessions" aria-labelledby="liveVisitorTitle">

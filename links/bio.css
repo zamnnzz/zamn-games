@@ -1,0 +1,93 @@
+@font-face{font-family:ZamnBio;src:url(/fonts/tajawal/Tajawal-700-arabic-v12.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:ZamnBio;src:url(/fonts/tajawal/Tajawal-900-arabic-v12.woff2) format("woff2");font-weight:900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:ZamnBio,system-ui,sans-serif;color:#351750;background:radial-gradient(ellipse at 50% 0,#e4cfff,transparent 52%),linear-gradient(#f8f2ff,#fff8ee);min-height:100dvh}
+main{width:min(100%,510px);margin:auto;padding:16px 16px max(18px,env(safe-area-inset-bottom))}
+.logo{display:block;width:62px;height:62px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 6px 16px #54229630;object-fit:contain;margin:0}
+a{color:inherit;text-decoration:none;touch-action:manipulation;transition:transform .18s,box-shadow .18s}
+a:focus-visible{outline:3px solid #9d5bc6;outline-offset:3px}
+nav a{display:flex;align-items:center;gap:12px;font-weight:900}
+.brand{display:flex;justify-content:center;align-items:center;gap:22px;margin:5px auto 19px}
+.brand:before,.brand:after{content:"✦";font-size:19px;line-height:1;color:#a67bda;text-shadow:-17px -13px #fff,8px 14px #ffc471}
+.brand:after{transform:rotate(180deg)}
+nav{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+nav a{padding:9px 10px 9px 14px;border-radius:19px;background:#fff;font-size:19px;line-height:1.4;border:1px solid #ede0fa;box-shadow:0 3px 0 #40175209,0 6px 14px #40175207}
+nav img,nav b{width:clamp(48px,14vw,64px);aspect-ratio:1;object-fit:cover;border-radius:14px;flex:none}
+nav small{display:block;color:#776889;font-weight:700;font-size:14px;line-height:1.55;margin-top:2px}
+nav > a[data-go=packages]{background:linear-gradient(110deg,#fff6e7,#ffe6be);border-color:#f8d4aa}
+nav b{display:grid;place-items:center;background:#ffd095}
+svg{width:57%}
+footer a:after,nav a:after{content:"";width:30px;height:30px;margin-right:auto;flex:none;border-radius:50%;background-color:#f4edfc;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 6l-6 6 6 6' fill='none' stroke='%23664487' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:18px;background-position:center;background-repeat:no-repeat}
+nav a[data-go=packages]:after{background-color:#fffaf1}
+footer{margin-top:12px;color:#114f34}
+footer a{display:flex;gap:12px;align-items:center;font-weight:900;border-radius:19px;padding:9px 10px 9px 14px}
+footer a{background:#fff;border:1px solid #cde6cf;font-size:clamp(16px,4vw,19px)}
+footer b{display:grid;place-items:center;background:#1caa55;color:white;width:clamp(48px,14vw,64px);aspect-ratio:1;border-radius:14px;flex:none}
+footer small{display:block;font-weight:700;font-size:13px}
+footer small{color:#527960;font-size:14px}footer svg{width:64%;display:block}
+footer a:after{background-color:#e8f7ec}
+
+@media(max-width:375px){
+ nav a,footer a{padding-inline:8px;gap:8px}
+ nav a:after,footer a:after{width:24px;height:24px}
+ footer a{font-size:15px}
+ footer small,nav small{font-size:13px}
+}
+@media(max-height:740px){
+ .logo{width:50px;height:50px}
+ .brand{margin:0 auto 12px}
+
+ nav{gap:8px}
+ nav a,footer a{padding-block:6px}
+ footer{margin-top:8px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){nav a:hover,.cart-promo:hover{transform:translateY(-2px);box-shadow:0 6px 15px #42115c16}}
+@media(max-width:359px){main{padding-inline:10px}nav a{gap:8px;font-size:17px}nav small{font-size:12px}}
+
+.cart-promo{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#8650da,#512393 68%);border:2px solid #331353;box-shadow:0 4px #331353;color:#fff;border-radius:22px;padding:13px 16px;min-height:98px;margin-bottom:16px}
+.offer-gallery{width:40%;margin-inline-start:auto;pointer-events:none;isolation:isolate}
+.cart-art{
+ position:relative;isolation:isolate;pointer-events:none;width:100%;aspect-ratio:2.3
+}
+.cart-art::before{
+ content:"";position:absolute;inset:-55% -12%;z-index:-1;
+ background:repeating-conic-gradient(from 6deg,#fff1 0deg 10deg,transparent 10deg 22deg),radial-gradient(#fff4,transparent 70%);
+ mask-image:radial-gradient(ellipse,black 20%,transparent 72%)
+}
+.cart-art::after{
+ content:"✦";position:absolute;left:9%;top:-10%;color:#fff2a1;font-size:clamp(16px,4cqi,26px);line-height:1;
+ text-shadow:27cqi 1cqi #ffda60,8cqi 15cqi #fff;z-index:3
+}
+.cart-art img{
+ position:absolute;width:34%;top:17%;aspect-ratio:1;object-fit:contain;border-radius:21%;
+ background:white;border:2px solid #fff;box-shadow:0 3px 0 #361750,0 8px 12px #20093855
+}
+.cart-art img:first-child{width:39%;left:30.5%;top:0;z-index:2;transform:rotate(-4deg)}
+.cart-art img:nth-child(2){left:1%;transform:rotate(-13deg)}
+.cart-art img:nth-child(3){right:1%;transform:rotate(13deg)}
+.cart-promo{container-type:inline-size}
+.cart-promo>div:first-child{width:59%;z-index:1}
+.cart-promo h1{font-weight:900;line-height:1.4;font-size:clamp(16px,5.65cqi,25px);text-wrap:balance;color:#ffe297;margin:0 0 7px}
+.cart-promo span{display:inline-flex;align-items:center;gap:12px;background:#fff7eb;color:#512393;border-radius:32px;font-size:clamp(14px,4cqi,17px);padding:6px 14px;font-weight:900}
+.cart-promo span:after{content:"";width:7px;height:7px;border-left:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+
+.games-head{display:flex;align-items:center;justify-content:space-between;margin:17px 2px 4px}
+.games-head h2{font-size:23px;font-weight:900;margin:0}
+.all-games{font-size:16px;color:#a54613;font-weight:900;padding-block:11px}
+.all-games:hover{text-decoration:underline;text-underline-offset:4px}
+#bioGames{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:none;padding:3px 0 10px;align-items:flex-start}
+#bioGames:empty,#bioGames::-webkit-scrollbar{display:none}
+#bioGames a{display:block;text-align:center;flex:0 0 calc((100% - 30px)/3.5);min-width:0;scroll-snap-align:start;box-shadow:none;background:none;border:none;border-radius:0;padding:0;font-size:clamp(14px,3.8vw,18px);line-height:1.4}
+#bioGames a:focus-visible{outline-offset:-2px}
+#bioGames a:after,#bioGames small{display:none}
+#bioGames img{display:block;width:100%;height:auto;aspect-ratio:1;border:2px solid #fff;border-radius:18%;box-shadow:0 2px 5px #43157520;margin-bottom:9px}
+@media(max-width:360px){#bioGames a{flex-basis:calc((100% - 20px)/2.88)}}
+@media(hover:hover){#bioGames a:hover img{border-color:#b686ec}}
+#bioGames{direction:rtl;touch-action:pan-x pan-y pinch-zoom;user-select:none;cursor:grab}
+#bioGames img,#bioGames a{-webkit-user-drag:none}
+#bioGames.dragging{scroll-snap-type:none;cursor:grabbing}
+#bioGames.dragging a{cursor:grabbing}
+#bioGames .all-tile{scroll-snap-align:end}
+#bioGames .all-tile span{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#512393;color:white;border-radius:18%;margin-bottom:9px}
+#bioGames .all-tile svg{width:32%}
+#bioGames .all-tile small{display:block;font-size:13px;color:#725187;margin:0}

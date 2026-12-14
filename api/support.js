@@ -139,6 +139,7 @@ module.exports = async function support(req, res) {
     if (!['GET', 'POST', 'PATCH'].includes(req.method)) { res.setHeader('Allow', 'GET, POST, PATCH'); return reply(res, 405, { error: 'method_not_allowed' }); }
     const { db, key } = services();
     if (req.method === 'GET') {
+      if (req.query?.action === 'bio-games') return reply(res,200,await require('./_lib/bio-games').read(db));
       if (req.query?.action === 'baynana-reports') {
         const session = requireOwner(req, key);
         if (!session.baynanaReports || !process.env.ZAMN_SUPPORT_ADMIN_PIN) throw Error('unauthorized');
@@ -150,6 +151,7 @@ module.exports = async function support(req, res) {
         return reply(res, 200, { ok: true, reports });
       }
       const accounts = await requireAdmin(req);
+      if (req.query?.action === 'tiktok-stats') return reply(res,200,await require('./_lib/tiktok-links').stats(db));
       if (req.query?.action === 'order-lookup') {
         return reply(res,200,await require('./_lib/order-lookup').lookup(accounts,req.query.ref));
       }
@@ -194,6 +196,16 @@ module.exports = async function support(req, res) {
     let body;
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return reply(res, 400, { error: 'invalid_json' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(res, 400, { error: 'invalid_json' });
+    if (req.method === 'POST' && body.action === 'save-bio-games') {
+      await requireAdmin(req);
+      const ok=await require('./_lib/bio-games').save(db,body.order);
+      return reply(res,ok?200:400,{ok});
+    }
+    if (req.method === 'POST' && body.action === 'tiktok-event') {
+      if (!origin || req.headers['sec-fetch-site'] === 'cross-site') return reply(res,403,{ok:false});
+      const code=await require('./_lib/tiktok-links').track(db,key,req,body.event,n=>admin.database.ServerValue.increment(n));
+      return reply(res,code,{ok:code===200});
+    }
     if (req.method === 'POST' && body.action === 'resend-customer-mail') {
       const accounts = await requireAdmin(req);
       const {resendCustomerMail} = await import('./_lib/zamn-admin-mail.mjs');
