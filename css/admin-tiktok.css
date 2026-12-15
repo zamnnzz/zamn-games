@@ -24,3 +24,19 @@
 #tiktokLinks #ttReset{background:#fff3f5;color:#992344;border:1px solid #f1c4cf}
 #tiktokLinks #ttReset:disabled{opacity:.55;cursor:wait}
 #ttResetNotice:empty{display:none}
+
+#socialChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:1rem}
+#tiktokLinks #socialChoices button{display:grid;justify-items:center;align-content:center;gap:5px;background:#fff;border:1px solid var(--admin-line);border-radius:18px;padding:18px 6px;color:var(--admin-ink);transition:box-shadow .15s,border-color .15s}
+#tiktokLinks #socialChoices button:hover{border-color:#9972cc;box-shadow:0 5px 16px #51278514}
+#socialChoices span{display:grid;place-items:center;width:40px;height:40px;color:white;background:#191624;border-radius:13px;font:700 23px system-ui}
+#socialChoices [data-platform=tiktok] span{text-shadow:2px 1px #fe2c55,-2px -1px #25f4ee}
+#socialChoices [data-platform=instagram] span{background:linear-gradient(35deg,#ff9d34,#dc2667,#823bc4)}
+#socialChoices strong{font-size:1.6rem;color:var(--admin-purple);line-height:1.2}
+#socialChoices small{font-weight:500}
+@media(max-width:620px){
+ #socialChoices{grid-template-columns:1fr;gap:8px}
+ #tiktokLinks #socialChoices button{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;justify-items:start;align-items:center;gap:0 12px;padding:12px 14px}
+ #socialChoices span{grid-row:1/3}
+ #socialChoices small{grid-column:2;grid-row:2}
+ #socialChoices strong{grid-column:3;grid-row:1/3}
+}

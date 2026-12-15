@@ -151,6 +151,7 @@ module.exports = async function support(req, res) {
         return reply(res, 200, { ok: true, reports });
       }
       const accounts = await requireAdmin(req);
+      if (req.query?.action === 'social-stats') return reply(res,200,await require('./_lib/tiktok-links').overview(db));
       if (req.query?.action === 'tiktok-stats') return reply(res,200,await require('./_lib/tiktok-links').stats(db));
       if (req.query?.action === 'order-lookup') {
         return reply(res,200,await require('./_lib/order-lookup').lookup(accounts,req.query.ref));
@@ -196,19 +197,22 @@ module.exports = async function support(req, res) {
     let body;
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return reply(res, 400, { error: 'invalid_json' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(res, 400, { error: 'invalid_json' });
-    if (req.method === 'POST' && body.action === 'reset-tiktok-visits') {
+    if (req.method === 'POST' && ['reset-tiktok-visits','reset-social-visits'].includes(body.action)) {
       await requireAdmin(req);
       if (!origin || body.confirm !== true) return reply(res,400,{ok:false});
-      return reply(res,200,await require('./_lib/tiktok-links').resetVisits(db));
+      const source=body.action==='reset-tiktok-visits'?'tiktok':body.source;
+      if(!source)return reply(res,400,{ok:false});
+      const result=await require('./_lib/tiktok-links').resetVisits(db,source);
+      return reply(res,result.ok?200:400,result);
     }
     if (req.method === 'POST' && body.action === 'save-bio-games') {
       await requireAdmin(req);
       const ok=await require('./_lib/bio-games').save(db,body.order);
       return reply(res,ok?200:400,{ok});
     }
-    if (req.method === 'POST' && body.action === 'tiktok-event') {
+    if (req.method === 'POST' && ['tiktok-event','social-event'].includes(body.action)) {
       if (!origin || req.headers['sec-fetch-site'] === 'cross-site') return reply(res,403,{ok:false});
-      const code=await require('./_lib/tiktok-links').track(db,key,req,body.event,n=>admin.database.ServerValue.increment(n));
+      const code=await require('./_lib/tiktok-links').track(db,key,req,body.event,n=>admin.database.ServerValue.increment(n),body.action==='tiktok-event'?'tiktok':body.source||null);
       return reply(res,code,{ok:code===200});
     }
     if (req.method === 'POST' && body.action === 'resend-customer-mail') {

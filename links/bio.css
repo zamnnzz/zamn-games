@@ -91,3 +91,10 @@ footer a:after{background-color:#e8f7ec}
 #bioGames .all-tile span{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#512393;color:white;border-radius:18%;margin-bottom:9px}
 #bioGames .all-tile svg{width:32%}
 #bioGames .all-tile small{display:block;font-size:13px;color:#725187;margin:0}
+
+main{position:relative}
+#shareZamn{position:absolute;top:16px;left:14px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #e3d3f7;background:#fff;color:#652ba8;box-shadow:0 3px 10px #551e9612;cursor:pointer}
+#shareZamn:hover{background:#faf6ff;border-color:#b491e0}
+#shareZamn:active{transform:scale(.96)}
+#shareZamn:focus-visible{outline:3px solid #6725bc;outline-offset:2px}
+#shareStatus:not(:empty){position:fixed;z-index:4;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#351750;color:white;padding:10px 18px;border-radius:22px;white-space:nowrap}

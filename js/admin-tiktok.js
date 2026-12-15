@@ -1,7 +1,27 @@
 (()=>{
   const $=id=>document.getElementById(id), panel=$('tiktokLinks');
   const labels={games:'كل الألعاب',zoom:'زوم',fawazeer:'فوازير',letters:'حروف وألوف',million:'من سيربح المليون',packages:'الباقات',contact:'التواصل السابق',home:'الرئيسية السابقة',offer:'٣ ألعاب بسعر لعبتين',whatsapp:'واتساب'};
-  const url='https://zamn.games/links/?s=tiktok';
+  const names={tiktok:'تيك توك',twitter:'تويتر',instagram:'إنستقرام'};
+  const choices=[...$('socialChoices').querySelectorAll('button')];
+  let selected='',url='',stats={},resetting=false;
+  function show(source){
+    selected=source;
+    $('socialChoices').hidden=!!source;
+    $('socialDetail').hidden=!source;
+    $('ttEditor').hidden=!!source;
+    url=source?'https://zamn.games/links/?s='+source:'';
+    $('ttURL').value=url;
+    $('socialName').textContent=source?names[source]:'';
+    for(const id of ['ttMessage','ttResetNotice','ttLastReset','ttCards','ttRows'])$(id).replaceChildren();
+    if(source&&stats[source])draw(stats[source]);
+    if(source)$('socialName').focus();
+  }
+  for(const button of choices)button.onclick=()=>show(button.dataset.platform);
+  $('socialBack').onclick=()=>{
+    const previous=selected;show('');
+    choices.find(b=>b.dataset.platform===previous)?.focus();
+    refresh();
+  };
   let active=false,revision=0;
   const format=n=>Number(n||0).toLocaleString('ar-SA');
   const cell=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;return node};
@@ -67,9 +87,11 @@
     const id=++revision;await loadGames();if(id!==revision)return;
     $('ttStatus').textContent='جارٍ تحميل الأرقام…';
     try{
-      const data=await window.ZamnSupport.request('GET',null,'?action=tiktok-stats');
+      const data=await window.ZamnSupport.request('GET',null,'?action=social-stats');
       if(id!==revision)return;
-      draw(data);
+      stats=data.platforms;
+      for(const button of choices)button.querySelector('strong').textContent=format(stats[button.dataset.platform].daily.visit);
+      if(selected)draw(stats[selected]);
       $('ttStatus').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-SA',{timeZone:'Asia/Riyadh'});
     }catch{if(id===revision)$('ttStatus').textContent='تعذّر تحديث الأرقام. حاول مرة ثانية.'}
   }
@@ -87,28 +109,32 @@
   $('ttRefresh').onclick=refresh;
   $('ttReset').onclick=async()=>{
     const button=$('ttReset'),notice=$('ttResetNotice');
-    if(!active||button.disabled||!confirm('تصفير زيارات اليوم وإجمالي زيارات رابط تيك توك؟ ستبقى الضغطات وترتيب الألعاب كما هي. لا يمكن التراجع عن التصفير.'))return;
+    if(!active||!selected||resetting||!confirm('تصفير زيارات اليوم وإجمالي زيارات رابط '+names[selected]+'؟ ستبقى الضغطات وترتيب الألعاب كما هي. لا يمكن التراجع عن التصفير.'))return;
     const token=session;
-    button.disabled=true;revision++;
+    const source=selected;resetting=button.disabled=true;revision++;
     notice.textContent='جارٍ تصفير الزيارات…';
     try{
-      const result=await window.ZamnSupport.request('POST',{action:'reset-tiktok-visits',confirm:true});
+      const result=await window.ZamnSupport.request('POST',{action:'reset-social-visits',source,confirm:true});
       if(token!==session)return;
       if(!result.ok)throw Error();
-      notice.textContent='تم تصفير الزيارات. احتفظنا بجميع الضغطات.';
-      $('ttCards').replaceChildren();
+      delete stats[source];
+      choices.find(b=>b.dataset.platform===source).querySelector('strong').textContent='—';
+      if(selected===source){
+        notice.textContent='تم تصفير الزيارات. احتفظنا بجميع الضغطات.';
+        $('ttCards').replaceChildren();
+      }
       await refresh();
-    }catch{if(token===session)notice.textContent='تعذّر تأكيد التصفير. حدّث الأرقام للتحقق.'}
-    finally{if(token===session)button.disabled=false}
+    }catch{if(token===session&&source===selected)notice.textContent='تعذّر تأكيد التصفير. حدّث الأرقام للتحقق.'}
+    finally{if(token===session)resetting=button.disabled=false}
   };
   window.addEventListener('zamn-admin-session',e=>{
     active=e.detail?.active===true;revision++;session++;busy=false;catalog=[];order=[];saved='';edit();$('ttFeedback').textContent='';
-    $('ttURL').value=active?url:'';
+    stats={};resetting=false;show('');for(const b of choices)b.querySelector('strong').textContent='—';
     $('ttReset').disabled=!active;$('ttResetNotice').textContent='';$('ttLastReset').textContent='';
     for(const id of ['ttCards','ttRows','ttMessage','ttStatus'])$(id).replaceChildren();
     refresh();
   });
-  window.addEventListener('zamn-admin-view',refresh);
+  window.addEventListener('zamn-admin-view',()=>{show('');refresh()});
   document.addEventListener('visibilitychange',refresh);
   setInterval(refresh,30000);
 })();
