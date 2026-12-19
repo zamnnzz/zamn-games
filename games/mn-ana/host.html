@@ -975,7 +975,7 @@ if(hostSession){
 const rounds = window.MnAnaRounds;
 
 let state=null;
-let displaySync=null;
+
 let lastHostChoicesKey="";
 let hostResultsShown=false;
 const el=id=>document.getElementById(id);
@@ -1007,11 +1007,6 @@ onValue(gameRef,snap=>{
     el("connection").textContent="متصل — خطأ عرض";
   }
 },err=>{el("connection").textContent="تعذر الاتصال";console.error(err)});
-onValue(ref(db,`${sessionPath}/display`),snap=>{
-  displaySync=snap.val()||null;
-  try{render();}catch(e){console.error("Host display sync render error",e);}
-});
-
 function teamData(n){return state?.teams?.[n]||state?.teams?.[String(n)]||{}}
 function roundQuestionLimit(r){
   const requested=Number(state?.settings?.questionsPerRound||10);
@@ -1058,6 +1053,11 @@ for(const input of mirrors) input.addEventListener('change',async()=>{
     for(const control of mirrors) control.disabled=false;
   }
 });
+// The host advances the shared session independently of connected screens.
+function questionReady(){
+  return !!(state?.gameStarted && !state.gameFinished && !state.sectionGate?.active &&
+    state.question?.historyKey && Number(state.qIndex)>=0);
+}
 function render(){
   syncMirror();
   const t1=teamData(1),t2=teamData(2);
@@ -1126,15 +1126,6 @@ function render(){
     el("hostAnswer").textContent=state?.question?.answer||"—";
   }
   el("hostQpoints").textContent=Number(state?.question?.points||0);
-
-  const currentQuestionKey=`${Number(state?.round||1)}:${Number(state?.qIndex??-1)}:${state?.question?.historyKey||""}`;
-  const isInitialQuestion=Number(state?.round||1)===1 && Number(state?.qIndex??-1)===0;
-  const displayOnSameQuestion=
-    !!state?.gameStarted &&
-    (
-      (isInitialQuestion && (!displaySync || !displaySync.key)) ||
-      (!!displaySync && displaySync.key===currentQuestionKey)
-    );
 
   const qx2=state?.question?.x2Team;
   const qx2El=el("questionX2");
@@ -1227,7 +1218,7 @@ function render(){
   el("whoTeam1Name").textContent=t1.name||"الفريق الأول";
   el("whoTeam2Name").textContent=t2.name||"الفريق الثاني";
 
-  if(nextBtn && state?.gameStarted) nextBtn.disabled=!displayOnSameQuestion;
+  if(nextBtn && state?.gameStarted) nextBtn.disabled=!questionReady();
   if(prevBtn){
     const atVeryFirst=currentRound===1 && currentIndex<=0;
     prevBtn.disabled=!state?.gameStarted || atVeryFirst;
@@ -1358,9 +1349,7 @@ window.startGameNow=async()=>{
 };
 
 window.nextQuestion=async()=>{
-  const currentQuestionKey=`${Number(state?.round||1)}:${Number(state?.qIndex??-1)}:${state?.question?.historyKey||""}`;
-  const isInitialQuestion=Number(state?.round||1)===1 && Number(state?.qIndex??-1)===0;
-  if(state?.gameStarted && !isInitialQuestion && (!displaySync || displaySync.key!==currentQuestionKey)) return;
+  if(state?.gameStarted && !questionReady()) return;
   selectedAwardTeam=0;
 
   const r=Number(state?.round||1);
@@ -1544,9 +1533,7 @@ window.closeWhoAnswered=()=>{
 window.requestNextQuestion=async()=>{
   if(!state?.gameStarted || state?.gameFinished) return;
 
-  const currentQuestionKey=`${Number(state?.round||1)}:${Number(state?.qIndex??-1)}:${state?.question?.historyKey||""}`;
-  const isInitialQuestion=Number(state?.round||1)===1 && Number(state?.qIndex??-1)===0;
-  if(!isInitialQuestion && (!displaySync || displaySync.key!==currentQuestionKey)) return;
+  if(!questionReady()) return;
 
   if(!state?.question?.historyKey){
     return advanceQuestion();
@@ -1568,9 +1555,7 @@ window.resolveQuestionAndNext=async(answeringTeam)=>{
   whoAnsweredBusy=true;
 
   try{
-    const currentQuestionKey=`${Number(state?.round||1)}:${Number(state?.qIndex??-1)}:${state?.question?.historyKey||""}`;
-    const isInitialQuestion=Number(state?.round||1)===1 && Number(state?.qIndex??-1)===0;
-    if(!isInitialQuestion && (!displaySync || displaySync.key!==currentQuestionKey)) return;
+    if(!questionReady()) return;
 
     if(!state?.question?.historyKey) return;
 
@@ -1706,9 +1691,7 @@ window.previousQuestion=async()=>{
 
 // دالة الانتقال الأصلية بعد أن يتم حسم السؤال من نافذة "من جاوب؟".
 window.advanceQuestion=async()=>{
-  const currentQuestionKey=`${Number(state?.round||1)}:${Number(state?.qIndex??-1)}:${state?.question?.historyKey||""}`;
-  const isInitialQuestion=Number(state?.round||1)===1 && Number(state?.qIndex??-1)===0;
-  if(state?.gameStarted && !isInitialQuestion && (!displaySync || displaySync.key!==currentQuestionKey)) return;
+  if(state?.gameStarted && !questionReady()) return;
 
   const r=Number(state?.round||1);
   const limit=roundQuestionLimit(r);

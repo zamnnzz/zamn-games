@@ -463,7 +463,7 @@ function renderMirror(){
   const q=state?.question, round=Number(state?.round);
   const visible=!!(saved && state?.settings?.showQuestionOnBuzzer===true &&
     state.gameStarted && !state.gameFinished && !state.sectionGate?.active &&
-    q?.historyKey && state.display?.key===String(round)+":"+state.qIndex+":"+q.historyKey);
+    q?.historyKey && Number(state.qIndex)>=0 && round>=1 && round<=3);
   el("mirrorPanel").hidden=!visible;
   document.body.classList.toggle("show-question",visible);
   const text=el("mirrorText"),answer=el("mirrorAnswer"),options=el("mirrorChoices");

@@ -942,11 +942,15 @@ onValue(gameRef,snap=>{
   if(!snap.exists()) return;
   try{
   const s=snap.val();
+  const joiningMidGame=!latestState && s.gameStarted &&
+    (Number(s.round)>1 || Number(s.qIndex)>0 || s.question?.revealed || s.sectionGate?.active ||
+     (s.startSignal?.at && Date.now()-s.startSignal.at>5000));
   latestState=s;
   recordProgress(s);
 
   // عند تحديث الصفحة أثناء لعبة جارية: ارجع مباشرة لنفس الحالة بدون أي أنميشن.
-  if(isPageReload && !refreshStateRestored && s.gameStarted && !s.gameFinished){
+  if(!refreshStateRestored && s.gameStarted && !s.gameFinished &&
+     (isPageReload || joiningMidGame || (!gameTitleIntroFinished && (Number(s.round)>1 || Number(s.qIndex)>0)))){
     refreshStateRestored=true;
     gameTitleIntroShown=true;
     gameTitleIntroFinished=true;
@@ -1045,7 +1049,7 @@ onValue(gameRef,snap=>{
 
   // شاشة بداية الفقرة تظهر مرة عند دخول الفقرة الثانية والثالثة.
   const currentRound=Number(s.round||1);
-  if(s.gameStarted && currentRound>=2 && currentRound<=3 && currentRound!==lastIntroRound){
+  if(s.gameStarted && !s.gameFinished && currentRound>=2 && currentRound<=3 && currentRound!==lastIntroRound){
     lastIntroRound=currentRound;
 
     const labels={
