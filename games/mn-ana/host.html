@@ -754,7 +754,14 @@ body[data-round="1"] #hostAnswer{
 }
 
 </style>
-</head>
+<style>
+.mirror-setting{display:flex;gap:10px;align-items:center;justify-content:center;background:#fff9ee;color:var(--ink);padding:10px 8px;border:2px solid var(--ink);border-radius:16px;font-size:15px;font-weight:900;cursor:pointer;margin:8px 0}
+.start-game-box .mirror-setting{margin:0 auto 16px;min-height:54px;font-size:clamp(15px,4vw,20px)}
+.mirror-setting input{appearance:none;flex:none;width:44px;height:26px;border:2px solid var(--ink);border-radius:18px;padding:2px;background:#dcd6e3;cursor:pointer;margin:0}
+.mirror-setting input:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.mirror-setting input:checked{background:var(--green)}
+.mirror-setting input:checked:before{transform:translateX(-18px)}
+</style></head>
 <body>
 <div class="wrap">
   <div class="logo">من أنا؟</div>
@@ -829,6 +836,7 @@ body[data-round="1"] #hostAnswer{
       </div>
       <span id="buzzerState" class="buzzer-state-pill">مغلق</span>
     </div>
+    <label class="mirror-setting"><input type="checkbox" role="switch" data-mirror>إظهار السؤال في صفحة الجرس</label>
     <div id="winnerBox" class="status winner buzzer-winner-box">لا يوجد ضغط بعد</div>
     <div class="buzzer-control-stack">
       <button class="btn green buzzer-control-btn" onclick="openBuzzer()">فتح الجرس</button>
@@ -865,6 +873,7 @@ body[data-round="1"] #hostAnswer{
 
 <div id="startGameOverlay" class="start-game-overlay hidden">
   <div class="start-game-box">
+    <label class="mirror-setting"><input type="checkbox" role="switch" data-mirror>إظهار السؤال في صفحة الجرس</label>
     <button id="startGameBtn" class="start-game-btn" onclick="startGameNow()">
       بدء اللعبة
     </button>
@@ -1033,7 +1042,24 @@ function toDotlessArabic(text=""){
 }
 
 
+const mirrors=document.querySelectorAll('[data-mirror]');
+function syncMirror(){
+  for(const input of mirrors) input.checked=state?.settings?.showQuestionOnBuzzer===true;
+}
+for(const input of mirrors) input.addEventListener('change',async()=>{
+  const enabled=input.checked;
+  for(const control of mirrors) control.disabled=true;
+  try{
+    await update(gameRef,{'settings/showQuestionOnBuzzer':enabled});
+  }catch(error){
+    showInappNotice('تعذّر حفظ خيار عرض السؤال. حاول مرة ثانية.');
+  }finally{
+    syncMirror();
+    for(const control of mirrors) control.disabled=false;
+  }
+});
 function render(){
+  syncMirror();
   const t1=teamData(1),t2=teamData(2);
   el("team1Name").textContent=t1.name||"الفريق الأول";
   el("team2Name").textContent=t2.name||"الفريق الثاني";
