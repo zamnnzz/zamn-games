@@ -1,7 +1,7 @@
-import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-56';
+import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-57';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-1';
 
-import { paymentPanel, warmStream } from './stream-embed.js?v=5';
+import { paymentPanel, warmStream } from './stream-embed.js?v=6';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -21,6 +21,12 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=5';
   let embedded;
   let busy = false;
   let rejectCoupon;
+  const wait=document.getElementById('pay-wait');
+  function reveal(){wait.hidden=true;document.querySelector('.basket').inert=false}
+  document.querySelector('.basket').inert=true;
+  const deadline=setTimeout(reveal,6500);
+
+  function finishWait(){ clearTimeout(deadline);reveal() }
 
   function setRedirecting(pending) {
     redirect.hidden = !pending;
@@ -64,6 +70,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=5';
     status.textContent = returning ? 'جارٍ التحقق من الدفع…' : '';
     const inline=embedded && selectedProvider==='stream' && !returning;
     if(inline){
+
       paymentMethods.firstElementChild.disabled=true;
       document.getElementById('extras').inert=true;
       continuePayment.hidden=true;
@@ -154,6 +161,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=5';
       retry.textContent = returning ? 'إعادة التحقق' : 'إعادة المحاولة';
       retry.hidden = fromReview;
     } finally {
+      if(inline)finishWait();
       if (!navigating) {
         setRedirecting(false);
         busy = false;
@@ -367,24 +375,31 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=5';
           embedded=paymentPanel({item,formatTotal,cta:continuePayment,methods:container,status});
           if(contents.length===1)document.getElementById('order-details-toggle').setAttribute('aria-expanded','true');
         }
-        continuePayment.addEventListener('click', async event => {
+        async function proceed(){
+          const method=selectedProvider;
+          if(!await allowed() || busy || document.querySelector('#coupon button')?.disabled)return;
+          if(method!==selectedProvider || method==='bank')return;
+          return prepare(true,method);
+        }
+        continuePayment.addEventListener('click', event => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
-          if(!await allowed() || busy || document.querySelector('#coupon button')?.disabled)return;
-          if(selectedProvider==='bank')return;
-          prepare(true, selectedProvider);
+          proceed();
         });
         status.textContent = '';
         if(embedded){
           // Reserve a coupon or multi-game offer only once the buyer chooses Stream.
           const loadCard=()=>{
             if(selectedProvider==='stream' && !item.coupon && !item.free?.length &&
-              product!=='new-games-offer' && location.hash!=='#coupon-code')continuePayment.click();
+              product!=='new-games-offer' && location.hash!=='#coupon-code')return proceed();
           };
 
           container.firstElementChild.addEventListener('change',loadCard);
           continuePayment.textContent='فتح الدفع بالبطاقة أو المحفظة';
-          if(provider==='stream')purchases.then(data=>{if(data && !busy && !document.querySelector('#coupon input:focus'))loadCard()});
+          if(provider==='stream'){
+            const data=await purchases;
+            if(data && !busy && !document.querySelector('#coupon input:focus'))await loadCard();
+          }
         }
         return;
       }
@@ -406,5 +421,5 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=5';
   }
 
   status.classList.add('loading-order');
-  start().finally(()=>status.classList.remove('loading-order'));
+  start().finally(()=>{status.classList.remove('loading-order');finishWait()});
 })();

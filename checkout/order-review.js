@@ -311,9 +311,9 @@ export async function showBankTransfer(item,gift,mount) {
       ${coupon&&Number.isFinite(bank.holdUntil)?'<p>الخصم محجوز حتى '+new Date(bank.holdUntil).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})+' بتوقيت جهازك. أرفق الإيصال قبل انتهاء الحجز.</p>':''}
       <dl class="zamn-bank-account">
         <div class="zamn-bank-fixed"><dt>حساب التحويل</dt><dd>مصرف الراجحي</dd></div>
-        <div class="zamn-bank-beneficiary"><dt>اسم صاحب الحساب</dt><dd><bdi>${bank.name}</bdi><button type="button" aria-label="نسخ اسم صاحب الحساب" data-copy>${copyIcon}</button></dd></div>
-        <div><dt>رقم الحساب</dt><dd><bdi dir="ltr">${bank.account}</bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
-        <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr">${bank.iban}</bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
+        <div class="zamn-bank-beneficiary"><dt>اسم صاحب الحساب</dt><dd><bdi></bdi><button type="button" aria-label="نسخ اسم صاحب الحساب" data-copy>${copyIcon}</button></dd></div>
+        <div><dt>رقم الحساب</dt><dd><bdi dir="ltr"></bdi><button type="button" aria-label="نسخ رقم الحساب" data-copy>${copyIcon}</button></dd></div>
+        <div><dt>رقم الآيبان</dt><dd><bdi dir="ltr"></bdi><button type="button" aria-label="نسخ الآيبان" data-copy>${copyIcon}</button></dd></div>
       </dl>
       <form class="zamn-transfer-form">
         <div class="zamn-transfer-intro"><strong>إثبات التحويل</strong>
@@ -330,6 +330,9 @@ export async function showBankTransfer(item,gift,mount) {
       </form>
       <small role="status"></small>
     </div>`;
+  dialog.querySelectorAll('.zamn-bank-account bdi').forEach((el,i)=>{
+    el.textContent=[bank.name,bank.account,bank.iban][i];
+  });
   const status = dialog.querySelector('[role="status"]');
   for (const button of dialog.querySelectorAll('[data-copy]')) {
     let resetFeedback;
@@ -434,6 +437,9 @@ export async function showBankTransfer(item,gift,mount) {
     const file = receipt.files[0];
     if (sender.length < 2) { status.textContent='أدخل اسم صاحب الحساب المحوّل منه.'; return; }
     if (!file || file.size > 3145728) { status.textContent='أرفق إيصالًا لا يتجاوز ٣ ميجابايت.'; return; }
+    if (!file.size || !['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)) {
+      status.textContent='اختر صورة JPG أو PNG أو WebP أو ملف PDF صالحًا.'; return;
+    }
     const locked = [...document.querySelectorAll('#payment-methods input:not(:disabled),#bank-inline input:not(:disabled),#bank-inline [data-camera]:not(:disabled),#coupon button:not(:disabled),#coupon-applied button:not(:disabled)')];
     locked.forEach(control => control.disabled=true);
     submit.disabled = true;

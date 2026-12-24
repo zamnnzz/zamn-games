@@ -65,8 +65,6 @@ main.basket[data-step=pay] #pay-order{padding:11px 15px;gap:11px}
 #add-code{font-size:14px;min-height:38px}
 main.basket[data-step=pay] #payment-methods legend,
 main.basket[data-step=pay] #payment-methods .zamn-gift,
-main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #payment-methods .zamn-payment-option:first-child{display:none!important}
-main.basket[data-step=pay]:has(#stream-panel:not([hidden])) .payment:not(:has(.zamn-payment-option:not(:first-child):not([hidden]),[data-method-status]:not([hidden]),#status:not(:empty),.purchase-note:not([hidden]))){display:none}
 main.basket[data-step=pay] .payment{padding:0;background:none;border:0;box-shadow:none}
 main.basket[data-step=pay] #payment-methods .zamn-payment-options{display:flex;flex-flow:row wrap;gap:7px}
 main.basket[data-step=pay] #payment-methods .zamn-payment-option{flex:1 0 auto;justify-content:center;padding:8px;gap:6px;min-height:48px;border-radius:14px;font-size:14px}
@@ -87,15 +85,15 @@ main.basket[data-step=pay] #stream-panel{padding:0;background:#fafafa;border:1px
 #stream-frame iframe{border-radius:0 0 20px 20px}
 #stream-fallback{margin:0 auto;padding:14px}
 @media(min-width:920px){
- main.basket[data-step=pay]:has(#payment-methods):has(#stream-panel:not([hidden])){
+ main.basket[data-step=pay]:has(#payment-methods):has(:is(#stream-panel,#bank-inline):not([hidden])){
   max-width:948px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto auto 1fr;gap:0 22px;align-items:start
  }
- main.basket[data-step=pay]:has(#stream-panel:not([hidden])) header{grid-area:1/1/2/3;margin-bottom:10px}
- main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #pay-order{grid-area:2/1;padding:14px}
- main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #pay-order img{width:52px;height:52px}
- main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #extras{grid-area:3/1;margin:0;padding:6px 18px}
- main.basket[data-step=pay]:has(#stream-panel:not([hidden])) .summary{grid-area:4/1;margin-top:14px}
- main.basket[data-step=pay]:has(#stream-panel:not([hidden])) .payment{grid-area:5/1;margin-top:10px;background:white;border:1px solid #e3d8f3;border-radius:20px;padding:10px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) header{grid-area:1/1/2/3;margin-bottom:10px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #pay-order{grid-area:2/1;padding:14px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #pay-order img{width:52px;height:52px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #extras{grid-area:3/1;margin:0;padding:6px 18px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) .summary{grid-area:4/1;margin-top:14px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) .payment{grid-area:5/1;margin-top:10px;background:white;border:1px solid #e3d8f3;border-radius:20px;padding:10px}
  main.basket[data-step=pay] #stream-panel{grid-area:2/2/7/3}
 }
 main.basket[data-step=pay] #payment-methods .zamn-payment-option:not(:first-child){flex:1 1 0;min-width:0;padding:6px 3px;min-height:46px;gap:4px;white-space:nowrap}
@@ -108,4 +106,98 @@ main.basket[data-step=pay] #payment-methods :is(.zamn-tabby-badge,.zamn-tamara s
  main.basket[data-step=pay] #pay-order{padding:8px 12px}
  main.basket[data-step=pay] #payment-methods .zamn-payment-option{background-color:white}
  main.basket[data-step=pay] #payment-methods .zamn-payment-option:has(input:checked){background-color:#f1eaff}
+}
+#pay-wait:not([hidden]){position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:radial-gradient(ellipse at center,#fff,#f3edff);z-index:9999;color:#421a78;font-size:20px;animation:pay-release 0s 9s forwards}
+#pay-wait img{border-radius:16px;box-shadow:0 6px 18px #6327cb26}
+#pay-wait span{background:#e4d8fb;border-radius:8px;width:140px;height:5px;overflow:hidden}
+#pay-wait span:after{content:"";display:block;background:#7434df;width:50%;height:100%;border-radius:inherit;animation:pay-slide 1s alternate infinite ease-in-out}
+@keyframes pay-slide{to{transform:translateX(-100%)}}
+@keyframes pay-release{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#pay-wait span:after{animation:none;width:100%}}
+#stream-panel[data-plan] :is(.pay-heading,#stream-frame){display:none}
+#stream-panel[data-plan]{background:white}
+.parts{--tone:#56fa99;--wash:#ddffec;--brand:#0c3024;--bands:linear-gradient(105deg,#a4ffcc,#55fb9c);padding:clamp(15px,3vw,28px);border-radius:inherit;background:linear-gradient(var(--wash),white 53%);color:var(--brand);text-align:center}
+[data-plan=tamara] .parts{--tone:#f0a2d4;--wash:#fff0f8;--brand:#301c3e;--bands:linear-gradient(110deg,#ffcb98,#ffaede 48%,#a5dfff)}
+.parts-top{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.parts-top strong{background:var(--bands);color:#111;border-radius:10px;padding:4px 16px;font-size:23px;line-height:1.4}
+[data-plan=tabby] .parts-top strong{font:900 24px/1.4 system-ui;letter-spacing:-1.5px}
+.parts h2{font-size:clamp(22px,5vw,29px);margin:20px 0 0;color:inherit}
+.parts p{margin:4px auto;font-size:14px;line-height:1.6}
+.parts ol{display:flex;padding:16px 0;margin:16px 0;background:white;border:1px solid #24143215;border-radius:18px;box-shadow:0 4px 12px #35185409}
+.parts li{display:grid;flex:1;justify-items:center;gap:5px;font-size:clamp(14px,3.6vw,18px)}
+.parts li+li{border-inline-start:1px dashed #24143226}
+.parts small{font-size:12px}
+.parts i{width:30px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--brand) var(--slice),var(--wash) 0);border:2px solid var(--brand);box-shadow:inset 0 0 0 3px white}
+.parts .parts-note{font-size:13px;color:#594f61;max-width:38ch}
+main.basket .parts .actions{position:static;padding:0;margin-top:16px}
+main.basket .parts #continue-payment{width:100%;background:var(--bands);box-shadow:none;color:#121216;min-height:48px;margin:0;text-align:center;justify-content:center}
+main.basket .parts #continue-payment:hover{filter:brightness(.96)}
+
+/* Keep the summary and payment plan aligned on wide screens. */
+body:has(main.basket[data-step=pay] #payment-methods){align-items:start;align-content:start}
+@media(min-width:920px){
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])){
+   grid-template-rows:auto auto auto auto 1fr auto;
+   padding-top:clamp(8px,3vh,36px)
+ }
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) .payment{
+   align-self:stretch;display:grid;align-content:start;padding:14px
+ }
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .zamn-payment-options{
+   display:grid;grid-template-columns:minmax(0,1fr);gap:8px
+ }
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .zamn-payment-option{
+   grid-column:1/-1;width:100%;padding:8px 14px;min-height:56px;justify-content:flex-start;gap:10px;font-size:15px
+ }
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .zamn-payment-copy{flex:1;justify-content:space-between;flex-direction:row}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .pay-caption{
+   clip-path:none;position:static;width:auto;height:auto;font-size:15px;color:inherit
+ }
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .zamn-bank-option svg{display:block;order:3;margin-inline-start:auto}
+ main.basket[data-step=pay] #stream-panel[data-plan]{align-self:stretch;display:flex}
+ #stream-panel[data-plan] .parts{width:100%;display:flex;flex-direction:column;justify-content:center;padding:20px 24px}
+ #stream-panel[data-plan] .parts h2{margin-top:10px}
+ #stream-panel[data-plan] .parts ol{margin:12px 0}
+}
+@media (min-width:920px) and (min-height:680px){
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])){
+   max-width:1080px;
+   padding-top:clamp(24px,calc(18vh - 90px),80px);
+   --row-size:clamp(62px,9vh,80px)
+ }
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #pay-order{padding:20px;gap:14px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #pay-order img{width:62px;height:62px}
+ main.basket:has(:is(#stream-panel,#bank-inline):not([hidden])) #pay-order #pay-name{font-size:22px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #extras{padding-block:9px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) .payment{padding:18px;margin-top:14px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .zamn-payment-options{gap:12px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .zamn-payment-option{min-height:var(--row-size);font-size:17px}
+ main.basket[data-step=pay]:has(:is(#stream-panel,#bank-inline):not([hidden])) #payment-methods .pay-caption{font-size:17px}
+ #stream-panel[data-plan] .parts{padding:26px 30px;justify-content:space-between}
+ .parts-top,.parts .parts-note{font-size:15px}
+ .parts h2{font-size:32px}
+ .parts p{font-size:16px}
+ #stream-panel[data-plan] .parts ol{padding-block:20px}
+ .parts i{width:38px}
+ .parts small{font-size:14px}
+ .parts li{font-size:21px}
+ main.basket .parts #continue-payment{min-height:56px;font-size:20px}
+}
+
+@media(min-width:920px){
+ main.basket[data-step=pay] #stream-panel:not([hidden]):not([data-plan]){align-self:stretch;display:flex;flex-direction:column}
+ #stream-panel:not([data-plan]) #stream-frame{margin-block:auto;width:100%}
+}
+
+main.basket[data-step=pay] #bank-inline:not([hidden]){border-radius:20px;min-width:0;padding:clamp(12px,2vw,22px);background:white;border:1px solid #decef8;box-shadow:0 10px 32px #4c228010}
+main.basket[data-step=pay] #bank-inline .zamn-bank-body{gap:12px}
+main.basket[data-step=pay] #bank-inline .zamn-bank-account{grid-template-rows:auto;grid-auto-rows:auto}
+main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){padding-block:7px}
+#bank-inline .zamn-bank-body small:empty{display:none}
+#bank-inline .zamn-bank-account bdi,#bank-inline output{overflow-wrap:anywhere;white-space:normal}
+#bank-inline .zamn-bank-body [hidden]{display:none!important}
+@media(min-width:920px){
+ main.basket[data-step=pay] #bank-inline:not([hidden]){grid-area:2/2/7/3;align-self:stretch}
+ main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+ main.basket[data-step=pay] #bank-inline .zamn-bank-account bdi{text-align:end}
 }

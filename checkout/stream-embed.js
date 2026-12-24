@@ -72,8 +72,40 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   if(!offer)showCode(location.hash==='#coupon-code');
   add.onclick=()=>showCode(coupon.hidden);
 
+  const actions=cta.parentElement;
+  const home=actions.parentElement;
+  const plan=document.createElement('section');
+  plan.className='parts';
+  plan.hidden=true;
+  plan.setAttribute('aria-live','polite');
+  panel.append(plan);
+  function schedule(method){
+    const tabby=method==='tabby';
+    const brand=tabby?'تابي':'تمارا';
+    const count=tabby?4:3;
+    const base=Math.floor(item.halalas/count);
+    const dates=['اليوم','بعد شهر','بعد شهرين','بعد ٣ أشهر'];
+    const amounts=dates.slice(0,count).map((label,i)=>{
+      const share=base+(i<item.halalas%count?1:0);
+      return `<li><i style="--slice:${100*(i+1)/count}%"></i><small>${label}</small><bdi>${formatTotal(share)}</bdi></li>`;
+    }).join('');
+    panel.dataset.plan=method;
+    panel.hidden=plan.hidden=false;
+    plan.innerHTML=`<div class="parts-top"><strong>${tabby?'tabby':'تمارا'}</strong><span>✓ متوافق مع الشريعة</span></div>
+      <h2>قسّمها على ${tabby?'٤':'٣'} دفعات</h2>
+      <p>مثال لتقسيم <bdi>${formatTotal(item.halalas)}</bdi> ريال قبل أي رسوم</p>
+      <ol>${amounts}</ol>
+      <p class="parts-note">تعتمد الموافقة وعدد الدفعات والرسوم على ${brand}. راجع الخطة قبل تأكيد الدفع.</p>`;
+    plan.append(actions);
+  }
   let instance;
+  let stopWaiting;
+
   function clear(){
+    stopWaiting?.();
+    if(actions.parentElement!==home)home.append(actions);
+    plan.hidden=true;
+    delete panel.dataset.plan;
     instance?.destroy();
     instance=null;
     mount.replaceChildren();
@@ -89,9 +121,10 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   }
   sync();
   return {
-    change(){
+    change(method){
       status.textContent='';
       sync();
+      if(method==='tabby'||method==='tamara')schedule(method);
     },
     async mount(url,backup){
       clear();
@@ -102,7 +135,25 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
       try{
         const streamSDK=await loadSDK();
         instance=streamSDK.Checkout({paymentLink:url,container:'#stream-frame',minHeightPx:280,maxHeightPx:1050,vhCapPx:480,vhFraction:.59});
+        const frame=instance.getIframe();
         status.textContent='';
+        await new Promise(resolve=>{
+          const timer=setTimeout(()=>done(false),10000);
+          const soft=setTimeout(resolve,3600);
+          function ready(event){
+            if(event.source===frame.contentWindow && event.data?.type==='stream:ready' &&
+               /^https:\/\/([a-z0-9-]+\.)*streampay\.sa$/i.test(event.origin))done(true);
+          }
+          function done(ok){
+            clearTimeout(timer);clearTimeout(soft);
+            window.removeEventListener('message',ready);
+            stopWaiting=null;
+            if(!ok)fallback.hidden=false;
+            resolve();
+          }
+          stopWaiting=()=>done(true);
+          window.addEventListener('message',ready);
+        });
       }catch{
         status.textContent='تعذّر عرض نموذج الدفع. تقدر تفتحه في صفحة ستريم الآمنة.';
         fallback.hidden=false;
