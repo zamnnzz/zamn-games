@@ -59,6 +59,11 @@ async function openCheckout(request, url, config) {
   if (order.state === 'paid') return checkoutRedirect(order.gift?'/baynana/account/?section=zamn&account=1#orders':'/baynana/account/?section=zamn');
   if(await cart.priceChanged(db,session.id,slug))return checkoutRedirect(review);
   if (order.state !== 'ready' || order.expiresAt <= Date.now() || !checkoutUrl(order.url)) return checkoutRedirect(order.gift?review+'&gift=1':review);
+  await queueReminder(ref,id,order);
+  return checkoutRedirect(order.url);
+}
+
+async function queueReminder(ref,id,order){
   if (process.env.VERCEL_ENV === 'production' && !order.gift && !order.slug.startsWith("cart1-") && !order.reminderSentAt) {
     try {
       const { waitUntil } = await import('@vercel/functions');
@@ -67,7 +72,6 @@ async function openCheckout(request, url, config) {
       console.warn('Could not start checkout reminder scheduling.');
     }
   }
-  return checkoutRedirect(order.url);
 }
 
 async function allowed(db, account, action) {
@@ -122,7 +126,7 @@ function usesStream(slug, config) {
   return Boolean(item.streamProductId || item.streamLinkId || config?.products.has(slug));
 }
 
-async function createLink(db, config, account, slug, attemptId, gift=false,coupon=null) {
+async function createLink(db, config, account, slug, attemptId, gift=false,coupon=null,embedded=false) {
   if (!uuid(attemptId)) return reply({ error: 'invalid_product' }, 422);
   const basket=cart.cartProduct(slug);
   const item = {...(basket || catalog[slug])};
@@ -142,6 +146,7 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
     if (existing.expiresAt <= now || existing.state === 'failed') return reply({ error: 'new_attempt_required' }, 409);
     if (existing.state === 'ready') {
       if (!existing.consumerId) return reply({ error: 'new_attempt_required' }, 409);
+      if(embedded)await queueReminder(order,attemptId,existing);
       return reply({ url: existing.url, orderId: attemptId });
     }
     if (now - lock.snapshot.val() > 60000) return reply({ error: 'new_attempt_required' }, 409);
@@ -198,6 +203,7 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
       throw new Error('Invalid Stream link');
     }
     await order.update({ state: 'ready', productId, consumerId, linkId: link.id, url: link.url });
+    if(embedded)await queueReminder(order,attemptId,existing);
     return reply({ url: link.url, orderId: attemptId });
   } catch {
     if(coupon)await require('./_lib/coupons').change(db,account,coupon,'S_'+attemptId,'release');
@@ -387,7 +393,7 @@ export default {
         const attempt='stream:'+body.orderId;
         const conflict={};
         if(!await cart.reserveOffer(db,session.id,body.product,attempt,conflict))return reply({error:'offer_pending',method:conflict.method},409);
-        const result=await createLink(db,config,session.id,body.product,body.orderId,body.gift===true,coupon);
+        const result=await createLink(db,config,session.id,body.product,body.orderId,body.gift===true,coupon,body.embedded===true);
         if(!result.ok && result.status!==409 && cart.isOffer(body.product))await cart.releaseOffer(db,session.id,attempt);
         return result;
       }

@@ -1,5 +1,7 @@
-import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-55';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=pay-18';
+import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-56';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-1';
+
+import { paymentPanel } from './stream-embed.js?v=3';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -16,11 +18,13 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   const paymentMethods = document.getElementById('payment-methods');
   status.insertAdjacentHTML('beforebegin', paymentRedirectNotice());
   const redirect = status.previousElementSibling;
+  let embedded;
   let busy = false;
   let rejectCoupon;
 
   function setRedirecting(pending) {
     redirect.hidden = !pending;
+    document.getElementById('extras').inert=pending;
     const choices = paymentMethods.firstElementChild;
     if (choices) choices.disabled = pending;
     if (pending) continuePayment.setAttribute('aria-disabled', 'true');
@@ -49,7 +53,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
   }
 
   async function prepare(fromReview = false, selectedProvider = provider) {
-    const gift=paymentMethods.querySelector('[data-gift]')?.checked ?? (params.get('gift')==='1');
+    const gift=document.querySelector('[data-gift]')?.checked ?? (params.get('gift')==='1');
     const viaTabby = selectedProvider === 'tabby';
     if (busy) return;
     const phone = paymentMethods.querySelector('input[type=tel]');
@@ -58,10 +62,20 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
     retry.hidden = true;
     let navigating = false;
     status.textContent = returning ? 'جارٍ التحقق من الدفع…' : '';
-    if (!returning) setRedirecting(true);
+    const inline=embedded && selectedProvider==='stream' && !returning;
+    if(inline){
+      paymentMethods.firstElementChild.disabled=true;
+      document.getElementById('extras').inert=true;
+      continuePayment.hidden=true;
+      status.textContent='جارٍ تجهيز الدفع الآمن…';
+    }else if (!returning) setRedirecting(true);
     try {
       if (!returning) {
-        const target = await (selectedProvider === 'tamara' ? startTamara(product, phone.value,gift) : viaTabby ? startTabbyPayment(product,gift) : startPayment(product,gift));
+        const target = await (selectedProvider === 'tamara' ? startTamara(product, phone.value,gift) : viaTabby ? startTabbyPayment(product,gift) : startPayment(product,gift,inline));
+        if(inline && target.paymentLink){
+          await embedded.mount(target.paymentLink,target.fallback);
+          return;
+        }
         navigating = true;
         if (fromReview) location.assign(target);
         else location.replace(target);
@@ -88,6 +102,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
       retry.textContent = 'إعادة التحقق';
       retry.hidden = false;
     } catch (error) {
+      if(inline)continuePayment.hidden=false;
       if (error.status === 401) {
         const next = params.get('cart')==='1'||product?.startsWith('cart1-')
           ? '/checkout/?'+new URLSearchParams({product,cart:'1',...(gift?{gift:'1'}:{})})
@@ -280,6 +295,8 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
             if(busy)return;
             if(offer||item.coupon)return;
             submit.disabled=input.disabled=true;
+            const lockedPanels=document.querySelectorAll('#stream-panel,#bank-inline,#payment-methods,#add-code,.zamn-gift');
+            lockedPanels.forEach(panel=>panel.inert=true);
             try{
               const r=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'coupon-preview',product,code:input.value}),signal:AbortSignal.timeout(6000)});
               const data=await r.json();
@@ -291,7 +308,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
                 reset(data.net,data.code);
               }else message.textContent=data.error==='coupon_conflict'?'ما تقدر تجمع الكوبون مع عرض ٣ بسعر ثنتين.':data.minimum?'الحد الأدنى للطلب '+formatTotal(data.minimum)+' ر.س':'الكود غير متاح لهذا الطلب.';
             }catch{message.textContent='تعذّر التحقق، حاول مرة ثانية.'}
-            finally{submit.disabled=input.disabled=false}
+            finally{submit.disabled=input.disabled=false;lockedPanels.forEach(panel=>panel.inert=false)}
           };
           if(!offer&&location.hash==='#coupon-code')input.focus();
           input.oninput=()=>{message.textContent=''};
@@ -306,6 +323,7 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
         const allowed=checkPurchases(container.firstElementChild,product,undefined,purchases);
         let selectedProvider;
         configurePaymentChoices(container.firstElementChild, item, checks, selected => {
+          embedded?.change(selected);
           if(selectedProvider && selectedProvider!==selected && status.querySelector('button'))status.replaceChildren();
           const enteringBank=selected==='bank' && selectedProvider!=='bank';
           selectedProvider = selected;
@@ -313,11 +331,11 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
           const giftLabel=giftBox.closest('.zamn-gift');
           const note=container.querySelector('.purchase-note');
           if(selected==='bank'){
-            container.querySelector('.zamn-payment-options').before(giftLabel);
+            if(!embedded)container.querySelector('.zamn-payment-options').before(giftLabel);
             container.firstElementChild.append(note);
             if(enteringBank)document.querySelector('.bundle-summary #order-details-toggle[aria-expanded="true"]')?.click();
           }else{
-            container.firstElementChild.append(giftLabel);
+            if(!embedded)container.firstElementChild.append(giftLabel);
             container.firstElementChild.after(note);
           }
           panel.replaceChildren();
@@ -337,9 +355,17 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
           continuePayment.href = selected === 'tabby' ? tabbyCheckoutPath(product) : payment.pathname + payment.search;
           if (selected === 'tamara') continuePayment.href = '/checkout/?product=' + encodeURIComponent(product);
           if(giftBox.checked) continuePayment.href='/checkout/?product='+encodeURIComponent(product)+'&gift=1';
+          if(embedded && selected==='stream'){
+            continuePayment.textContent='فتح الدفع بالبطاقة أو المحفظة';
+            return;
+          }
           continuePayment.textContent = selected === 'tamara' ? 'ادفع مع تمارا' : selected === 'tabby' ? 'ادفع مع تابي' :
             Number.isInteger(item.halalas) ? `ادفع ${formatTotal(item.halalas)} ريال` : 'انتقل للدفع';
         });
+        if(item.provider==='stream'){
+          embedded=paymentPanel({item,formatTotal,cta:continuePayment,methods:container,status});
+          if(contents.length===1)document.getElementById('order-details-toggle').setAttribute('aria-expanded','true');
+        }
         continuePayment.addEventListener('click', async event => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
@@ -348,6 +374,17 @@ import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout
           prepare(true, selectedProvider);
         });
         status.textContent = '';
+        if(embedded){
+          // Reserve a coupon or multi-game offer only once the buyer chooses Stream.
+          const loadCard=()=>{
+            if(selectedProvider==='stream' && !item.coupon && !item.free?.length &&
+              product!=='new-games-offer' && location.hash!=='#coupon-code')continuePayment.click();
+          };
+
+          container.firstElementChild.addEventListener('change',loadCard);
+          continuePayment.textContent='فتح الدفع بالبطاقة أو المحفظة';
+          if(provider==='stream')purchases.then(data=>{if(data && !busy && !document.querySelector('#coupon input:focus'))loadCard()});
+        }
         return;
       }
       if (returning && !invoiceId) {

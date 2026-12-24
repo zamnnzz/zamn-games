@@ -1,0 +1,82 @@
+#pay-order{display:none}
+body:has(.basket[data-step]){min-height:100dvh;background:radial-gradient(ellipse at 50% -20%,#e7dcff,transparent 66%),#f8f6fc}
+main.basket[data-step]:has(#payment-methods){width:min(100% - 28px,1000px);gap:18px;grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);padding-top:10px}
+main.basket[data-step] h1{outline:0;display:flex;align-items:center;gap:10px}
+main.basket[data-step] h1::before{content:"";width:6px;height:1em;background:#7842da;border-radius:6px}
+main.basket[data-step] header{border:0;padding-block:0}
+main.basket[data-step] .brand img{box-shadow:0 3px 6px #43148f20}
+[data-step=pay] #pay-order{grid-column:1/-1;display:flex;align-items:center;gap:14px;border-radius:20px;padding:16px 20px;color:#fff;background:radial-gradient(circle at 18% 160%,#ffffff12 0 25%,transparent 25% 30%,#ffffff0d 30% 38%,transparent 38%),linear-gradient(112deg,#51248c,#7840d2);box-shadow:0 5px 14px #44118b15}
+#pay-order img{width:62px;height:62px;object-fit:cover;border:2px solid #ffffff70;border-radius:14px}
+#pay-order strong{display:block;font-size:20px;line-height:1.35}
+#edit-order{font:inherit;font-size:14px;background:none;color:#f2eaff;padding:5px 0;border:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:start}
+.pay-cost{margin-inline-start:auto;font-size:14px;text-align:center;white-space:nowrap}
+.pay-cost span{display:inline-block;width:.8em;height:.8em;background:currentColor;mask:url('/images/ui/saudi-riyal.svg') center/contain no-repeat}
+#pay-order .pay-cost strong{font-size:25px}
+#stream-panel{min-width:0;padding:clamp(10px,2vw,22px);border:1px solid #e5dcf4;border-radius:22px;background:white;box-shadow:0 6px 20px #37145908}
+#stream-fallback{display:block;width:fit-content;margin:12px auto 0;color:#674197;font-size:14px;text-underline-offset:4px}
+#stream-frame iframe{display:block;width:100%;border:0}
+[data-step=pay] #status:not(:empty){margin-bottom:14px;line-height:1.6}
+[data-step=pay] .actions:has(#continue-payment[hidden]):has(#retry[hidden]):has(#library[hidden]){display:none}
+main.basket[data-step=pay]:has(#stream-panel[hidden]){max-width:620px;grid-template-columns:minmax(0,1fr)}
+main.basket[data-step=pay] #bank-inline .zamn-bank-body{grid-template-columns:minmax(0,1fr)}
+main.basket[data-step] #payment-methods .pay-mark img{max-width:100%;object-fit:contain}
+main.basket[data-step] #payment-methods .zamn-payment-option{transition:background .15s,border-color .15s}
+@media(max-width:800px){
+ main.basket[data-step]:has(#payment-methods){grid-template-columns:minmax(0,1fr);max-width:570px;gap:10px;padding-top:2px}
+ [data-step=pay] #pay-order{gap:9px;padding:12px;border-radius:16px}
+ #pay-order img{width:46px;height:46px;border-radius:10px}
+ #pay-order strong{font-size:16px}
+ #pay-order .pay-cost strong{font-size:19px}
+ #edit-order{font-size:12px}
+ main.basket[data-step=pay] #payment-methods .zamn-payment-options{display:flex;flex-wrap:wrap;flex-direction:row;gap:6px}
+ main.basket[data-step=pay] #payment-methods .zamn-payment-option{flex:1 0 auto;padding:7px;gap:5px;min-height:46px;font-size:13px;justify-content:center}
+ main.basket[data-step=pay] #payment-methods .zamn-payment-option:first-child{flex-basis:100%}
+ main.basket[data-step=pay] #payment-methods .zamn-payment-brands{flex:1 1 135px}
+ main.basket[data-step=pay] #payment-methods .zamn-tamara-phone{flex-basis:100%;order:5}
+ main.basket[data-step=pay] #payment-methods .zamn-bank-option svg{display:none}
+ main.basket[data-step=pay] #payment-methods .zamn-payment-copy:has(.zamn-payment-brands) strong{font-size:13px}
+}
+main.basket[data-step=pay]:has(#payment-methods){gap:12px 18px}
+main.basket[data-step=pay] h1{display:none}
+main.basket[data-step=pay] #pay-order{border-radius:20px 20px 0 0}
+#extras{grid-column:1/-1;background:white;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;margin-top:-12px;border:1px solid #e3d8f3;border-top:0;border-radius:0 0 20px 20px;padding:5px 18px;box-shadow:0 4px 12px #43148f08}
+#add-code{justify-self:start;font:700 15px Tajawal,sans-serif;color:#6326ac;cursor:pointer;background:none;border:none;padding:0;min-height:42px}
+#add-code::before{content:'＋';margin-inline-end:4px}
+#add-code[aria-expanded=true]::before{content:'−'}
+#extras #coupon,#extras #coupon-applied{grid-column:1/-1;padding-block:4px 10px}
+#extras #coupon:has(form[hidden]){grid-area:1/1;padding:0}
+#extras #coupon:has(form[hidden]) label{color:#137052;margin:0}
+#extras #coupon:has(form[hidden]) small{display:none}
+main.basket[data-step=pay] .summary{grid-column:1/-1}
+main.basket[data-step=pay] #order-details-toggle{display:none!important}
+main.basket[data-step=pay] #order-items{display:contents}
+main.basket[data-step=pay] #payment-methods legend{font-size:17px}
+@media(max-width:800px){
+ main.basket[data-step=pay]:has(#payment-methods){gap:9px}
+ #extras{margin-top:-9px;padding:2px 12px}
+ main.basket[data-step=pay] #payment-methods legend{display:none}
+ main.basket[data-step=pay] .payment{padding:10px}
+}
+#extras #coupon:has(form:not([hidden])) label{display:none}
+main.basket[data-step=pay]:has(#payment-methods){max-width:570px;grid-template-columns:minmax(0,1fr);gap:10px}
+main.basket[data-step=pay] #pay-order{padding:11px 15px;gap:11px}
+#pay-order img{width:48px;height:48px}
+#extras{margin-top:-10px;padding:0 15px}
+#add-code{font-size:14px;min-height:38px}
+main.basket[data-step=pay] #payment-methods legend,
+main.basket[data-step=pay] #payment-methods .zamn-gift,
+main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #payment-methods .zamn-payment-option:first-child{display:none!important}
+main.basket[data-step=pay]:has(#stream-panel:not([hidden])) .payment:not(:has(.zamn-payment-option:not(:first-child):not([hidden]),[data-method-status]:not([hidden]),#status:not(:empty),.purchase-note:not([hidden]))){display:none}
+main.basket[data-step=pay] .payment{padding:0;background:none;border:0;box-shadow:none}
+main.basket[data-step=pay] #payment-methods .zamn-payment-options{display:flex;flex-flow:row wrap;gap:7px}
+main.basket[data-step=pay] #payment-methods .zamn-payment-option{flex:1 0 auto;justify-content:center;padding:8px;gap:6px;min-height:48px;border-radius:14px;font-size:14px}
+main.basket[data-step=pay] #payment-methods .zamn-payment-option:first-child,
+main.basket[data-step=pay] #payment-methods .zamn-tamara-phone{flex-basis:100%}
+main.basket[data-step=pay] #payment-methods .zamn-tamara-phone{order:5}
+main.basket[data-step=pay] #payment-methods .zamn-payment-copy{flex:0 1 auto;justify-content:center}
+main.basket[data-step=pay] #payment-methods .pay-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main.basket[data-step=pay] #payment-methods .zamn-bank-option svg{display:none}
+main.basket[data-step=pay] #payment-methods :is(.zamn-tabby-badge,.zamn-tamara strong){width:clamp(54px,16vw,82px);font-size:17px}
+@media(max-width:370px){
+ main.basket[data-step=pay] #payment-methods .zamn-payment-option{padding:5px;gap:4px;font-size:12px}
+}

@@ -12,12 +12,13 @@
   <link rel="stylesheet" href="/css/tajawal-local.css?v=12-stable">
   <link rel="stylesheet" href="/checkout/checkout.css?v=checkout-58">
   <link rel="stylesheet" href="/checkout/order-review.css?v=pay-14">
-  <link rel="modulepreload" href="/checkout/order-review.js?v=pay-55">
-  <link rel="modulepreload" href="/checkout/payment-start.js?v=pay-18">
+  <link rel="stylesheet" href="/checkout/stream-embed.css?v=3">
+  <link rel="modulepreload" href="/checkout/order-review.js?v=pay-56">
+  <link rel="modulepreload" href="/checkout/payment-start.js?v=embed-1">
   <link rel="modulepreload" href="/checkout/purchase-feedback.js?v=1">
   <script defer src="/js/games.js"></script>
   <script defer src="/js/zamn-welcome-presence.js?v=1"></script>
-  <script type="module" src="/checkout/checkout.js?v=checkout-57"></script>
+  <script type="module" src="/checkout/checkout.js?v=checkout-embed-3"></script>
 </head>
 <body>
   <main class="basket">
@@ -26,6 +27,13 @@
       <a class="back" href="/">العودة للألعاب</a>
     </header>
     <h1>إتمام الشراء</h1>
+    <div id="pay-order">
+      <div><strong id="pay-name"></strong><button id="edit-order" type="button">تفاصيل الطلب</button></div>
+      <div class="pay-cost">الإجمالي<strong><bdi id="pay-total"></bdi> <span role="img" aria-label="ريال سعودي"></span></strong></div>
+    </div>
+    <div id="extras" hidden>
+      <button id="add-code" type="button" aria-expanded="false" aria-controls="coupon">عندك كود خصم؟</button>
+    </div>
     <section class="summary" aria-label="ملخّص الطلب" hidden>
       <button id="order-details-toggle" type="button" aria-expanded="false" aria-controls="order-items" hidden>
         تفاصيل الطلب
@@ -56,6 +64,10 @@
         <button type="button" id="retry" hidden>إعادة المحاولة</button>
         <a id="library" href="/baynana/account/?section=zamn" hidden>عرض ألعابي</a>
       </div>
+    </section>
+    <section id="stream-panel" aria-label="الدفع عبر ستريم" hidden>
+      <div id="stream-frame"></div>
+      <a id="stream-fallback" hidden>فتح الدفع في صفحة ستريم ↗</a>
     </section>
     <div id="bank-inline" hidden></div>
   </main>

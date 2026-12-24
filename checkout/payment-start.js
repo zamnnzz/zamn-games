@@ -65,9 +65,9 @@ function orderIdFor(product) {
   return orderId;
 }
 
-async function createCheckout(product, gift=false) {
+async function createCheckout(product, gift=false, embedded=false) {
   const attempt=gift?'gift:'+product:product;
-  const makeOrder = () => checkoutRequest({ action: 'create', product, ...(gift?{gift:true}:{}), orderId: orderIdFor(attempt) });
+  const makeOrder = () => checkoutRequest({ action: 'create', product, ...(embedded?{embedded:true}:{}), ...(gift?{gift:true}:{}), orderId: orderIdFor(attempt) });
   try {
     return await makeOrder();
   } catch (error) {
@@ -77,9 +77,9 @@ async function createCheckout(product, gift=false) {
   }
 }
 
-export async function startPayment(product, gift=false) {
+export async function startPayment(product, gift=false, embedded=false) {
   const attempt=gift?'gift:'+product:product;
-  const result = await createCheckout(product,gift);
+  const result = await createCheckout(product,gift,embedded);
   if (result.state === 'paid') {
     clearPaymentAttempt(attempt);
     return purchaseSuccessDestination(result);
@@ -91,7 +91,8 @@ export async function startPayment(product, gift=false) {
     clearPaymentAttempt(attempt);
     return link.href;
   }
-  return result.orderId ? openStreamCheckout(product, result.orderId) : link.href;
+  const fallback=result.orderId ? openStreamCheckout(product,result.orderId) : link.href;
+  return embedded ? {paymentLink:link.href,fallback} : fallback;
 }
 
 // Only retry availability checks. Never repeat payment creation here.

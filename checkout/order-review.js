@@ -134,7 +134,7 @@ export function checkPurchases(choices,product,signal,request=purchaseStatus(pro
     if(owned.length){
       const bank=choices.querySelector('[value="bank"]')?.checked;
       note.append((bank?'ما نعرض بيانات التحويل حتى ما تدفع مرتين. ':'لا يمكنك شراء نفس اللعبة مرتين. ')+
-        'موجود في «ألعابي»: '+namesFor(owned)+'. إذا تبي تهدي الطلب، اختر «إرسال كهدية».');
+        'موجود في «ألعابي»: '+namesFor(owned)+'. للإهداء اختر «إهداء» من صفحة اللعبة.');
     }
     if(pending.length){
       const link=document.createElement('a');
@@ -298,7 +298,7 @@ export async function showBankTransfer(item,gift,mount) {
   if (!mount.isConnected) return;
   if (!bank) { mount.textContent='تعذّر تحميل بيانات الحساب.'; return; }
   if(bank.giftOnly && !gift){
-    mount.textContent=('اللعبة موجودة في حسابك. اختر «إرسال كهدية» للمتابعة.');
+    mount.textContent=('اللعبة موجودة في حسابك. للإهداء اختر «إهداء» من صفحة اللعبة.');
     return;
   }
   const dialog = document.createElement('section');
