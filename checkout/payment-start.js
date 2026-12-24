@@ -92,7 +92,7 @@ export async function startPayment(product, gift=false, embedded=false) {
     return link.href;
   }
   const fallback=result.orderId ? openStreamCheckout(product,result.orderId) : link.href;
-  return embedded ? {paymentLink:link.href,fallback} : fallback;
+  return embedded ? {paymentLink:link.href,fallback,validForMs:result.validForMs} : fallback;
 }
 
 // Only retry availability checks. Never repeat payment creation here.

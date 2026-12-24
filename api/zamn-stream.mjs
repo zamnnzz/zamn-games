@@ -147,7 +147,7 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
     if (existing.state === 'ready') {
       if (!existing.consumerId) return reply({ error: 'new_attempt_required' }, 409);
       if(embedded)await queueReminder(order,attemptId,existing);
-      return reply({ url: existing.url, orderId: attemptId });
+      return reply({ url: existing.url, orderId: attemptId, validForMs: Math.max(0,existing.expiresAt-Date.now()) });
     }
     if (now - lock.snapshot.val() > 60000) return reply({ error: 'new_attempt_required' }, 409);
     return reply({ error: 'checkout_pending' }, 409);
@@ -206,7 +206,7 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
     }
     await order.update({ state: 'ready', productId, consumerId, linkId: link.id, url: link.url });
     if(embedded)await queueReminder(order,attemptId,existing);
-    return reply({ url: link.url, orderId: attemptId });
+    return reply({ url: link.url, orderId: attemptId, validForMs: Math.max(0,existing.expiresAt-Date.now()) });
   } catch {
     if(coupon)await require('./_lib/coupons').change(db,account,coupon,'S_'+attemptId,'release');
     await order.update({ state: 'failed' });

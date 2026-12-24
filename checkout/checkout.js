@@ -1,7 +1,7 @@
 import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-57';
-import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-1';
+import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-2';
 
-import { paymentPanel, warmStream } from './stream-embed.js?v=6';
+import { paymentPanel, warmStream } from './stream-embed.js?v=7';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -70,7 +70,6 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=6';
     status.textContent = returning ? 'جارٍ التحقق من الدفع…' : '';
     const inline=embedded && selectedProvider==='stream' && !returning;
     if(inline){
-
       paymentMethods.firstElementChild.disabled=true;
       document.getElementById('extras').inert=true;
       continuePayment.hidden=true;
@@ -80,7 +79,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=6';
       if (!returning) {
         const target = await (selectedProvider === 'tamara' ? startTamara(product, phone.value,gift) : viaTabby ? startTabbyPayment(product,gift) : startPayment(product,gift,inline));
         if(inline && target.paymentLink){
-          await embedded.mount(target.paymentLink,target.fallback);
+          await embedded.mount(target.paymentLink,target.fallback,target.validForMs);
           return;
         }
         navigating = true;
@@ -194,7 +193,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=6';
         location.replace('/checkout/?'+params);
         return;
       }
-      status.classList.remove('loading-order');
+
       document.getElementById('product-name').textContent = item.name;
       if(params.get('cart')==='1'||product.startsWith('cart1-')){
         const back=document.querySelector('.back');
@@ -366,6 +365,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=6';
           if(giftBox.checked) continuePayment.href='/checkout/?product='+encodeURIComponent(product)+'&gift=1';
           if(embedded && selected==='stream'){
             continuePayment.textContent='فتح الدفع بالبطاقة أو المحفظة';
+            if(embedded.restore())continuePayment.hidden=true;
             return;
           }
           continuePayment.textContent = selected === 'tamara' ? 'ادفع مع تمارا' : selected === 'tabby' ? 'ادفع مع تابي' :
@@ -390,7 +390,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=6';
         if(embedded){
           // Reserve a coupon or multi-game offer only once the buyer chooses Stream.
           const loadCard=()=>{
-            if(selectedProvider==='stream' && !item.coupon && !item.free?.length &&
+            if(selectedProvider==='stream' && !embedded.restore() && !item.coupon && !item.free?.length &&
               product!=='new-games-offer' && location.hash!=='#coupon-code')return proceed();
           };
 
@@ -420,6 +420,5 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=6';
     } catch { status.textContent = 'صفحة الدفع غير متاحة حاليًا.'; }
   }
 
-  status.classList.add('loading-order');
-  start().finally(()=>{status.classList.remove('loading-order');finishWait()});
+  start().finally(finishWait);
 })();

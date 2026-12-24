@@ -101,19 +101,27 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   let instance;
   let stopWaiting;
 
-  function clear(){
+  let savedKey,validUntil=0,ready=false;
+  const key=()=>JSON.stringify([item.halalas,item.coupon,gift.checked]);
+  function reusable(){
+    return ready && instance?.getIframe()?.isConnected && key()===savedKey && Date.now()<validUntil;
+  }
+  function clear(keep=false){
     stopWaiting?.();
     if(actions.parentElement!==home)home.append(actions);
     plan.hidden=true;
     delete panel.dataset.plan;
-    instance?.destroy();
-    instance=null;
-    mount.replaceChildren();
+    if(!keep || !reusable()){
+      ready=false;
+      instance?.destroy();
+      instance=null;
+      mount.replaceChildren();
+    }
     panel.hidden=true;
     fallback.hidden=true;
   }
-  function sync(){
-    clear();
+  function sync(keep=false){
+    clear(keep);
     document.getElementById('pay-name').textContent=item.name+(gift.checked?' · هدية':'');
     document.getElementById('pay-total').textContent=formatTotal(item.halalas);
     add.hidden=offer||!!item.coupon;
@@ -123,13 +131,21 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   return {
     change(method){
       status.textContent='';
-      sync();
+      sync(method!=='bank');
       if(method==='tabby'||method==='tamara')schedule(method);
     },
-    async mount(url,backup){
+    restore(){
+      if(!reusable())return false;
+      panel.hidden=false;
+      cta.hidden=true;
+      return true;
+    },
+    async mount(url,backup,validForMs){
       clear();
       panel.hidden=false;
       cta.hidden=true;
+      savedKey=key();
+      validUntil=Date.now()+Math.max(0,(validForMs||0)-30000);
       fallback.href=backup;
       status.textContent='جارٍ تجهيز الدفع الآمن…';
       try{
@@ -140,19 +156,20 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
         await new Promise(resolve=>{
           const timer=setTimeout(()=>done(false),10000);
           const soft=setTimeout(resolve,3600);
-          function ready(event){
+          function onReady(event){
             if(event.source===frame.contentWindow && event.data?.type==='stream:ready' &&
                /^https:\/\/([a-z0-9-]+\.)*streampay\.sa$/i.test(event.origin))done(true);
           }
           function done(ok){
             clearTimeout(timer);clearTimeout(soft);
-            window.removeEventListener('message',ready);
+            window.removeEventListener('message',onReady);
             stopWaiting=null;
+            ready=ok;
             if(!ok)fallback.hidden=false;
             resolve();
           }
-          stopWaiting=()=>done(true);
-          window.addEventListener('message',ready);
+          stopWaiting=()=>done(false);
+          window.addEventListener('message',onReady);
         });
       }catch{
         status.textContent='تعذّر عرض نموذج الدفع. تقدر تفتحه في صفحة ستريم الآمنة.';

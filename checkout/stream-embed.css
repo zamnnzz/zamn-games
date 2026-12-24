@@ -201,3 +201,61 @@ main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fi
  main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
  main.basket[data-step=pay] #bank-inline .zamn-bank-account bdi{text-align:end}
 }
+
+/* Bank transfer: let long names, alerts and attachments expand naturally. */
+main.basket[data-step=pay] #bank-inline:not([hidden]){padding:clamp(10px,1.5vh,18px)}
+main.basket[data-step=pay] #bank-inline .zamn-bank-body{gap:8px}
+#bank-inline .zamn-bank-body>.zamn-review-item{padding-bottom:6px}
+main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){padding-block:4px;gap:2px}
+#bank-inline .zamn-bank-account .zamn-bank-fixed{padding-block:8px}
+#bank-inline .zamn-transfer-intro p{display:none}
+#bank-inline .zamn-receipt :is(label,[data-camera]){min-height:44px;padding:4px}
+#bank-inline .zamn-receipt legend{margin-bottom:3px}
+#bank-inline .zamn-review-pay{min-height:44px}
+@media(min-width:920px){
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])){padding-top:clamp(6px,calc(12vh - 78px),56px);padding-bottom:10px}
+}
+@media(max-width:919px){
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])){padding-block:2px 10px;gap:6px}
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])) #extras{margin-top:-6px;padding-block:0}
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])) .payment{padding:0;background:none;border:0;box-shadow:none}
+ main.basket[data-step=pay] #bank-inline .zamn-bank-body>.zamn-review-item,
+ #bank-inline .zamn-transfer-intro{display:none}
+ #bank-inline .zamn-bank-account{padding-inline:10px}
+ #bank-inline .zamn-bank-account .zamn-bank-fixed{margin-inline:-10px;padding-inline:10px}
+ #bank-inline .zamn-bank-account dt{font-size:13px}
+ #bank-inline .zamn-bank-account dd{margin:0}
+ #bank-inline .zamn-receipt :is(label,[data-camera]):before{display:none}
+ #bank-inline .zamn-transfer-form input[name=sender]{min-height:40px;font-size:16px}
+}
+@media(min-width:390px) and (max-width:919px){
+ main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+ #bank-inline .zamn-bank-account bdi{text-align:end}
+}
+@media(min-width:680px) and (max-width:919px){
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])):has(#payment-methods){max-width:800px}
+ main.basket[data-step=pay] #bank-inline .zamn-bank-body{grid-template-columns:1fr 1fr;gap:14px}
+}
+@media(min-width:350px) and (max-width:919px){
+ main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+ #bank-inline .zamn-bank-account bdi{text-align:end}
+ #bank-inline .zamn-bank-account bdi[dir=ltr]{font:600 clamp(12px,3.35vw,16px)/1.5 Arial,sans-serif;letter-spacing:0}
+}
+@media(max-width:480px){
+ main.basket[data-step=pay] #bank-inline .zamn-bank-account div:last-child{grid-template-columns:minmax(0,1fr);gap:0;position:relative;padding-inline-start:0}
+ #bank-inline .zamn-bank-account div:last-child dd{display:flex;justify-content:space-between}
+ #bank-inline .zamn-bank-account div:last-child button{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+ #bank-inline .zamn-bank-account div:last-child bdi{font:600 clamp(12px,3.55vw,16px)/1.5 Arial,sans-serif;max-width:calc(100% - 39px);text-align:right}
+}
+@media(max-width:679px) and (max-height:720px){
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])){gap:4px;padding-bottom:5px}
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])) header{padding:0}
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])) :is(.brand,.back){min-height:36px}
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])) #pay-order{padding-block:4px}
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])) #extras{margin-top:-4px}
+ main.basket[data-step=pay]:has(#bank-inline:not([hidden])) #add-code{min-height:32px}
+ main.basket[data-step=pay] #bank-inline .zamn-bank-body{gap:4px}
+ main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fixed){padding-block:2px}
+ #bank-inline .zamn-bank-account .zamn-bank-fixed{padding-block:4px}
+ #bank-inline .zamn-transfer-form{gap:4px}
+}
