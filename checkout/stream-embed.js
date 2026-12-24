@@ -22,6 +22,8 @@ function loadSDK(){
   });
 }
 
+export function warmStream(){ loadSDK().catch(()=>{}); }
+
 export function paymentPanel({item,formatTotal,cta,methods,status}){
   const root=document.querySelector('.basket');
   const title=root.querySelector('h1');
@@ -46,7 +48,7 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   extras.hidden=false;
   giftLabel.hidden=true;
   extras.append(coupon,applied);
-  root.querySelector('.payment').before(panel);
+
   methods.querySelector('.zamn-payment-brands').remove();
   methods.querySelector('.zamn-payment-copy strong').textContent='بطاقة أو محفظة';
   methods.querySelector('legend').textContent='طرق الدفع';
@@ -103,8 +105,8 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
         status.textContent='';
       }catch{
         status.textContent='تعذّر عرض نموذج الدفع. تقدر تفتحه في صفحة ستريم الآمنة.';
+        fallback.hidden=false;
       }
-      fallback.hidden=false;
     }
   };
 }

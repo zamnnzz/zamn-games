@@ -184,11 +184,13 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
         await cached.set(discountedId);
       }
     }
-    const productId = coupon?[discountedId]:basket
-      ? await Promise.all(basket.paid.map(game=>checkoutProduct(config,game,signal)))
-      : await checkoutProduct(config,slug,signal);
-    const ids = Array.isArray(productId)?productId:[productId];
-    const consumerId = await checkoutCustomer(db, config, account, signal);
+    const [productId, consumerId] = await Promise.all([
+      coupon ? [discountedId] : basket
+        ? Promise.all(basket.paid.map(game=>checkoutProduct(config,game,signal)))
+        : checkoutProduct(config,slug,signal),
+      checkoutCustomer(db,config,account,signal)
+    ]);
+    const ids = Array.isArray(productId) ? productId : [productId];
     const link = await stream(config, '/payment_links', {
       name: basket ? 'سلة زامن · '+basket.games.length+' ألعاب' : `ألعاب زامن - ${item.name}`, currency: 'SAR', contact_information_type: 'EMAIL',
       organization_consumer_id: consumerId,
@@ -375,10 +377,18 @@ export default {
       const body = await request.json();
       if (body?.action === 'create') {
         if (typeof body.product !== 'string' || (!Object.hasOwn(catalog, body.product) && !cart.cartProduct(body.product))) return reply({ error: 'invalid_product' }, 422);
-        if (await cart.priceChanged(db,session.id,body.product))return reply({error:'price_changed'},409);
-        if (await cart.alreadyOwned(db,session.id,body.product,productGames(body.product),body.gift)) return reply({error:'already_owned'},409);
+        const [changed, owned] = await Promise.all([
+          cart.priceChanged(db,session.id,body.product),
+          cart.alreadyOwned(db,session.id,body.product,productGames(body.product),body.gift)
+        ]);
+        if(changed)return reply({error:'price_changed'},409);
+        if(owned)return reply({error:'already_owned'},409);
         if (process.env.VERCEL_ENV === 'production' && config) {
-          await recordWelcomeCheckout(db, session.id).catch(() => console.warn('Could not record checkout for the welcome email.'));
+          const tracking = recordWelcomeCheckout(db, session.id).catch(() => console.warn('Could not record checkout for the welcome email.'));
+          try {
+            const { waitUntil } = await import('@vercel/functions');
+            waitUntil(tracking);
+          } catch { await tracking; }
         }
         const coupon=require('./_lib/coupons').request(body,{slug:body.product,halalas:(cart.cartProduct(body.product)||catalog[body.product]).halalas});
         if(coupon===false)return reply({error:'coupon_unavailable'},409);

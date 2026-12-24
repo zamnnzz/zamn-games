@@ -324,8 +324,26 @@ function loadProductAssets() {
   return productAssetsRequest;
 }
 
+// Warm only static assets. Never prefetch orders, account data or payment links.
+function warmCheckoutAssets(){
+  if (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '') ||
+      document.querySelector('link[data-zamn-warm]')) return;
+  for(const href of ['https://stream-embed.streampay.sa','https://streampay.sa',
+      '/checkout/checkout.js?v=checkout-embed-5','/checkout/stream-embed.js?v=5',
+      '/checkout/checkout.css?v=checkout-58','/checkout/stream-embed.css?v=5',
+      '/checkout/order-review.css?v=pay-14','/checkout/order-review.js?v=pay-56',
+      '/checkout/payment-start.js?v=embed-1']){
+    const link=document.createElement('link');
+    link.dataset.zamnWarm='1';
+    link.rel=href.startsWith('/')?'prefetch':'preconnect';
+    link.href=href;
+    document.head.append(link);
+  }
+}
+document.addEventListener('zamn:cart-open',warmCheckoutAssets);
 function openGame(game, push = true) {
   if (!game || !gameView) return;
+  warmCheckoutAssets();
   const navigation = ++gameNavigation;
   if (!productPageStyle) {
     renderGame(game, push);
@@ -538,5 +556,5 @@ if(!document.querySelector('script[src^="/checkout/cart.js"]') && document.getEl
   style.rel='stylesheet';
   style.href='/checkout/cart.css?v=42';
   document.head.append(style);
-  window.zamnStoreReady=import('/checkout/cart.js?v=41').then(()=>window.zamnStoreOwnership,()=>null);
+  window.zamnStoreReady=import('/checkout/cart.js?v=42').then(()=>window.zamnStoreOwnership,()=>null);
 }

@@ -80,3 +80,32 @@ main.basket[data-step=pay] #payment-methods :is(.zamn-tabby-badge,.zamn-tamara s
 @media(max-width:370px){
  main.basket[data-step=pay] #payment-methods .zamn-payment-option{padding:5px;gap:4px;font-size:12px}
 }
+
+main.basket[data-step=pay] #stream-panel{padding:0;background:#fafafa;border:1px solid #decef8;border-radius:20px;box-shadow:0 10px 32px #4c228010}
+.pay-heading{display:flex;align-items:center;gap:9px;padding:10px 5%;background:white;border-radius:20px 20px 0 0;border-bottom:1px solid #ebe3fa;color:#371966;font-size:clamp(15px,4vw,19px);font-weight:800}
+.pay-heading span{margin-inline-start:auto;font-size:12px;color:#6735ab;background:#f3edff;border-radius:30px;padding:5px 10px}
+#stream-frame iframe{border-radius:0 0 20px 20px}
+#stream-fallback{margin:0 auto;padding:14px}
+@media(min-width:920px){
+ main.basket[data-step=pay]:has(#payment-methods):has(#stream-panel:not([hidden])){
+  max-width:948px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto auto 1fr;gap:0 22px;align-items:start
+ }
+ main.basket[data-step=pay]:has(#stream-panel:not([hidden])) header{grid-area:1/1/2/3;margin-bottom:10px}
+ main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #pay-order{grid-area:2/1;padding:14px}
+ main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #pay-order img{width:52px;height:52px}
+ main.basket[data-step=pay]:has(#stream-panel:not([hidden])) #extras{grid-area:3/1;margin:0;padding:6px 18px}
+ main.basket[data-step=pay]:has(#stream-panel:not([hidden])) .summary{grid-area:4/1;margin-top:14px}
+ main.basket[data-step=pay]:has(#stream-panel:not([hidden])) .payment{grid-area:5/1;margin-top:10px;background:white;border:1px solid #e3d8f3;border-radius:20px;padding:10px}
+ main.basket[data-step=pay] #stream-panel{grid-area:2/2/7/3}
+}
+main.basket[data-step=pay] #payment-methods .zamn-payment-option:not(:first-child){flex:1 1 0;min-width:0;padding:6px 3px;min-height:46px;gap:4px;white-space:nowrap}
+main.basket[data-step=pay] #payment-methods .zamn-bank-option{flex-grow:1.35}
+main.basket[data-step=pay] #payment-methods .zamn-payment-options{gap:5px}
+main.basket[data-step=pay] #payment-methods :is(.zamn-tabby-badge,.zamn-tamara strong){width:clamp(50px,15vw,70px)}
+@media(max-width:919px){
+ main.basket[data-step=pay]:has(#payment-methods){padding-top:4px;gap:8px}
+ main.basket[data-step=pay] #extras{margin-top:-8px}
+ main.basket[data-step=pay] #pay-order{padding:8px 12px}
+ main.basket[data-step=pay] #payment-methods .zamn-payment-option{background-color:white}
+ main.basket[data-step=pay] #payment-methods .zamn-payment-option:has(input:checked){background-color:#f1eaff}
+}

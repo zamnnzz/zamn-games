@@ -744,6 +744,7 @@
     }
   }
   async function open(){
+    document.dispatchEvent(new Event('zamn:cart-open'));
     hideNotice();
     const seq=++version;
     resetPayment();

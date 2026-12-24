@@ -7,18 +7,20 @@
   <meta name="referrer" content="same-origin">
   <meta name="theme-color" content="#f7f4ff">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/tajawal/Tajawal-700-arabic-v12.woff2" crossorigin>
+  <link rel="preconnect" href="https://streampay.sa">
+  <link rel="preload" as="script" href="https://stream-embed.streampay.sa/sdk/embed.min.js">
   <title>الدفع | ألعاب زامن</title>
   <link rel="icon" href="/favicon-64.png">
   <link rel="stylesheet" href="/css/tajawal-local.css?v=12-stable">
   <link rel="stylesheet" href="/checkout/checkout.css?v=checkout-58">
   <link rel="stylesheet" href="/checkout/order-review.css?v=pay-14">
-  <link rel="stylesheet" href="/checkout/stream-embed.css?v=3">
+  <link rel="stylesheet" href="/checkout/stream-embed.css?v=5">
   <link rel="modulepreload" href="/checkout/order-review.js?v=pay-56">
   <link rel="modulepreload" href="/checkout/payment-start.js?v=embed-1">
   <link rel="modulepreload" href="/checkout/purchase-feedback.js?v=1">
   <script defer src="/js/games.js"></script>
   <script defer src="/js/zamn-welcome-presence.js?v=1"></script>
-  <script type="module" src="/checkout/checkout.js?v=checkout-embed-3"></script>
+  <script type="module" src="/checkout/checkout.js?v=checkout-embed-5"></script>
 </head>
 <body>
   <main class="basket">
@@ -66,8 +68,9 @@
       </div>
     </section>
     <section id="stream-panel" aria-label="الدفع عبر ستريم" hidden>
+      <div class="pay-heading">البطاقة أو المحفظة<span>عبر ستريم</span></div>
       <div id="stream-frame"></div>
-      <a id="stream-fallback" hidden>فتح الدفع في صفحة ستريم ↗</a>
+      <a id="stream-fallback" hidden>متابعة الدفع الآمن ↗</a>
     </section>
     <div id="bank-inline" hidden></div>
   </main>

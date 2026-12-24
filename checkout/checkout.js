@@ -1,7 +1,7 @@
 import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-56';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-1';
 
-import { paymentPanel } from './stream-embed.js?v=3';
+import { paymentPanel, warmStream } from './stream-embed.js?v=5';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -172,6 +172,7 @@ import { paymentPanel } from './stream-embed.js?v=3';
       }
       // Start independent read-only checks together, only for a single product.
       const reviewing = !returning && product && params.getAll('product').length===1;
+      if (reviewing && provider==='stream') warmStream();
       const checks = reviewing ? paymentAvailability(product) : null;
       const purchases = reviewing ? purchaseStatus(product) : undefined;
       const item = await getItem(params);
