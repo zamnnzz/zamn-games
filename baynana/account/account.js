@@ -40,6 +40,7 @@
   const buttons=stage.querySelectorAll("button");
   const toggles=stage.querySelectorAll(".baynana-password-toggle");
   const errors={
+    google_failed:"تعذّر تأكيد الحساب عبر Google. استخدم البريد وكلمة المرور.",
     rate:"انتظر قليلًا ثم حاول مرة ثانية.",
     name:"اكتب اسم اللاعب، بحد أقصى ٤٠ حرفًا.",
     email:"أدخل بريدًا إلكترونيًا صحيحًا.",
@@ -223,7 +224,44 @@
     selectMode("login",false);
   }
 
+  let googleLoading=false;
+  async function loadGoogle(){
+    if(!zamn || googleLoading) return;
+    googleLoading=true;
+    try{
+      const response=await fetch("/api/baynana-email",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"google-config"})
+      });
+      if(!response.ok) return;
+      const {clientId}=await response.json();
+      if(!clientId) return;
+      const script=document.createElement("script");
+      script.src="https://accounts.google.com/gsi/client";
+      script.async=true;
+      script.onload=()=>{
+        const googleId=window.google?.accounts?.id;
+        if(!googleId) return;
+        const box=document.createElement("div");
+        box.style.cssText="display:grid;justify-items:center;gap:10px;min-width:0;grid-column:1/-1";
+        const button=document.createElement("div");
+        const label=document.createElement("small");
+        label.textContent="أو استخدم بريدك الإلكتروني";
+        box.append(button,label);
+        $("baynanaCredentialsTitle").after(box);
+        googleId.initialize({client_id:clientId,auto_select:false,callback:({credential})=>{
+          if(!stage.hidden && !credentials.hidden && !busy && credential)
+            request("google-login",{credential},"جارٍ تسجيل الدخول عبر Google…");
+        }});
+        googleId.renderButton(button,{theme:"outline",size:"large",shape:"pill",
+          text:"continue_with",locale:"ar",width:Math.max(200,Math.min(340,credentials.clientWidth-32))});
+      };
+      document.head.append(script);
+    }catch{googleLoading=false;}
+  }
+
   function showLogin(){
+    loadGoogle();
     if(logoutDialog.open) logoutDialog.close();
     profileEmail.textContent="";
     sessionPanel.hidden=dashboard.hidden=true;

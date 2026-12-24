@@ -118,6 +118,33 @@ module.exports = async (req, res) => {
     }
     const { action, email: rawEmail, name: rawName, password, passwordConfirmation, challenge, code, resetToken } = req.body || {};
     const includeProfileEmail = req.body?.includeProfileEmail === true;
+    if (action === 'google-config' || action === 'google-login') {
+      const google = require('./_lib/zamn-google');
+      if (!google.clientId) return reply(503, {error:'unavailable'});
+      if (!req.headers.origin || !req.headers['content-type']?.startsWith('application/json')) {
+        return reply(403, {error:'origin'});
+      }
+      if (action === 'google-config') return reply(200,{ok:true,clientId:google.clientId});
+      const identity = await google.verify(req.body.credential,google.clientId).catch(()=>null);
+      if (!identity) return reply(401,{error:'google_failed'});
+      const id = sign('email:' + identity.email);
+      if (isAdminAccount(id)) return reply(403,{error:'google_failed'});
+      const db = emailDatabase();
+      const now = Date.now();
+      const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+      if (!(await loginQuota(db, sign('ip:' + ip), id, now)).committed) return reply(429,{error:'rate'});
+      const account = db.ref('baynanaEmailAuth/' + id);
+      const result = await account.transaction(current =>
+        google.link(current,identity,id,emailPurchaseKey(identity.email),now));
+      if (!result.committed) return reply(403,{error:'google_failed'});
+      const stored = result.snapshot.val();
+      const profile = await accountProfile(db,id,stored.name || null);
+      if (originForWelcome && req.body.checkPurchaseRecovery && welcomeUntil(stored)>now) {
+        profile.welcomeUntil = welcomeUntil(stored);
+      }
+      setSession(res,id,stored.sessionVersion);
+      return reply(200,profile);
+    }
     if (action === 'welcome-presence') {
       if (!originForWelcome || req.headers.origin !== originForWelcome) return reply(403, { error: 'origin' });
       const session = readSession(req);
