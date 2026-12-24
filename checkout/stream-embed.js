@@ -128,10 +128,12 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
     if(!offer&&!item.coupon)showCode(!coupon.hidden);
   }
   sync();
+  document.getElementById('bank-inline').addEventListener('zamn:bank-submitting',()=>clear());
   return {
     change(method){
       status.textContent='';
-      sync(method!=='bank');
+      // Switching an exclusive offer to bank can release its Stream reservation.
+      sync(method!=='bank' || !offer);
       if(method==='tabby'||method==='tamara')schedule(method);
     },
     restore(){

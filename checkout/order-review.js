@@ -443,6 +443,7 @@ export async function showBankTransfer(item,gift,mount) {
     const locked = [...document.querySelectorAll('#payment-methods input:not(:disabled),#bank-inline input:not(:disabled),#bank-inline [data-camera]:not(:disabled),#coupon button:not(:disabled),#coupon-applied button:not(:disabled)')];
     locked.forEach(control => control.disabled=true);
     submit.disabled = true;
+    form.dispatchEvent(new Event('zamn:bank-submitting',{bubbles:true}));
     status.textContent='جارٍ إرسال الإيصال…';
     try {
       const data = await new Promise((resolve,reject)=>{
