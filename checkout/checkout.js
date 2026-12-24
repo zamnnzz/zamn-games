@@ -1,7 +1,7 @@
 import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-58';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-2';
 
-import { paymentPanel, warmStream } from './stream-embed.js?v=8';
+import { paymentPanel, warmStream } from './stream-embed.js?v=9';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -427,12 +427,28 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=8';
 (() => {
   const view = window.visualViewport;
   if (!view) return;
-  let timer;
+  const viewport = document.querySelector('meta[name=viewport]');
+  const original = viewport.content;
+  let timer, keyboardOpen=false, manualZoom=view.scale>1.01;
+  // Ignore intentional pinch zoom, including gestures started before focus.
+  document.addEventListener('touchstart', e=>{
+    if(e.touches.length>1)manualZoom=true;
+  },{passive:true});
   function adjust() {
     const field = document.activeElement;
     const hosted = field?.matches('#stream-frame iframe');
     const editing = field?.matches('#coupon-code, #bank-inline input[name=sender], .zamn-tamara-phone input');
-    const covered = innerHeight - view.height;
+    // Normalize for browser auto-zoom so a magnified page isn't mistaken for a keyboard.
+    const covered = innerHeight - view.height * view.scale;
+    if (covered >= 100 && (editing || hosted)) keyboardOpen=true;
+    if (covered < 100 && keyboardOpen) {
+      keyboardOpen=false;
+      if (!manualZoom && view.scale>1.01) {
+        viewport.content=original+', maximum-scale=1';
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{viewport.content=original}));
+      }
+    }
+    if (!keyboardOpen && (!editing && !hosted || view.scale<=1.01)) manualZoom=view.scale>1.01;
     if ((!editing && !hosted) || covered < 100 || view.scale !== 1) {
       document.body.style.removeProperty('--keyboard-inset');
       return;

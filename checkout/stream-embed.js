@@ -101,17 +101,18 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   let instance;
   let stopWaiting;
 
-  let savedKey,validUntil=0,ready=false;
+  let timedOut=false,savedKey,validUntil=0,ready=false;
   const key=()=>JSON.stringify([item.halalas,item.coupon,gift.checked]);
   function reusable(){
-    return ready && instance?.getIframe()?.isConnected && key()===savedKey && Date.now()<validUntil;
+    return (ready || stopWaiting) && instance?.getIframe()?.isConnected && key()===savedKey && Date.now()<validUntil;
   }
   function clear(keep=false){
-    stopWaiting?.();
     if(actions.parentElement!==home)home.append(actions);
     plan.hidden=true;
     delete panel.dataset.plan;
     if(!keep || !reusable()){
+      stopWaiting?.();
+      timedOut=false;
       ready=false;
       instance?.destroy();
       instance=null;
@@ -138,6 +139,7 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
     },
     restore(){
       if(!reusable())return false;
+      fallback.hidden=!timedOut;
       panel.hidden=false;
       cta.hidden=true;
       return true;
@@ -156,7 +158,12 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
         const frame=instance.getIframe();
         status.textContent='';
         await new Promise(resolve=>{
-          const timer=setTimeout(()=>done(false),10000);
+          // Slow frames can still become ready after showing the fallback.
+          const timer=setTimeout(()=>{
+            timedOut=true;
+            if(!panel.hidden && !panel.dataset.plan)fallback.hidden=false;
+            resolve();
+          },10000);
           const soft=setTimeout(resolve,3600);
           function onReady(event){
             if(event.source===frame.contentWindow && event.data?.type==='stream:ready' &&
@@ -166,8 +173,9 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
             clearTimeout(timer);clearTimeout(soft);
             window.removeEventListener('message',onReady);
             stopWaiting=null;
+            timedOut=false;
             ready=ok;
-            if(!ok)fallback.hidden=false;
+            fallback.hidden=true;
             resolve();
           }
           stopWaiting=()=>done(false);
