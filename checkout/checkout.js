@@ -422,3 +422,38 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=8';
 
   start().finally(finishWait);
 })();
+
+// Keep the layout stable when the keyboard only reduces the visual viewport.
+(() => {
+  const view = window.visualViewport;
+  if (!view) return;
+  let timer;
+  function adjust() {
+    const field = document.activeElement;
+    const hosted = field?.matches('#stream-frame iframe');
+    const editing = field?.matches('#coupon-code, #bank-inline input[name=sender], .zamn-tamara-phone input');
+    const covered = innerHeight - view.height;
+    if ((!editing && !hosted) || covered < 100 || view.scale !== 1) {
+      document.body.style.removeProperty('--keyboard-inset');
+      return;
+    }
+    document.body.style.setProperty('--keyboard-inset', Math.ceil(covered) + 'px');
+    // The payment provider manages focus inside its own frame.
+    if (hosted) return;
+    const input = field.getBoundingClientRect();
+    const form = (field.form || field).getBoundingClientRect();
+    const top = view.offsetTop + 12;
+    const bottom = view.offsetTop + view.height - 12;
+    const end = form.bottom - input.top <= bottom - top ? form.bottom : input.bottom;
+    const delta = input.top < top ? input.top - top : Math.max(0, end - bottom);
+    if (Math.abs(delta) >= 1) window.scrollBy({top:delta,behavior:'instant'});
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(adjust, 90);
+  }
+  view.addEventListener('resize', schedule);
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('focusout', schedule);
+  window.addEventListener('pageshow', schedule);
+})();

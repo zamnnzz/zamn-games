@@ -259,3 +259,9 @@ main.basket[data-step=pay] #bank-inline .zamn-bank-account div:not(.zamn-bank-fi
  #bank-inline .zamn-bank-account .zamn-bank-fixed{padding-block:4px}
  #bank-inline .zamn-transfer-form{gap:4px}
 }
+body[style*="--keyboard-inset"]::after{content:"";display:block;height:var(--keyboard-inset)}
+@media(max-width:919px),(pointer:coarse){
+ main.basket #coupon-code,main.basket #bank-inline input[name=sender],main.basket .zamn-tamara-phone input{
+  font-size:max(16px,1rem);min-height:44px;box-sizing:border-box;scroll-margin-block:12px
+ }
+}
