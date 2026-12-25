@@ -153,15 +153,16 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
   if(coupon)item.halalas=coupon.net;
   const order = db.ref(`zamnStreamOrdersV1/${attemptId}`);
   const now = Date.now();
+  // Claim creation with the reservation, including when two tabs race.
+  const creator = crypto.randomUUID();
   const reserved = await order.transaction(current => current ?? {
+    creator, createLock: now,
     account, slug, gift, coupon, halalas: item.halalas, expiresAt: now + 30 * 60 * 1000, state: 'creating'
   });
   const existing = reserved.snapshot.val();
   if ((coupon||existing.coupon)&&!require('./_lib/coupons').same(coupon,existing.coupon))return reply({error:'new_attempt_required'},409);
   if (existing.account !== account || existing.slug !== slug || !!existing.gift !== gift) return reply({ error: 'invalid_order' }, 404);
-  // Reserve one upstream call per order, even when the browser retries concurrently.
-  const lock = await order.child('createLock').transaction(value => value ? undefined : now);
-  if (!lock.committed) {
+  if (existing.creator !== creator) {
     if (existing.state === 'paid') return reply(paidOrder(existing.slug,existing.gift));
     if (existing.halalas !== item.halalas) return reply({error:"new_attempt_required"},409);
     if (existing.expiresAt <= now || existing.state === 'failed') return reply({ error: 'new_attempt_required' }, 409);
@@ -170,7 +171,7 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
       if(embedded)await queueReminder(order,attemptId,existing);
       return reply({ url: existing.url, orderId: attemptId, validForMs: Math.max(0,existing.expiresAt-Date.now()) });
     }
-    if (now - lock.snapshot.val() > 60000) return reply({ error: 'new_attempt_required' }, 409);
+    if (now - (existing.createLock || 0) > 60000) return reply({ error: 'new_attempt_required' }, 409);
     return reply({ error: 'checkout_pending' }, 409);
   }
 

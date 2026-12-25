@@ -98,3 +98,13 @@ for(const [slug,item] of Object.entries(bare)){
 assert.equal(prices.size,2*Object.keys(bare).length);
 assert.equal(links,3*Object.keys(bare).length);
 console.log(Object.keys(bare).length,'catalog products passed without legacy IDs');
+
+// Two taps with one order ID should create a single payment link.
+const repeated=crypto.randomUUID(),first=Object.keys(bare)[0],before=links;
+const responses=await Promise.all(Array.from({length:10},()=>buy(first,repeated)));
+assert.equal(links,before+1);
+assert.equal(responses.filter(r=>r.status===200).length,1);
+assert.equal(responses.filter(r=>r.body.error==='checkout_pending').length,9);
+assert.equal((await buy(first,repeated)).body.url,responses.find(r=>r.status===200).body.url);
+assert.equal(links,before+1);
+console.log('Concurrent link creation passed');

@@ -332,7 +332,7 @@ function warmCheckoutAssets(){
       '/checkout/checkout.js?v=checkout-embed-11','/checkout/stream-embed.js?v=10',
       '/checkout/checkout.css?v=checkout-58','/checkout/stream-embed.css?v=8',
       '/checkout/order-review.css?v=pay-14','/checkout/order-review.js?v=pay-58',
-      '/checkout/payment-start.js?v=embed-2']){
+      '/checkout/payment-start.js?v=embed-2','/checkout/purchase-feedback.js?v=1']){
     const link=document.createElement('link');
     link.dataset.zamnWarm='1';
     link.rel=href.startsWith('/')?'prefetch':'preconnect';
