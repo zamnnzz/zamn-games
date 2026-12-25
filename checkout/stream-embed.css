@@ -16,7 +16,7 @@ main.basket[data-step] .brand img{box-shadow:0 3px 6px #43148f20}
 #stream-fallback{display:block;width:fit-content;margin:12px auto 0;color:#674197;font-size:14px;text-underline-offset:4px}
 #stream-frame iframe{display:block;width:100%;border:0}
 [data-step=pay] #status:not(:empty){margin-bottom:14px;line-height:1.6}
-[data-step=pay] .actions:has(#continue-payment[hidden]):has(#retry[hidden]):has(#library[hidden]){display:none}
+[data-step=pay] .actions:has(#continue-payment[hidden]):has(#library[hidden]){display:none}
 main.basket[data-step=pay]:has(#stream-panel[hidden]){max-width:620px;grid-template-columns:minmax(0,1fr)}
 main.basket[data-step=pay] #bank-inline .zamn-bank-body{grid-template-columns:minmax(0,1fr)}
 main.basket[data-step] #payment-methods .pay-mark img{max-width:100%;object-fit:contain}
@@ -112,10 +112,6 @@ main.basket[data-step=pay] #payment-methods :is(.zamn-tabby-badge,.zamn-tamara s
 #pay-wait span{background:#e4d8fb;border-radius:8px;width:140px;height:5px;overflow:hidden}
 #pay-wait span:after{content:"";display:block;background:#7434df;width:50%;height:100%;border-radius:inherit;animation:pay-slide 1s alternate infinite ease-in-out}
 @keyframes pay-slide{to{transform:translateX(-100%)}}
-#pay-wait .wait-options{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;padding-inline:12px;text-align:center;visibility:hidden;animation:show-wait-options 0s 6s forwards}
-#pay-wait small{width:100%;font-size:15px}
-#pay-wait a{display:inline-flex;align-items:center;min-height:44px;color:#602bad;font-size:16px;text-underline-offset:4px}
-@keyframes show-wait-options{to{visibility:visible}}
 @media(prefers-reduced-motion:reduce){#pay-wait span:after{animation:none;width:100%}}
 #stream-panel[data-plan] :is(.pay-heading,#stream-frame){display:none}
 #stream-panel[data-plan]{background:white}

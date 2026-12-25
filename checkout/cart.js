@@ -108,7 +108,6 @@
           </button>
           <button class="cart-pay" type="button" disabled><span>متابعة الدفع</span><span aria-hidden="true">←</span></button>
           <p role="status"></p>
-          <button type="button" class="cart-retry" hidden>إعادة المحاولة</button>
         </aside>
         <section class="cart-extras" aria-labelledby="extrasTitle"><h2 id="extrasTitle"><svg width="26" height="26" aria-hidden="true" viewBox="0 0 28 28" fill="#ffdb75" stroke="#472169" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 3 8 8 3-8 3-3 9-3-9-8-3 8-3zM22 1l1.5 4L27 6.5 23.5 8 22 12l-1.5-4L17 6.5 20.5 5z"/></svg>ألعاب ذات صلة</h2><div></div></section>
       </div>
@@ -572,9 +571,9 @@
       return true;
     }catch{
       if(!background&&id===accountRequest){
-        if(newButton){newButton.disabled=false;newButton.textContent='إعادة التحقق'}
-        add.disabled=false;
-        add.querySelector('span').textContent='إعادة التحقق';
+        if(newButton)delete newButton.dataset.waiting;
+        delete add.dataset.waiting;
+        count();
       }
       return false;
     }
@@ -703,9 +702,20 @@
     pay.classList.remove('checking');
     pay.querySelector('span').textContent='متابعة الدفع';
     summary.classList.remove('price-error');
-    el('.cart-retry').hidden=true;
+    cartLoadFailed=false;
   }
-  async function refresh(persist=true,preload){
+  let cartLoadFailed=false;
+  function recoverCart(seq,attempt){
+    cartLoadFailed=true;
+    if(!attempt && navigator.onLine)setTimeout(()=>{
+      if(dialog.open && seq===version && cartLoadFailed)open(1);
+    },700);
+  }
+  window.addEventListener('online',()=>{
+    if(dialog.open && cartLoadFailed)open(1);
+    else if(!dialog.open && !accountReady)loadAccount();
+  });
+  async function refresh(persist=true,preload,attempt=0){
     const seq=++version;
     resetPayment();
     if(!selected.size)suggestions=[];
@@ -739,11 +749,11 @@
       if(seq!==version)return;
       resetPayment();
       summary.classList.add('price-error');
-      status.textContent='تعذّر تأكيد السعر. حاول مرة ثانية';
-      el('.cart-retry').hidden=false;
+      status.textContent='تعذّر تأكيد السعر.';
+      recoverCart(seq,attempt);
     }
   }
-  async function open(){
+  async function open(attempt=0){
     document.dispatchEvent(new Event('zamn:cart-open'));
     hideNotice();
     const seq=++version;
@@ -772,7 +782,7 @@
       if(seq!==version)return;
       if(!ready||[...selected].some(id=>!Number.isSafeInteger(catalog[id]?.halalas)))throw Error();
       summary.classList.remove('loading');
-      refresh(true,before===[...selected].join(',')?preload:null);
+      refresh(true,before===[...selected].join(',')?preload:null,attempt);
     }catch{
       if(seq!==version)return;
       summary.classList.remove('loading');
@@ -780,10 +790,9 @@
       for(const field of summary.querySelectorAll('bdi'))field.textContent='—';
       list.removeAttribute('aria-busy');
       list.replaceChildren();
-      status.textContent='تعذّر تحميل الألعاب';el('.cart-retry').hidden=false;
+      status.textContent='تعذّر تحميل الألعاب';recoverCart(seq,attempt);
     }
   }
-  el('.cart-retry').onclick=()=>open();
   function renderOfferArt(){
     const art=el('.cart-art');
     const covers=[...new Set([...selected,'horof-bell','million','zoom',...games.map(g=>g.slug)])]

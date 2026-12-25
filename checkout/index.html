@@ -15,7 +15,7 @@
       const params = new URLSearchParams(location.search);
       const product = params.get('product');
       if (!product || params.getAll('product').length !== 1 || params.has('return') || params.has('resume')) return;
-      const review = import('/checkout/order-review.js?v=pay-58');
+      const review = import('/checkout/order-review.js?v=pay-59');
       window.zamnReviewStart = {
         product,
         item: review.then(api => api.getItem(params)).catch(() => null),
@@ -30,22 +30,39 @@
   <link rel="stylesheet" href="/css/tajawal-local.css?v=12-stable">
   <link rel="stylesheet" href="/checkout/checkout.css?v=checkout-58">
   <link rel="stylesheet" href="/checkout/order-review.css?v=pay-14">
-  <link rel="stylesheet" href="/checkout/stream-embed.css?v=9">
+  <link rel="stylesheet" href="/checkout/stream-embed.css?v=10">
   <link rel="modulepreload" href="/checkout/stream-embed.js?v=10">
-  <link rel="modulepreload" href="/checkout/order-review.js?v=pay-58">
+  <link rel="modulepreload" href="/checkout/order-review.js?v=pay-59">
   <link rel="modulepreload" href="/checkout/payment-start.js?v=embed-2">
   <link rel="modulepreload" href="/checkout/purchase-feedback.js?v=1">
   <script defer src="/js/games.js"></script>
   <script defer src="/js/zamn-welcome-presence.js?v=1"></script>
-  <script type="module" src="/checkout/checkout.js?v=checkout-embed-13"></script>
+  <script>
+    // A failed module graph never ran checkout. Retry only its download.
+    window.addEventListener('error', event => {
+      const script=event.target;
+      if(script?.id!=='checkout-module')return;
+      const recover=()=>{
+        if(!document.getElementById('pay-wait') || document.getElementById('pay-wait').hidden)return;
+        try {
+          const key='zamn-module-retry';
+          if(Date.now()-Number(sessionStorage.getItem(key)||0)>60000){
+            sessionStorage.setItem(key,String(Date.now()));
+            location.reload();
+            return;
+          }
+        }catch{}
+        document.getElementById('pay-wait').hidden=true;
+        document.querySelector('.basket').inert=false;
+        document.getElementById('status').textContent='تعذّر تحميل صفحة الدفع.';
+      };
+      window.addEventListener('DOMContentLoaded',()=>setTimeout(recover,900),{once:true});
+    },true);
+  </script>
+  <script id="checkout-module" type="module" src="/checkout/checkout.js?v=checkout-embed-14"></script>
 </head>
 <body>
   <div id="pay-wait" role="status"><img src="/images/zamn-mark.webp" alt="" width="54" height="54">نجهّز لك الدفع<span></span>
-    <div class="wait-options">
-      <small>التحميل أخذ وقت أطول من المعتاد.</small>
-      <a href="">إعادة تحميل الصفحة</a>
-      <a href="/" id="wait-back">العودة للألعاب</a>
-    </div>
   </div>
   <main class="basket" inert>
     <header>
@@ -87,7 +104,6 @@
       <div id="payment-methods"></div>
       <div class="actions">
         <a id="continue-payment" hidden>ادفع</a>
-        <button type="button" id="retry" hidden>إعادة المحاولة</button>
         <a id="library" href="/baynana/account/?section=zamn" hidden>عرض ألعابي</a>
       </div>
     </section>

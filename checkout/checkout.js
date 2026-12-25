@@ -1,4 +1,4 @@
-import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-58';
+import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-59';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-2';
 
 import { paymentPanel, warmStream } from './stream-embed.js?v=10';
@@ -11,7 +11,6 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
   const usingTabby = provider === 'tabby';
   const returning = params.has('return');
   const status = document.getElementById('status');
-  const retry = document.getElementById('retry');
   const library = document.getElementById('library');
   const continuePayment = document.getElementById('continue-payment');
   const orderId = params.get('order');
@@ -22,10 +21,9 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
   let busy = false;
   let rejectCoupon;
   const wait=document.getElementById('pay-wait');
-  if(params.get('cart')==='1'||product?.startsWith('cart1-')){
-    const back=document.getElementById('wait-back');
-    back.href='/cart';
-    back.textContent='تعديل السلة';
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  function onReconnect(active,run){
+    window.addEventListener('online',()=>{if(active())run()},{once:true});
   }
   // Reveal the controls and enable interaction in the same task.
   function finishWait(){
@@ -70,7 +68,6 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
     const phone = paymentMethods.querySelector('input[type=tel]');
     if (!returning && selectedProvider === 'tamara' && !phone.disabled && !phone.reportValidity()) return;
     busy = true;
-    retry.hidden = true;
     let navigating = false;
     status.textContent = returning ? 'جارٍ التحقق من الدفع…' : '';
     const inline=embedded && selectedProvider==='stream' && !returning;
@@ -112,9 +109,8 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
         continuePayment.hidden = false;
         return;
       }
-      status.textContent = 'لم يتأكد الدفع بعد. تقدر تعيد التحقق من هنا.';
-      retry.textContent = 'إعادة التحقق';
-      retry.hidden = false;
+      status.textContent='لم يتأكد الدفع بعد. راجع طلباتك قبل الدفع مرة ثانية.';
+      library.hidden=false;
     } catch (error) {
       if(inline)continuePayment.hidden=false;
       if (error.status === 401) {
@@ -164,9 +160,8 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
         }
         return;
       }
-      status.textContent = returning ? 'تعذّر التحقق من الدفع الآن. أعد التحقق قبل محاولة الدفع مرة ثانية.' : 'تعذّر تجهيز الدفع حاليًا.';
-      retry.textContent = returning ? 'إعادة التحقق' : 'إعادة المحاولة';
-      retry.hidden = fromReview;
+      status.textContent=returning?'تعذّر التحقق من الدفع الآن. راجع طلباتك قبل الدفع مرة ثانية.':'تعذّر تجهيز الدفع حاليًا.';
+      if(returning)library.hidden=false;
     } finally {
       if(inline)finishWait();
       if (!navigating) {
@@ -176,7 +171,6 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
     }
   }
 
-  retry.addEventListener('click', () => prepare(!returning && params.get('pay') !== '1'));
   async function start() {
     try {
       if (returning && (provider === 'stream' ? invoiceId : orderId)) return prepare();
@@ -192,14 +186,16 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
       delete window.zamnReviewStart;
       const purchases = early?.purchases ?? (reviewing ? purchaseStatus(product) : undefined);
       const methods = early?.methods ?? (reviewing ? paymentAvailability(product) : null);
-      const item = early ? await early.item : await getItem(params);
+      let item = early ? await early.item : await getItem(params).catch(()=>null);
+      if(!item && reviewing && navigator.onLine){
+        await pause(550);
+        item=await getItem(params).catch(()=>null);
+      }
       const checks = (await methods) ?? (reviewing ? paymentAvailability(product) : null);
       if (!item) {
         if(reviewing){
           status.textContent='تعذّر تحميل تفاصيل الطلب.';
-          continuePayment.textContent='إعادة المحاولة';
-          continuePayment.href=location.href;
-          continuePayment.hidden=false;
+          onReconnect(()=>!busy && !paymentMethods.firstElementChild,()=>start());
         }else status.textContent = 'اختر لعبة أو باقة من ألعاب زامن.';
         return;
       }
@@ -368,7 +364,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
           if(selected==='bank'){
             const mount=document.createElement('div');
             panel.append(mount);
-            async function loadBank(){
+            async function loadBank(attempt=0){
               if(!mount.isConnected)return;
               mount.textContent='جارٍ تجهيز بيانات التحويل…';
               try{
@@ -378,12 +374,12 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
                 await showBankTransfer(item,giftBox.checked,mount);
               }catch{
                 if(!mount.isConnected)return;
-                const again=document.createElement('button');
-                again.type='button';
-                again.className='zamn-review-pay';
-                again.textContent='إعادة المحاولة';
-                again.onclick=loadBank;
-                mount.replaceChildren('تعذّر تحميل بيانات التحويل.',again);
+                if(!attempt && navigator.onLine){
+                  await pause(600);
+                  return loadBank(1);
+                }
+                mount.textContent='تعذّر تحميل بيانات التحويل.';
+                onReconnect(()=>mount.isConnected,()=>loadBank(1));
               }
             }
             loadBank();

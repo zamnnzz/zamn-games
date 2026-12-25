@@ -172,18 +172,6 @@ export function configurePaymentChoices(choices, item, checks, onChange) {
       notice.textContent = 'جارٍ تحميل ' + Array.from(pending, c => names[c.provider]).join(' و') + '…';
     } else if (failed.size) {
       notice.textContent = 'تعذّر تحميل ' + Array.from(failed, c => names[c.provider]).join(' و') + ' ';
-      const retry = document.createElement('button');
-      retry.type = 'button';
-      retry.textContent = 'إعادة المحاولة';
-      retry.onclick = () => {
-        for (const check of failed) {
-          pending.add(check);
-          apply(check, check.retry());
-        }
-        failed.clear();
-        renderNotice();
-      };
-      notice.append(retry);
     }
   }
   async function apply(check, result) {
@@ -200,6 +188,15 @@ export function configurePaymentChoices(choices, item, checks, onChange) {
     }
     renderNotice();
   }
+  window.addEventListener('online',()=>{
+    if(!choices.isConnected || !failed.size)return;
+    for(const check of failed){
+      pending.add(check);
+      apply(check,check.retry());
+    }
+    failed.clear();
+    renderNotice();
+  });
   for (const check of checks) {
     const input = choices.querySelector('[value="' + check.provider + '"]');
     input.disabled = input.closest('label').hidden = true;
@@ -228,19 +225,14 @@ export function showPending(mount,details,onAvailable){
   const product=new URLSearchParams(location.search).get('product');
   const name=({tabby:'تابي',tamara:'تمارا',stream:'البطاقة أو المحفظة',bank:'التحويل البنكي'})[details.method];
   const label=document.createElement('span');
-  const button=document.createElement('button');
   const orders=document.createElement('a');
   orders.href='/baynana/account/?section=zamn&account=1#orders';
   orders.textContent='طلباتي';
-  button.type='button';
-  button.textContent='إعادة التحقق';
-  button.style.cssText='font:inherit;color:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;min-height:44px';
   label.textContent='نتحقق من الدفعة السابقة'+(name?' عبر '+name:'')+'… ';
-  mount.replaceChildren(label,button,orders);
+  mount.replaceChildren(label,orders);
   const active=()=>label.isConnected&&mount.contains(label);
-  async function verify(){
-    if(!active()||button.disabled)return;
-    button.disabled=true;
+  async function verify(attempt=0){
+    if(!active())return;
     try{
       const res=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({action:'offer-status',product}),signal:AbortSignal.timeout(6000)});
@@ -249,15 +241,14 @@ export function showPending(mount,details,onAvailable){
       if(!active())return;
       if(state==='paid'){
         label.textContent='سبق استخدام العرض. راجع طلباتك قبل الدفع. ';
-        button.remove();
+        return;
       }else if(state==='available'){
         mount.textContent='تقدر الآن تختار طريقة الدفع وتكمل طلبك.';
         if(onAvailable)await onAvailable();
       }else label.textContent='ما تأكدت نتيجة الدفع بعد. إذا انخصم المبلغ، لا تدفع مرة ثانية. ';
     }catch{if(active())label.textContent='تعذّر التحقق. راجع طلباتك قبل إعادة الدفع. '}
-    finally{button.disabled=false}
+    if(active() && attempt<2)setTimeout(()=>verify(attempt+1),3000*(attempt+1));
   }
-  button.onclick=verify;
   setTimeout(verify,1600);
 }
 const bankDetails = new WeakMap();
@@ -278,7 +269,7 @@ export async function showBankTransfer(item,gift,mount) {
     const response=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action:'bank-info',product:bank.product,gift,selectBank:true}),signal:AbortSignal.timeout(9000)});
     const data=await response.json();
-    if(data.error==='offer_pending'){showPending(mount,data,()=>showBankTransfer(item,gift,mount).catch(()=>{mount.textContent='أعد اختيار التحويل البنكي.'}));return}
+    if(data.error==='offer_pending'){showPending(mount,data,()=>showBankTransfer(item,gift,mount).catch(()=>{mount.textContent='تعذّر تحميل بيانات التحويل.'}));return}
     if(!response.ok||data.bank?.product!==bank.product||data.bank.halalas!==(item.coupon?item.discount.originalHalalas:item.halalas))throw Error();
     bank=data.bank;
   }
