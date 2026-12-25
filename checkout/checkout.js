@@ -52,6 +52,11 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=11';
     else if (usingTabby) clearTabbyAttempt(attempt);
     else clearPaymentAttempt(attempt);
     const destination = purchaseSuccessDestination(result);
+    if (provider !== 'stream' && !result.gift) {
+      status.textContent = 'تم تأكيد الطلب. جارٍ فتح ألعابي…';
+      location.replace('/baynana/account/?section=zamn');
+      return;
+    }
     const game = !result.gift && purchaseDestination(result.product) !== '/baynana/account/?section=zamn';
     status.textContent = result.gift?'تم الدفع. جارٍ عرض كود الهدية في طلباتي…':game ? 'تم الدفع. جارٍ الرجوع إلى صفحة اللعبة…' : 'تم الدفع. جارٍ فتح مشترياتك…';
     library.href = destination;
@@ -92,21 +97,28 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=11';
         else location.replace(target);
         return;
       }
-      const confirmPayment = () => checkoutRequest({ action: 'confirm', orderId, invoiceId }, provider);
+      const installment = provider !== 'stream';
+      const cancelReturn = installment && params.get('return') === 'cancel';
+      const confirmPayment = () => checkoutRequest({
+        action: 'confirm', orderId, invoiceId, ...(cancelReturn ? {cancelReturn:true} : {})
+      }, provider);
       let result = await confirmPayment();
       for (const delay of [1000, 2500, 5000]) {
         if (result.state !== 'pending') break;
-        await new Promise(resolve => setTimeout(resolve, delay));
+        await pause(delay);
         result = await confirmPayment();
       }
       if (result.state === 'paid') return finishPurchase(result);
-      if (provider !== 'stream' && result.state === 'failed') {
-        if (usingTabby) clearTabbyAttempt(gift?'gift:'+product:product);
-        else clearTamaraAttempt(gift?'gift:'+product:product);
-        status.textContent = 'ما اكتمل الدفع.';
-        continuePayment.href = '/checkout/?' + new URLSearchParams({ product,...(params.get('gift')==='1'?{gift:1}:{}) });
-        continuePayment.textContent = 'العودة لمراجعة الطلب';
-        continuePayment.hidden = false;
+      if (installment && product && (result.state === 'failed' || (cancelReturn && result.state === 'unpaid'))) {
+        // Preserve a reusable session. Only replace a terminal attempt.
+        if (result.state === 'failed') {
+          const clear = usingTabby ? clearTabbyAttempt : clearTamaraAttempt;
+          clear(gift ? 'gift:'+product : product);
+        }
+        const next = new URLSearchParams({ product });
+        if (gift) next.set('gift','1');
+        if (params.get('cart') === '1' || product.startsWith('cart1-')) next.set('cart','1');
+        location.replace('/checkout/?' + next);
         return;
       }
       status.textContent='لم يتأكد الدفع بعد. راجع طلباتك قبل الدفع مرة ثانية.';
@@ -114,7 +126,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=11';
     } catch (error) {
       if(inline)continuePayment.hidden=false;
       if (error.status === 401) {
-        const next = params.get('cart')==='1'||product?.startsWith('cart1-')
+        const next = returning ? location.pathname + location.search : params.get('cart')==='1'||product?.startsWith('cart1-')
           ? '/checkout/?'+new URLSearchParams({product,cart:'1',...(gift?{gift:'1'}:{})})
           : fromReview ? continuePayment.getAttribute('href') : location.pathname + location.search;
         navigating = true;

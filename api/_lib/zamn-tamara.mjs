@@ -55,7 +55,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
     return response.json();
   }
 
-  async function settle(db, id, order) {
+  async function settle(db, id, order, returningFromCancel = false) {
     const paid = {state:'paid', product: order.product, ...(order.gift?{gift:true,games:[]}:{games:order.games})};
     if (order.state === 'paid') return paid;
     if (!uuid(order.remote)) throw new Error('Session pending');
@@ -69,6 +69,13 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       return result.status;
     };
     let state = await check();
+    const latestOutcome = async () => {
+      const latest = (await db.ref(orders + '/' + id).get()).val();
+      if (latest?.account !== order.account || latest.remote !== order.remote) return {state:'pending'};
+      if (latest.state === 'paid') return paid;
+      return latest.state === 'ready' ? null : {state:'pending'};
+    };
+    if (returningFromCancel && state === 'new') return (await latestOutcome()) || {state:'unpaid'};
     async function advance(endpoint, body) {
       try { await api(endpoint, body); }
       catch (error) { if (![400,409,422].includes(error.status)) throw error; }
@@ -84,6 +91,8 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       });
     }
     if (['canceled','cancelled','declined','expired','fully_refunded'].includes(state)){
+      const latest = await latestOutcome();
+      if (latest) return latest;
       if(order.coupon)await require('./coupons').change(db,order.account,order.coupon,'M_'+id,'release');
       if(live && require('./cart').isOffer(order.product))await require('./cart').releaseOffer(db,order.account,'tamara:'+id);
       return {state:'failed'};
@@ -141,7 +150,7 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       if (body.action === 'confirm') {
         const order = (await ref.get()).val();
         if (order?.account !== session.id) return reply({},404);
-        return reply(await settle(db,id,order));
+        return reply(await settle(db,id,order,body.cancelReturn === true));
       }
       const item = checkoutProduct(body.product);
       const phone = String(body.phone || '').replace(/[ +()-]/g,'').replace(/^(966|0)/,'');

@@ -153,17 +153,31 @@ function captured(payment, item) {
     !payment.refunds?.length;
 }
 
-async function settle(db, settings, orderId, order) {
+async function settle(db, settings, orderId, order, returningFromCancel = false) {
   if (order.state === 'paid') return 'paid';
-  if (order.state !== 'ready' || !uuid(order.paymentId)) return 'pending';
+  if (!['ready','failed'].includes(order.state) || !uuid(order.paymentId)) return 'pending';
   const item = orderProduct(order);
   if (!item) throw new Error('Invalid Tabby order product');
   const path = '/api/v2/payments/' + order.paymentId;
   let payment = await tabby(settings, path);
   if (!verified(settings, payment, orderId, order.paymentId, item)) throw new Error('Tabby order mismatch');
   const status = payment.status?.toUpperCase();
+  // A cancel redirect can leave a verified, reusable checkout open.
+  if (returningFromCancel && status === 'CREATED' && !payment.captures?.length && !payment.refunds?.length) {
+    const latest = (await db.ref(settings.orders + '/' + orderId).get()).val();
+    if (latest?.account !== order.account || latest.paymentId !== order.paymentId) return 'pending';
+    return latest.state === 'paid' ? 'paid' : latest.state === 'ready' ? 'unpaid' : 'pending';
+  }
   if (['REJECTED', 'EXPIRED'].includes(status) && !payment.captures?.length) {
-    await db.ref(settings.orders + '/' + orderId).update({ state: 'failed' });
+    // A delayed return must never overwrite a completed webhook.
+    const result = await db.ref(settings.orders + '/' + orderId).transaction(current =>
+      current && current.account === order.account && current.paymentId === order.paymentId &&
+      current.state === 'ready' ? {...current,state:'failed'} : undefined);
+    if (!result.committed) {
+      const latest = result.snapshot.val();
+      if (latest?.account !== order.account || latest.paymentId !== order.paymentId) return 'pending';
+      return latest.state === 'paid' ? 'paid' : latest.state === 'failed' ? 'failed' : 'pending';
+    }
     if(order.coupon)await require('./_lib/coupons').change(db,order.account,order.coupon,'T_'+orderId,'release');
     if(!settings.test && require('./_lib/cart').isOffer(item.slug))await require('./_lib/cart').releaseOffer(db,order.account,'tabby:'+orderId);
     return 'failed';
@@ -359,8 +373,8 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
       if (body.action !== 'confirm') return reply({ error: 'invalid_order' }, 422);
       const order = (await db.ref(settings.orders + '/' + body.orderId).get()).val();
       if (order?.account !== session.id) return reply({ error: 'invalid_order' }, 404);
-      if (order.state === 'failed') return reply({ state: 'failed' });
-      const state = await settle(db, settings, body.orderId, order);
+      if (order.state === 'failed' && !order.paymentId) return reply({ state: 'failed' });
+      const state = await settle(db, settings, body.orderId, order, body.cancelReturn === true);
       const item = orderProduct(order);
       if (state === 'paid') return item ? reply(paidOrder(item,order.gift)) : reply({ error: 'invalid_order' }, 422);
       return reply({ state });
