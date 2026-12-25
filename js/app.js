@@ -329,8 +329,8 @@ function warmCheckoutAssets(){
   if (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '') ||
       document.querySelector('link[data-zamn-warm]')) return;
   for(const href of ['https://stream-embed.streampay.sa','https://streampay.sa',
-      '/checkout/checkout.js?v=checkout-embed-12','/checkout/stream-embed.js?v=10',
-      '/checkout/checkout.css?v=checkout-58','/checkout/stream-embed.css?v=8',
+      '/checkout/checkout.js?v=checkout-embed-13','/checkout/stream-embed.js?v=10',
+      '/checkout/checkout.css?v=checkout-58','/checkout/stream-embed.css?v=9',
       '/checkout/order-review.css?v=pay-14','/checkout/order-review.js?v=pay-58',
       '/checkout/payment-start.js?v=embed-2','/checkout/purchase-feedback.js?v=1']){
     const link=document.createElement('link');
@@ -556,5 +556,5 @@ if(!document.querySelector('script[src^="/checkout/cart.js"]') && document.getEl
   style.rel='stylesheet';
   style.href='/checkout/cart.css?v=42';
   document.head.append(style);
-  window.zamnStoreReady=import('/checkout/cart.js?v=42').then(()=>window.zamnStoreOwnership,()=>null);
+  window.zamnStoreReady=import('/checkout/cart.js?v=43').then(()=>window.zamnStoreOwnership,()=>null);
 }

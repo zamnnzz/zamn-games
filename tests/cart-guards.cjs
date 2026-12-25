@@ -83,3 +83,24 @@ const db={ref(path){
  finish({state:'paid',product:q.slug});assert.equal(saved,null);
  console.log('Cart ownership, removal, pending transfers, gifts and storage checks passed');
 })()
+
+// Repeated clicks on a confirmed cart must never queue a second navigation.
+{
+ const source=fs.readFileSync('checkout/cart.js','utf8');
+ const start=source.indexOf('  pay.onclick=()=>{');
+ const end=source.indexOf("  el('.cart-top button').onclick",start);
+ assert(start>0 && end>start);
+ for(const state of ['ready','guest','waiting','closed','empty']){
+   const routes=[];
+   const pay={disabled:false,classList:{add(){}},querySelector:()=>({})};
+   const setup=Function('pay','dialog','selected','quote','save','location','cartAccount',
+     'let queuedPayment=false;'+source.slice(start,end)+'return ()=>queuedPayment');
+   const queued=setup(pay,{open:state!=='closed'},new Set(state==='empty'?[]:['zoom']),
+     state==='waiting'?null:{slug:'zoom'},()=>{},{assign:url=>routes.push(url)},state!=='guest');
+   for(let i=0;i<12;i++)pay.onclick();
+   assert.equal(queued(),state==='waiting');
+   assert.equal(routes.length,['ready','guest'].includes(state)?1:0);
+   if(state==='ready')assert.equal(routes[0],'/checkout/?product=zoom&cart=1');
+   if(state==='guest')assert.match(routes[0],/^\/baynana\/account\//);
+ }
+}

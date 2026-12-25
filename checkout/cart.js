@@ -801,14 +801,16 @@
     el('.offer-mini').replaceChildren(...images.slice(3));
   }
   pay.onclick=()=>{
+    if(pay.disabled || !dialog.open || !selected.size)return;
     if(!quote){
-      if(pay.disabled||!selected.size)return;
       queuedPayment=true;
       pay.disabled=true;
       pay.classList.add('checking');
       pay.querySelector('span').textContent='جارٍ التأكيد…';
       return;
     }
+    pay.disabled=true;
+    pay.querySelector('span').textContent='جارٍ فتح الدفع…';
     save();
     const next='/checkout/?'+new URLSearchParams({product:quote.slug,cart:'1'});
     location.assign(cartAccount?next:'/baynana/account/?'+new URLSearchParams({section:'zamn',checkout:next}));

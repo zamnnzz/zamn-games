@@ -22,11 +22,16 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
   let busy = false;
   let rejectCoupon;
   const wait=document.getElementById('pay-wait');
-  function reveal(){wait.hidden=true;document.querySelector('.basket').inert=false}
-  document.querySelector('.basket').inert=true;
-  const deadline=setTimeout(reveal,30000);
-
-  function finishWait(){ clearTimeout(deadline);reveal() }
+  if(params.get('cart')==='1'||product?.startsWith('cart1-')){
+    const back=document.getElementById('wait-back');
+    back.href='/cart';
+    back.textContent='تعديل السلة';
+  }
+  // Reveal the controls and enable interaction in the same task.
+  function finishWait(){
+    wait.hidden=true;
+    document.querySelector('.basket').inert=false;
+  }
 
   function setRedirecting(pending) {
     redirect.hidden = !pending;
@@ -187,10 +192,15 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
       delete window.zamnReviewStart;
       const purchases = early?.purchases ?? (reviewing ? purchaseStatus(product) : undefined);
       const methods = early?.methods ?? (reviewing ? paymentAvailability(product) : null);
-      const item = (await early?.item) ?? await getItem(params);
+      const item = early ? await early.item : await getItem(params);
       const checks = (await methods) ?? (reviewing ? paymentAvailability(product) : null);
       if (!item) {
-        status.textContent = 'اختر لعبة أو باقة من ألعاب زامن.';
+        if(reviewing){
+          status.textContent='تعذّر تحميل تفاصيل الطلب.';
+          continuePayment.textContent='إعادة المحاولة';
+          continuePayment.href=location.href;
+          continuePayment.hidden=false;
+        }else status.textContent = 'اختر لعبة أو باقة من ألعاب زامن.';
         return;
       }
       if(!returning && item.slug && item.slug!==product){
