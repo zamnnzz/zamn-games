@@ -337,11 +337,15 @@ export function makeHandler({ env = process.env, getDb = () => require('./_lib/b
           const live = await liveSettings(db, settings);
           if (!live || (!live.enabled && !isAdminAccount(session.id))) return reply({ error: 'checkout_unavailable' }, 503);
         }
-        if(await require('./_lib/cart').priceChanged(db,session.id,item.slug))return reply({error:'price_changed'},409);
-        if (!settings.test && await require('./_lib/cart').alreadyOwned(db,session.id,item.slug,item.games,body.gift)) return reply({error:'already_owned'},409);
-        const customer = settings.test ? testCustomer() : await liveCustomer(db, session.id);
-        if (!customer) return reply({ error: 'incomplete_account' }, 422);
         const cart=require('./_lib/cart');
+        const [changed,owned,customer]=await Promise.all([
+          cart.priceChanged(db,session.id,item.slug),
+          settings.test ? false : cart.alreadyOwned(db,session.id,item.slug,item.games,body.gift),
+          settings.test ? testCustomer() : liveCustomer(db,session.id)
+        ]);
+        if(changed)return reply({error:'price_changed'},409);
+        if(owned)return reply({error:'already_owned'},409);
+        if(!customer)return reply({error:'incomplete_account'},422);
         const coupon=require('./_lib/coupons').request(body,item);
         if(coupon===false||coupon&&settings.test)return reply({error:'coupon_unavailable'},409);
         if(coupon)item.halalas=coupon.net;

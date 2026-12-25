@@ -146,11 +146,15 @@ export function makeHandler({env = process.env, getDb = () => require('./baynana
       const item = checkoutProduct(body.product);
       const phone = String(body.phone || '').replace(/[ +()-]/g,'').replace(/^(966|0)/,'');
       if (body.action !== 'create' || !item || (body.phone && !/^5\d{8}$/.test(phone))) return reply({error:'invalid_order'},422);
-      if(await require('./cart').priceChanged(db,session.id,item.slug))return reply({error:'price_changed'},409);
-      if (await require('./cart').alreadyOwned(db,session.id,item.slug,item.games,body.gift)) return reply({error:'already_owned'},409);
-      const customer = await liveCustomer(db,session.id);
-      if (!customer) return reply({error:'incomplete_account'},422);
       const cart=require('./cart');
+      const [changed,owned,customer]=await Promise.all([
+        cart.priceChanged(db,session.id,item.slug),
+        cart.alreadyOwned(db,session.id,item.slug,item.games,body.gift),
+        liveCustomer(db,session.id)
+      ]);
+      if(changed)return reply({error:'price_changed'},409);
+      if(owned)return reply({error:'already_owned'},409);
+      if(!customer)return reply({error:'incomplete_account'},422);
       const coupon=require('./coupons').request(body,item);
       if(coupon===false||coupon&&!live)return reply({error:'coupon_unavailable'},409);
       if(coupon)item.halalas=coupon.net;

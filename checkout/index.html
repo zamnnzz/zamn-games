@@ -9,6 +9,22 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/tajawal/Tajawal-700-arabic-v12.woff2" crossorigin>
   <link rel="preconnect" href="https://streampay.sa">
   <link rel="preload" as="script" href="https://stream-embed.streampay.sa/sdk/embed.min.js">
+  <script>
+    // Start read-only checks while the styles, game catalog and UI are downloading.
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const product = params.get('product');
+      if (!product || params.getAll('product').length !== 1 || params.has('return') || params.has('resume')) return;
+      const review = import('/checkout/order-review.js?v=pay-58');
+      window.zamnReviewStart = {
+        product,
+        item: review.then(api => api.getItem(params)).catch(() => null),
+        purchases: review.then(api => api.purchaseStatus(product)).catch(() => null),
+        methods: import('/checkout/payment-start.js?v=embed-2')
+          .then(api => api.paymentAvailability(product)).catch(() => null)
+      };
+    })();
+  </script>
   <title>الدفع | ألعاب زامن</title>
   <link rel="icon" href="/favicon-64.png">
   <link rel="stylesheet" href="/css/tajawal-local.css?v=12-stable">
@@ -21,7 +37,7 @@
   <link rel="modulepreload" href="/checkout/purchase-feedback.js?v=1">
   <script defer src="/js/games.js"></script>
   <script defer src="/js/zamn-welcome-presence.js?v=1"></script>
-  <script type="module" src="/checkout/checkout.js?v=checkout-embed-11"></script>
+  <script type="module" src="/checkout/checkout.js?v=checkout-embed-12"></script>
 </head>
 <body>
   <div id="pay-wait" role="status"><img src="/images/zamn-mark.webp" alt="" width="54" height="54">نجهّز لك الدفع<span></span></div>

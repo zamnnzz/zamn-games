@@ -183,9 +183,12 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
       // Start independent read-only checks together, only for a single product.
       const reviewing = !returning && product && params.getAll('product').length===1;
       if (reviewing && provider==='stream') warmStream();
-      const checks = reviewing ? paymentAvailability(product) : null;
-      const purchases = reviewing ? purchaseStatus(product) : undefined;
-      const item = await getItem(params);
+      const early = reviewing && window.zamnReviewStart?.product === product ? window.zamnReviewStart : null;
+      delete window.zamnReviewStart;
+      const purchases = early?.purchases ?? (reviewing ? purchaseStatus(product) : undefined);
+      const methods = early?.methods ?? (reviewing ? paymentAvailability(product) : null);
+      const item = (await early?.item) ?? await getItem(params);
+      const checks = (await methods) ?? (reviewing ? paymentAvailability(product) : null);
       if (!item) {
         status.textContent = 'اختر لعبة أو باقة من ألعاب زامن.';
         return;
@@ -355,12 +358,25 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
           if(selected==='bank'){
             const mount=document.createElement('div');
             panel.append(mount);
-            mount.textContent='جارٍ تجهيز بيانات التحويل…';
-            allowed().then(ok=>{
+            async function loadBank(){
               if(!mount.isConnected)return;
-              if(!ok){panel.replaceChildren();panel.hidden=true;return}
-              return showBankTransfer(item,giftBox.checked,mount);
-            }).catch(()=>{mount.textContent='تعذّر تحميل بيانات التحويل. اختر التحويل البنكي مجددًا.'});
+              mount.textContent='جارٍ تجهيز بيانات التحويل…';
+              try{
+                const ok=await allowed();
+                if(!mount.isConnected)return;
+                if(!ok){panel.replaceChildren();panel.hidden=true;return}
+                await showBankTransfer(item,giftBox.checked,mount);
+              }catch{
+                if(!mount.isConnected)return;
+                const again=document.createElement('button');
+                again.type='button';
+                again.className='zamn-review-pay';
+                again.textContent='إعادة المحاولة';
+                again.onclick=loadBank;
+                mount.replaceChildren('تعذّر تحميل بيانات التحويل.',again);
+              }
+            }
+            loadBank();
             return;
           }
           continuePayment.href = selected === 'tabby' ? tabbyCheckoutPath(product) : payment.pathname + payment.search;
