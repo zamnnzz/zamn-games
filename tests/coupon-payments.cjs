@@ -67,7 +67,7 @@ async function setup(code='SAVE'){
     const c=coupons.request({gift,coupon:quote},item);
     const expected=((item.halalas-100)/100).toFixed(2);
     let price;
-    const stream=extract('api/zamn-stream.mjs','async function checkoutProduct','function verifiedInvoiceAmount',{...deps,stream:async(_,path,body)=>{
+    const stream=extract('api/zamn-stream.mjs','const pendingProducts = new Map()','function verifiedInvoiceAmount',{...deps,stream:async(_,path,body)=>{
       if(path==='/products'){price=body.prices[0].amount;return {id:remote}}
       assert.equal(path,'/payment_links');assert.equal(body.items[0].product_id,remote);
       return {id:remote,status:'ACTIVE',currency:'SAR',organization_consumer_id:remote,amount:price,url:'mock'};

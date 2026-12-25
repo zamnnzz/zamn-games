@@ -12,6 +12,7 @@ const bundles = new Map(Object.values(BUNDLES).map(bundle => [`bundle-${bundle.i
 const cart = require('./_lib/cart');
 const productGames = slug => cart.cartProduct(slug,true)?.games || catalog[slug]?.games || bundles.get(slug)?.games || [slug];
 const paidOrder = (product,gift=false) => ({ state: 'paid', product, ...(gift?{gift:true,games:[]}:{games:productGames(product)}) });
+// Legacy shared links are only for settling existing invoices.
 const sharedLinks = new Map(Object.entries(catalog).flatMap(([slug, item]) =>
   [item.streamLinkId, item.previousStreamLinkId].filter(Boolean).map(id => [id, slug])));
 const reply = (body, status = 200) => Response.json(body, {
@@ -57,6 +58,7 @@ async function openCheckout(request, url, config) {
   const order = (await ref.get()).val();
   if (order?.account !== session.id || order.slug !== slug) return checkoutRedirect(review);
   if (order.state === 'paid') return checkoutRedirect(order.gift?'/baynana/account/?section=zamn&account=1#orders':'/baynana/account/?section=zamn');
+  if(catalog[slug] && (order.coupon?.total ?? order.halalas) !== catalog[slug].halalas)return checkoutRedirect(review);
   if(await cart.priceChanged(db,session.id,slug))return checkoutRedirect(review);
   if (order.state !== 'ready' || order.expiresAt <= Date.now() || !checkoutUrl(order.url)) return checkoutRedirect(order.gift?review+'&gift=1':review);
   await queueReminder(ref,id,order);
@@ -107,23 +109,41 @@ async function checkoutCustomer(db, config, account, signal) {
   }
 }
 
-async function checkoutProduct(config, slug, signal) {
-  const item = catalog[slug];
-  const configured = item.streamProductId || config.products.get(slug);
-  if (configured) return configured;
-  const source = await stream(config, '/payment_links/' + item.streamLinkId, undefined, signal);
-  const product = source.items?.[0];
-  if (source.id !== item.streamLinkId || source.currency !== 'SAR' || priceInHalalas(source.amount) !== item.halalas ||
-      source.items?.length !== 1 || !uuid(product?.product_id) || Number(product.quantity) !== 1) {
-    throw new Error('Stream bundle link does not match the catalog');
-  }
-  return product.product_id;
+// Only share the ONE_OFF product. Each payment link belongs to one order.
+const pendingProducts = new Map();
+async function checkoutProduct(db, config, slug, item, signal) {
+  const { name, halalas } = item;
+  if (!Number.isSafeInteger(halalas) || halalas <= 0 || !name) throw new Error('Invalid catalog price');
+  const path = 'zamnStreamNetProductsV1/' + slug + '/' + halalas;
+  const ref = db.ref(path);
+  const saved = (await ref.get()).val();
+  if (uuid(saved)) return saved;
+  if (pendingProducts.has(path)) return pendingProducts.get(path);
+  const creation = (async () => {
+    const product = await stream(config, '/products', {
+      name: 'زامن · ' + name.slice(0,75), type: 'ONE_OFF',
+      prices: [{ currency: 'SAR', amount: (halalas / 100).toFixed(2) }]
+    }, signal);
+    if (!uuid(product.id)) throw new Error('Invalid Stream product');
+    // Concurrent server instances must agree on one product ID.
+    const result = await ref.transaction(current => uuid(current) ? current : product.id);
+    const id = result.snapshot.val();
+    if (!uuid(id)) throw new Error('Missing Stream product');
+    return id;
+  })();
+  pendingProducts.set(path, creation);
+  try { return await creation; } finally { pendingProducts.delete(path); }
+}
+
+async function orderProducts(db, config, catalog, slug, item, basket, coupon, signal) {
+  if (coupon) return [await checkoutProduct(db, config, slug, item, signal)];
+  if (basket) return Promise.all(basket.paid.map(game => checkoutProduct(db, config, game, catalog[game], signal)));
+  return checkoutProduct(db, config, slug, item, signal);
 }
 
 function usesStream(slug, config) {
-  if(cart.cartProduct(slug)) return true;
-  const item = catalog[slug];
-  return Boolean(item.streamProductId || item.streamLinkId || config?.products.has(slug));
+  const item = cart.cartProduct(slug) || catalog[slug];
+  return Boolean(config && item?.name && Number.isSafeInteger(item.halalas) && item.halalas>0);
 }
 
 async function createLink(db, config, account, slug, attemptId, gift=false,coupon=null,embedded=false) {
@@ -143,6 +163,7 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
   const lock = await order.child('createLock').transaction(value => value ? undefined : now);
   if (!lock.committed) {
     if (existing.state === 'paid') return reply(paidOrder(existing.slug,existing.gift));
+    if (existing.halalas !== item.halalas) return reply({error:"new_attempt_required"},409);
     if (existing.expiresAt <= now || existing.state === 'failed') return reply({ error: 'new_attempt_required' }, 409);
     if (existing.state === 'ready') {
       if (!existing.consumerId) return reply({ error: 'new_attempt_required' }, 409);
@@ -170,24 +191,8 @@ async function createLink(db, config, account, slug, attemptId, gift=false,coupo
       await order.update({state:'failed'});
       return reply({error:'coupon_unavailable'},409);
     }
-    let discountedId;
-    if(coupon){
-      const cached=db.ref('zamnStreamNetProductsV1/'+slug+'/'+item.halalas);
-      discountedId=(await cached.get()).val();
-      if(!uuid(discountedId)){
-        const product=await stream(config,'/products',{
-          name:'زامن · '+item.name.slice(0,75),type:'ONE_OFF',
-          prices:[{currency:'SAR',amount:(item.halalas/100).toFixed(2)}]
-        },signal);
-        if(!uuid(product.id))throw new Error('Invalid product');
-        discountedId=product.id;
-        await cached.set(discountedId);
-      }
-    }
     const [productId, consumerId] = await Promise.all([
-      coupon ? [discountedId] : basket
-        ? Promise.all(basket.paid.map(game=>checkoutProduct(config,game,signal)))
-        : checkoutProduct(config,slug,signal),
+      orderProducts(db,config,catalog,slug,item,basket,coupon,signal),
       checkoutCustomer(db,config,account,signal)
     ]);
     const ids = Array.isArray(productId) ? productId : [productId];
@@ -392,9 +397,7 @@ export default {
         }
         const coupon=require('./_lib/coupons').request(body,{slug:body.product,halalas:(cart.cartProduct(body.product)||catalog[body.product]).halalas});
         if(coupon===false)return reply({error:'coupon_unavailable'},409);
-        if ((body.gift||coupon) && !usesStream(body.product, config)) return reply({error:"checkout_unavailable"},503);
-        if (!usesStream(body.product, config)) return reply({ storeUrl: catalog[body.product].storeUrl });
-        if (!config) return reply({ error: 'checkout_unavailable' }, 503);
+        if (!usesStream(body.product, config)) return reply({ error: 'checkout_unavailable' }, 503);
         if(!uuid(body.orderId))return reply({error:'invalid_order'},422);
         if(cart.isOffer(body.product)){
           const prior=(await db.ref('zamnStreamOrdersV1/'+body.orderId).get()).val();

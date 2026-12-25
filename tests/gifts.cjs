@@ -65,20 +65,22 @@ function extract(file,start,end,vars,fn='settle'){
    const n=Math.abs(size),db=mockDb(),q=cartQuote(all.slice(0,n),size>0),consumer=crypto.randomUUID();
    if(size<0) await cart.redeemOffer(db,"buyer","new-games-offer","tabby:prior");
    let invoice, target, calls=0;
+   const generated=new Map();
    const deps={cart,catalog,uuid,checkoutUrl,priceInHalalas,allowed:async()=>true,
      checkoutCustomer:async()=>consumer,reply:(body,status=200)=>Response.json(body,{status}),
      stream:async(_,path,body)=>{
+       if(path==='/products'){const id=crypto.randomUUID();generated.set(id,priceInHalalas(body.prices[0].amount));return {id}}
        calls++;
        assert.equal(path,'/payment_links');
        assert.equal(body.max_number_of_payments,1);
-       const cents=body.items.reduce((sum,i)=>sum+Object.values(catalog).find(g=>g.streamProductId===i.product_id).halalas*i.quantity,0);
+       const cents=body.items.reduce((sum,i)=>sum+generated.get(i.product_id)*i.quantity,0);
        assert.equal(cents,q.halalas);
        const amount=(cents/100).toFixed(2),id=crypto.randomUUID();
        target='https://streampay.sa/s/'+id;
        invoice={id:crypto.randomUUID(),payment_link_id:id,organization_consumer_id:consumer,currency:'SAR',total_amount:amount,paid_amount:amount,items:body.items,status:'COMPLETED'};
        return {id,url:target,amount,currency:'SAR',status:'ACTIVE',organization_consumer_id:consumer};
      }};
-   const create=extract(file,'async function checkoutProduct','function verifiedInvoiceAmount',deps,'createLink');
+   const create=extract(file,'const pendingProducts = new Map()','function verifiedInvoiceAmount',deps,'createLink');
    const open=extract(file,'async function openCheckout','async function allowed',{...deps,process:{env:{}},require:()=>({emailDatabase:()=>db}),readSession:()=>({id:'buyer'}),isCurrentSession:async()=>true,checkoutRedirect:x=>x},'openCheckout');
    const storage=new Map();
    global.sessionStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
