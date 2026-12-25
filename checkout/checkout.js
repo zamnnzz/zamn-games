@@ -1,7 +1,7 @@
 import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-58';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-2';
 
-import { paymentPanel, warmStream } from './stream-embed.js?v=9';
+import { paymentPanel, warmStream } from './stream-embed.js?v=10';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -24,7 +24,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=9';
   const wait=document.getElementById('pay-wait');
   function reveal(){wait.hidden=true;document.querySelector('.basket').inert=false}
   document.querySelector('.basket').inert=true;
-  const deadline=setTimeout(reveal,6500);
+  const deadline=setTimeout(reveal,30000);
 
   function finishWait(){ clearTimeout(deadline);reveal() }
 
@@ -74,7 +74,10 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=9';
       document.getElementById('extras').inert=true;
       continuePayment.hidden=true;
       status.textContent='جارٍ تجهيز الدفع الآمن…';
-    }else if (!returning) setRedirecting(true);
+    }else if (!returning) {
+      if(viaTabby || selectedProvider==='tamara')embedded?.beforeInstallment();
+      setRedirecting(true);
+    }
     try {
       if (!returning) {
         const target = await (selectedProvider === 'tamara' ? startTamara(product, phone.value,gift) : viaTabby ? startTabbyPayment(product,gift) : startPayment(product,gift,inline));
@@ -388,17 +391,17 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=9';
         });
         status.textContent = '';
         if(embedded){
-          // Reserve a coupon or multi-game offer only once the buyer chooses Stream.
+          // Revalidate retired links through the same account-bound order ID.
           const loadCard=()=>{
-            if(selectedProvider==='stream' && !embedded.restore() && !item.coupon && !item.free?.length &&
-              product!=='new-games-offer' && location.hash!=='#coupon-code')return proceed();
+            if(selectedProvider==='stream' && !embedded.restore())return proceed();
           };
-
-          container.firstElementChild.addEventListener('change',loadCard);
+          container.firstElementChild.addEventListener('change',event=>{
+            if(event.target.matches('[name=payment-method][value=stream]'))loadCard();
+          });
           continuePayment.textContent='فتح الدفع بالبطاقة أو المحفظة';
           if(provider==='stream'){
             const data=await purchases;
-            if(data && !busy && !document.querySelector('#coupon input:focus'))await loadCard();
+            if(data && !busy && location.hash!=='#coupon-code' && !document.querySelector('#coupon input:focus'))await loadCard();
           }
         }
         return;

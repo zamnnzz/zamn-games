@@ -106,18 +106,20 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   function reusable(){
     return (ready || stopWaiting) && instance?.getIframe()?.isConnected && key()===savedKey && Date.now()<validUntil;
   }
+  function discardFrame(){
+    stopWaiting?.();
+    timedOut=false;
+    ready=false;
+    instance?.destroy();
+    instance=null;
+    mount.replaceChildren();
+    fallback.hidden=true;
+  }
   function clear(keep=false){
     if(actions.parentElement!==home)home.append(actions);
     plan.hidden=true;
     delete panel.dataset.plan;
-    if(!keep || !reusable()){
-      stopWaiting?.();
-      timedOut=false;
-      ready=false;
-      instance?.destroy();
-      instance=null;
-      mount.replaceChildren();
-    }
+    if(!keep || !reusable())discardFrame();
     panel.hidden=true;
     fallback.hidden=true;
   }
@@ -131,6 +133,10 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
   sync();
   document.getElementById('bank-inline').addEventListener('zamn:bank-submitting',()=>clear());
   return {
+    beforeInstallment(){
+      // The server can retire an exclusive offer when another provider takes over.
+      if(offer || item.coupon)discardFrame();
+    },
     change(method){
       status.textContent='';
       // Switching an exclusive offer to bank can release its Stream reservation.
@@ -164,13 +170,13 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
             if(!panel.hidden && !panel.dataset.plan)fallback.hidden=false;
             resolve();
           },10000);
-          const soft=setTimeout(resolve,3600);
+
           function onReady(event){
             if(event.source===frame.contentWindow && event.data?.type==='stream:ready' &&
                /^https:\/\/([a-z0-9-]+\.)*streampay\.sa$/i.test(event.origin))done(true);
           }
           function done(ok){
-            clearTimeout(timer);clearTimeout(soft);
+            clearTimeout(timer);
             window.removeEventListener('message',onReady);
             stopWaiting=null;
             timedOut=false;
