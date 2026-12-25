@@ -329,9 +329,9 @@ function warmCheckoutAssets(){
   if (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '') ||
       document.querySelector('link[data-zamn-warm]')) return;
   for(const href of ['https://stream-embed.streampay.sa','https://streampay.sa',
-      '/checkout/checkout.js?v=checkout-embed-14','/checkout/stream-embed.js?v=10',
+      '/checkout/checkout.js?v=checkout-embed-15','/checkout/stream-embed.js?v=11',
       '/checkout/checkout.css?v=checkout-58','/checkout/stream-embed.css?v=10',
-      '/checkout/order-review.css?v=pay-14','/checkout/order-review.js?v=pay-59',
+      '/checkout/order-review.css?v=pay-14','/checkout/order-review.js?v=pay-60',
       '/checkout/payment-start.js?v=embed-2','/checkout/purchase-feedback.js?v=1']){
     const link=document.createElement('link');
     link.dataset.zamnWarm='1';

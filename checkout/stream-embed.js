@@ -139,8 +139,8 @@ export function paymentPanel({item,formatTotal,cta,methods,status}){
     },
     change(method){
       status.textContent='';
-      // Switching an exclusive offer to bank can release its Stream reservation.
-      sync(method!=='bank' || !offer);
+      // Viewing bank details is read-only. Submission invalidates the frame.
+      sync(true);
       if(method==='tabby'||method==='tamara')schedule(method);
     },
     restore(){

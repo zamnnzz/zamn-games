@@ -1,7 +1,7 @@
-import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-59';
+import { showPending, purchaseStatus, checkPurchases, showBankTransfer, getItem, formatTotal, renderPriceBreakdown, paymentChoices, configurePaymentChoices, paymentRedirectNotice } from '/checkout/order-review.js?v=pay-60';
 import { checkoutLogin, checkoutRequest, clearPaymentAttempt, openStreamCheckout, purchaseDestination, purchaseSuccessDestination, startPayment, startTabbyPayment, clearTabbyAttempt, paymentAvailability, startTamara, clearTamaraAttempt, tabbyCheckoutPath } from '/checkout/payment-start.js?v=embed-2';
 
-import { paymentPanel, warmStream } from './stream-embed.js?v=10';
+import { paymentPanel, warmStream } from './stream-embed.js?v=11';
 
 (() => {
   const params = new URLSearchParams(location.search);
@@ -341,7 +341,7 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
         const giftBox=container.querySelector('[data-gift]');
         giftBox.checked=params.get('gift')==='1';
         const allowed=checkPurchases(container.firstElementChild,product,undefined,purchases);
-        let selectedProvider;
+        let selectedProvider, bankKey;
         configurePaymentChoices(container.firstElementChild, item, checks, selected => {
           embedded?.change(selected);
           if(selectedProvider && selectedProvider!==selected && status.querySelector('button'))status.replaceChildren();
@@ -358,10 +358,17 @@ import { paymentPanel, warmStream } from './stream-embed.js?v=10';
             if(!embedded)container.firstElementChild.append(giftLabel);
             container.firstElementChild.after(note);
           }
-          panel.replaceChildren();
+          const key=JSON.stringify([product,item.halalas,item.coupon,giftBox.checked]);
+          const previous=panel.firstElementChild;
+          if(bankKey!==key || (previous && !previous.querySelector('.zamn-transfer-form')) ||
+              (item.coupon && !(Number(previous?.dataset.holdUntil)>Date.now()))){
+            panel.replaceChildren();
+          }
+          bankKey=key;
           panel.hidden=selected!=='bank';
           continuePayment.hidden=!panel.hidden;
           if(selected==='bank'){
+            if(panel.firstElementChild)return;
             const mount=document.createElement('div');
             panel.append(mount);
             async function loadBank(attempt=0){

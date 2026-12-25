@@ -15,7 +15,7 @@
       const params = new URLSearchParams(location.search);
       const product = params.get('product');
       if (!product || params.getAll('product').length !== 1 || params.has('return') || params.has('resume')) return;
-      const review = import('/checkout/order-review.js?v=pay-59');
+      const review = import('/checkout/order-review.js?v=pay-60');
       window.zamnReviewStart = {
         product,
         item: review.then(api => api.getItem(params)).catch(() => null),
@@ -31,8 +31,8 @@
   <link rel="stylesheet" href="/checkout/checkout.css?v=checkout-58">
   <link rel="stylesheet" href="/checkout/order-review.css?v=pay-14">
   <link rel="stylesheet" href="/checkout/stream-embed.css?v=10">
-  <link rel="modulepreload" href="/checkout/stream-embed.js?v=10">
-  <link rel="modulepreload" href="/checkout/order-review.js?v=pay-59">
+  <link rel="modulepreload" href="/checkout/stream-embed.js?v=11">
+  <link rel="modulepreload" href="/checkout/order-review.js?v=pay-60">
   <link rel="modulepreload" href="/checkout/payment-start.js?v=embed-2">
   <link rel="modulepreload" href="/checkout/purchase-feedback.js?v=1">
   <script defer src="/js/games.js"></script>
@@ -59,7 +59,7 @@
       window.addEventListener('DOMContentLoaded',()=>setTimeout(recover,900),{once:true});
     },true);
   </script>
-  <script id="checkout-module" type="module" src="/checkout/checkout.js?v=checkout-embed-14"></script>
+  <script id="checkout-module" type="module" src="/checkout/checkout.js?v=checkout-embed-15"></script>
 </head>
 <body>
   <div id="pay-wait" role="status"><img src="/images/zamn-mark.webp" alt="" width="54" height="54">نجهّز لك الدفع<span></span>

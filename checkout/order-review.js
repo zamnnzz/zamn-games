@@ -265,13 +265,21 @@ export async function showBankTransfer(item,gift,mount) {
     mount.replaceChildren('سجّل دخولك لعرض بيانات التحويل البنكي.',login);
     return;
   }
-  if(bank?.pending||bank?.product?.startsWith('cart1-')||bank?.product==='new-games-offer'){
-    const response=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'bank-info',product:bank.product,gift,selectBank:true}),signal:AbortSignal.timeout(9000)});
-    const data=await response.json();
-    if(data.error==='offer_pending'){showPending(mount,data,()=>showBankTransfer(item,gift,mount).catch(()=>{mount.textContent='تعذّر تحميل بيانات التحويل.'}));return}
-    if(!response.ok||data.bank?.product!==bank.product||data.bank.halalas!==(item.coupon?item.discount.originalHalalas:item.halalas))throw Error();
-    bank=data.bank;
+  // Use the checked bank-info response already requested by paymentAvailability.
+  // Only receipt submission reserves the offer and retires an active card link.
+  if(bank?.pending){
+    showPending(mount,bank.pending,async()=>{
+      const response=await fetch('/api/game-access',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'bank-info',product:bank.product,gift}),signal:AbortSignal.timeout(9000)});
+      const data=await response.json();
+      if(!mount.isConnected)return;
+      if(!response.ok||data.bank?.product!==bank.product||data.bank.halalas!==(item.coupon?item.discount.originalHalalas:item.halalas)){
+        mount.textContent='تعذّر تحميل بيانات التحويل.';return;
+      }
+      bankDetails.set(item,data.bank);
+      await showBankTransfer(item,gift,mount);
+    });
+    return;
   }
   const coupon=item.coupon?{code:item.coupon,net:item.halalas}:undefined;
   if(coupon&&bank){
@@ -476,6 +484,7 @@ export async function showBankTransfer(item,gift,mount) {
       }
     }
   };
+  if(coupon && Number.isFinite(bank.holdUntil))mount.dataset.holdUntil=String(bank.holdUntil);
   mount.replaceChildren(dialog);
 }
 
